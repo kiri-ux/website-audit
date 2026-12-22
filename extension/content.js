@@ -289,3 +289,23 @@ viciStart("vici-consent", "vici-consent-go", "VICI_CONSENT_FOR", "Consent captur
 viciStart("vici-capture", "vici-capture-go", "VICI_START_FOR", "Site capture");
 
 
+
+// ---------------------------------------------------------------------------
+// TAG CHECK HOOK (12/22). A page (the adtini launcher) marks an element
+// id="vici-tagcheck"; this tells it the extension is here. The page asks with
+// window.postMessage({type: "VICI_TAGCHECK_REQ", id, url}) and gets back
+// {type: "VICI_TAGCHECK_RES", id, ...result} on the same window.
+// ---------------------------------------------------------------------------
+(function wireTagCheck() {
+  const mark = () => { const el = document.getElementById("vici-tagcheck");
+    if (el) { el.dataset.extension = "present"; el.dataset.version = chrome.runtime.getManifest().version; } };
+  mark(); new MutationObserver(mark).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener("message", ev => {
+    if (ev.source !== window || ev.data?.type !== "VICI_TAGCHECK_REQ") return;
+    if (!document.getElementById("vici-tagcheck")) return;  // only pages that opted in
+    const { id, url } = ev.data;
+    if (!/^https?:\/\//i.test(String(url || ""))) return;
+    chrome.runtime.sendMessage({ type: "VICI_TAGCHECK", url }, res =>
+      window.postMessage({ type: "VICI_TAGCHECK_RES", id, ...(res || { ok: false, error: "no answer" }) }, "*"));
+  });
+})();

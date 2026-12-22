@@ -1164,3 +1164,50 @@ chrome.runtime.onMessage.addListener((msg, _s, respond) => {
     respond({ ok: true });
   }
 });
+
+// ---------------------------------------------------------------------------
+// TAG CHECK (12/22, for the adtini launcher's Tracking card).
+//
+// The launcher's server gets a Cloudflare 403 on many client sites, so it can't
+// see which GTM container the site loads or whether our site tag is live. This
+// loads one page in the operator's own Chrome, waits for tags to fire, and hands
+// back what the page actually loaded: GTM container IDs and our site tag (the
+// cloaked contentdsp.com host or the plain one). Nothing is uploaded anywhere;
+// the answer goes straight back to the page that asked.
+// ---------------------------------------------------------------------------
+function _tagProbe() {
+  const res = performance.getEntriesByType("resource").map(e => e.name);
+  const src = [...document.querySelectorAll("script[src]")].map(s => s.src);
+  const inline = [...document.querySelectorAll("script:not([src])")].map(s => s.textContent || "").join("\n");
+  const all = [...res, ...src].join("\n") + "\n" + inline;
+  const gtm = [...new Set([...(all.match(/GTM-[A-Z0-9]{5,9}/g) || []),
+    ...Object.keys(window.google_tag_manager || {}).filter(k => /^GTM-/.test(k))])];
+  const sa = [...res, ...src].filter(u => /srv\.stackadapt\.com|tags\.srv\.stackadapt|contentdsp\.com/i.test(u));
+  return { url: location.href, title: document.title, gtm, sa_tag: sa.length > 0, sa_hits: sa.slice(0, 5),
+           sa_inline: /saq\(|stackadapt|contentdsp\.com/i.test(inline) };
+}
+
+async function tagCheck(url) {
+  const tab = await chrome.tabs.create({ url: "about:blank", active: false });
+  try {
+    await chrome.tabs.update(tab.id, { url });
+    await new Promise(resolve => {
+      const l = (id, info) => { if (id === tab.id && info.status === "complete") { chrome.tabs.onUpdated.removeListener(l); resolve(); } };
+      chrome.tabs.onUpdated.addListener(l);
+      setTimeout(() => { chrome.tabs.onUpdated.removeListener(l); resolve(); }, 25000);
+    });
+    await sleep(4000);  // GTM loads tags after window load
+    const out = await inTab(tab.id, _tagProbe);
+    return { ok: true, ...(out || {}) };
+  } catch (e) {
+    return { ok: false, error: String(e && e.message || e) };
+  } finally {
+    chrome.tabs.remove(tab.id).catch(() => {});
+  }
+}
+
+chrome.runtime.onMessage.addListener((msg, _s, respond) => {
+  if (msg?.type !== "VICI_TAGCHECK") return;
+  tagCheck(String(msg.url || "")).then(respond);
+  return true;  // async answer
+});
