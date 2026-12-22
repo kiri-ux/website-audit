@@ -305,7 +305,11 @@ viciStart("vici-capture", "vici-capture-go", "VICI_START_FOR", "Site capture");
     if (!document.getElementById("vici-tagcheck")) return;  // only pages that opted in
     const { id, url } = ev.data;
     if (!/^https?:\/\//i.test(String(url || ""))) return;
-    chrome.runtime.sendMessage({ type: "VICI_TAGCHECK", url }, res =>
-      window.postMessage({ type: "VICI_TAGCHECK_RES", id, ...(res || { ok: false, error: "no answer" }) }, "*"));
+    const reply = r => window.postMessage({ type: "VICI_TAGCHECK_RES", id, ...r }, "*");
+    // an extension reload leaves this script cut off until the page reloads: say so instead of going quiet
+    try {
+      chrome.runtime.sendMessage({ type: "VICI_TAGCHECK", url }, res =>
+        reply(res || { ok: false, error: chrome.runtime.lastError ? "Reload this page, then check again" : "no answer" }));
+    } catch (e) { reply({ ok: false, error: "Reload this page, then check again" }); }
   });
 })();
