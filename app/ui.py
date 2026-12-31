@@ -519,7 +519,7 @@ def _ring(score, size=44, stroke=5):
             f"dominant-baseline='central'>{score}</text></svg>")
 
 
-def _stat(n, label, dot=None):
+def _stat(n, label, dot=None, tip=""):
     """
     A tile whose accent bar carries the same color as its status dot.
 
@@ -529,7 +529,8 @@ def _stat(n, label, dot=None):
     """
     d = f"<b style='background:{dot}'></b>" if dot else ""
     edge = f" style='--edge:{dot}'" if dot else ""
-    return (f"<div class='stat'{edge}><div class='n'>{e(n)}</div>"
+    tp = f" data-tip='{e(tip)}'" if tip else ""
+    return (f"<div class='stat'{edge}{tp}><div class='n'>{e(n)}</div>"
             f"<div class='k'>{d}{e(label)}</div></div>")
 
 
@@ -786,7 +787,7 @@ SKIN = """
  --rail-bg:#1B5FC1;--shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px -4px rgba(16,24,40,.10),0 24px 48px -12px rgba(28,91,196,.10);
  --ease:cubic-bezier(.2,.8,.2,1)}
 body{font:14px/1.55 Poppins,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
- background:radial-gradient(1200px 500px at 10% -10%,rgba(46,134,222,.10),transparent 60%),var(--plane);background-attachment:fixed}
+ background:radial-gradient(1200px 500px at 10% -10%,rgba(46,134,222,.16),transparent 60%),linear-gradient(180deg,#eef3fb 0,#f4f5f7 420px) fixed}
 code{font-size:12px;color:var(--muted)}
 a{color:var(--blue)}
 
@@ -1355,14 +1356,14 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
     n_blocked = sum(1 for a in audits if a["status"] == "needs_capture")
     n_failed = sum(1 for a in audits if a["status"] == "failed")
     stats = "<div class='stats'>" + "".join([
-        _stat(len(groups), "clients"),
-        _stat(len(audits), "audits"),
-        _stat(n_run, "in flight", STATUS_COLOR["crawling"]),
-        _stat(n_stalled, "stalled", STATUS_COLOR["failed"]),
-        _stat(n_blocked, "need capture", STATUS_COLOR["needs_capture"]),
-        _stat(n_failed, "failed", STATUS_COLOR["failed"]),
-        _stat(round(sum(scored) / len(scored)) if scored else "—", "mean score"),
-        _stat(queue_depth, "queue depth"),
+        _stat(len(groups), "clients", tip="Clients with at least one scan"),
+        _stat(len(audits), "audits", tip="Every scan run, all clients"),
+        _stat(n_run, "in flight", STATUS_COLOR["crawling"], tip="Scans running now"),
+        _stat(n_stalled, "stalled", STATUS_COLOR["failed"], tip="Running scans with no progress in 10 min"),
+        _stat(n_blocked, "need capture", STATUS_COLOR["needs_capture"], tip="The site blocked the server. Finish it from your browser with the extension"),
+        _stat(n_failed, "failed", STATUS_COLOR["failed"], tip="Scans that errored out"),
+        _stat(round(sum(scored) / len(scored)) if scored else "—", "mean score", tip="Average score of finished audits"),
+        _stat(queue_depth, "queue depth", tip="Scans waiting for a free worker"),
     ]) + "</div>"
 
     # CAN THE WORKER ACTUALLY RUN THIS?
