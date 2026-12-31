@@ -653,7 +653,7 @@ def main():
     _t2 = _re2.sub(r"\s+", " ", _re2.sub(r"<[^>]+>", " ", "".join(
         _panel(_many, _c2, {"extras": {"phases_run": {"run_aivis": True,
                                                       "run_consent": True}}}))))
-    _shown = len(_re2.findall(r"distinct reason for", _t2))
+    _shown = len(_re2.findall(r"distinct reason for", _t2, _re2.I))
     _head = int(_re2.search(r"Ours to fix &middot; (\d+)", _t2).group(1))
     _over = _re2.search(r"and \d+ more reasons? covering (\d+) checkpoint", _t2)
     check("more reasons than fit are summarized, never dropped",

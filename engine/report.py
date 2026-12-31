@@ -45,6 +45,9 @@ ORDER = ["ANA", "GSC", "GA4", "TECH", "URL", "SEC", "CANON", "PERF", "ONP",
 #
 # En dashes go too. They are the same typographic gesture and read as an
 # inconsistency when only half of them are converted.
+import re
+
+
 def _dashes(t: str) -> str:
     return (t.replace("\u2014", "-").replace("\u2013", "-")
              .replace("&mdash;", "-").replace("&ndash;", "-"))
@@ -109,6 +112,42 @@ def render_console(meta, sc, findings, catalog):
 
 # ---------------------------------------------------------------- html
 CSS = """
+/* report hero + internal panel (kiri 12/31) */
+.rhero{display:flex;align-items:center;gap:26px;background:#fff;border-radius:18px;padding:24px 28px;margin:4px 0 18px;
+  box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -8px rgba(16,24,40,.12)}
+.rhero{--rc:#98a2b3}.rhero[data-band=good]{--rc:#22c55e}.rhero[data-band=mid]{--rc:#f1b434}.rhero[data-band=bad]{--rc:#e5484d}
+.rring{flex:none}.rring text{font:700 30px Poppins,sans-serif;fill:#0b2545}
+.rmain{flex:1;min-width:0}
+.rkind{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#98a2b3}
+.rtitle{display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap}
+.rhero .rate{font-size:15px;font-weight:600;padding:4px 14px;border-radius:999px;background:#eef2f7;color:#475467}
+.rhero[data-band=good] .rate{background:#e7f8ee;color:#15803d}.rhero[data-band=mid] .rate{background:#fdf3dc;color:#a16207}
+.rhero[data-band=bad] .rate{background:#fde8e8;color:#c0262d}
+.rhost{font-size:15px;color:#475467;text-decoration:none}.rhost:hover{color:var(--seq)}
+.rmeta{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13.5px;color:#475467}
+.rmeta span{display:inline-flex;align-items:center;gap:6px}
+.rmeta svg{width:16px;height:16px;color:#98a2b3}
+.ract{flex:none;display:flex;gap:8px}
+.todo{background:#fff;border-radius:18px;padding:18px 22px;margin:0 0 22px;
+  box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -8px rgba(16,24,40,.12)}
+.todo-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.todo-h b{font-size:16px;color:#0b2545}
+.todo .int{font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:#eef2f7;color:#667084}
+.tsec{border-top:1px solid #eef1f5}
+.tsec--flat{padding:12px 0;font-size:13.5px;color:#475467}
+.tsec summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 2px;font-size:14px}
+.tsec summary::-webkit-details-marker{display:none}
+.tsec summary i{width:8px;height:8px;border-radius:50%;flex:none}
+.tsec summary b{font-weight:600;color:#1d2939}
+.tsec summary:after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid #98a2b3;border-bottom:2px solid #98a2b3;transform:rotate(-45deg);transition:transform .2s}
+.tsec[open] summary:after{transform:rotate(45deg)}
+.tbody{padding:0 0 14px 18px;font-size:13.5px;color:#475467}
+.tbody ul{list-style:none;margin:4px 0 0!important;padding:0}
+.tbody li{display:flex;gap:12px;align-items:baseline;padding:6px 0}
+.tbody li .tn{min-width:34px;text-align:right;font-weight:600;color:#0b2545}
+.tbody li.tmore{color:#98a2b3;padding-left:46px}
+.tbody .btn{margin-top:6px}
+
 :root{color-scheme:light dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--plane);color:var(--ink);
@@ -569,40 +608,33 @@ def _todo_panel(findings: dict, catalog: dict, meta: dict | None = None) -> list
         """
         shown, rest = rows[:limit], rows[limit:]
 
-        def _ids(cids):
-            """The checkpoints behind the count, so the bullet is checkable."""
-            if not cids:
-                return ""
-            shown_ids = ", ".join(cids[:8])
-            if len(cids) > 8:
-                shown_ids += f" and {len(cids) - 8} more"
-            return (f"<div class='sm' style='color:var(--muted)'>"
-                    f"<code>{e(shown_ids)}</code></div>")
+        def _tip(cids, f_):
+            """The checkpoints behind the count (and the fix), on hover."""
+            ids = ", ".join(cids[:8]) + (f" and {len(cids) - 8} more" if len(cids) > 8 else "")
+            return " · ".join(x for x in (ids, f_ if fix else "") if x)
+
 
         out = "".join(
-            f"<li><b>{n}</b> — {e(why)}" + _ids(cids)
-            + (f"<div class='sm' style='color:var(--muted)'>{e(f_)}</div>"
-               if fix and f_ else "") + "</li>"
+            f"<li data-tip='{e(_tip(cids, f_))}'><b class='tn'>{n}</b>"
+            f"<span>{e(_plain(why))}</span></li>"
             for why, n, f_, cids in shown)
         if rest:
-            out += (f"<li style='color:var(--muted)'>and {len(rest)} more "
+            out += (f"<li class='tmore'>and {len(rest)} more "
                     f"{'reason' if len(rest) == 1 else 'reasons'} covering "
                     f"{sum(n for _w, n, _f, _c in rest)} "
                     f"{'checkpoint' if sum(n for _w, n, _f, _c in rest) == 1 else 'checkpoints'}"
-                    f" — every one is in the findings table below.</li>")
+                    f". All in the findings table below.</li>")
         return out
 
-    out = ["<div class='note' style='border-left-color:var(--seq);"
-           "margin:0 0 22px'>"
+    out = ["<div class='todo'>"
            # NOT "Action needed before this goes out". That headline sat above
            # a group whose own text says "nothing to configure, nothing
            # blocking this report", and the contradiction is what made the
            # whole panel hard to read: it demanded action and then listed
            # things that need none.
-           "<b>Before this goes out.</b> "
-           "<span class='sm'>Internal only — none of this appears in the "
-           "client PDF. The first list is ours to fix; the second is the work "
-           "an analyst does during the engagement.</span>"]
+           # Internal only: none of this appears in the client PDF.
+           "<div class='todo-h'><b>Before it goes to the client</b>"
+           "<span class='int' data-tip='Not in the client PDF'>Internal</span></div>"]
 
     # SPLIT OFF THE PHASES NOBODY ASKED FOR — before counting anything.
     #
@@ -702,16 +734,13 @@ def _todo_panel(findings: dict, catalog: dict, meta: dict | None = None) -> list
             f"<div id='vici-fix' style='margin-top:11px'"
             f" data-audit-id='{e(_aid)}' data-target='{e(_url)}'>"
             f"<button id='vici-fix-go' type='button' class='btn ghost'>"
-            f"{'Re-run' if _psi_out else 'Refresh'} the speed test from this "
-            f"browser ({len(_stale)} row{'s' if len(_stale) != 1 else ''})"
+            f"{'Run' if _psi_out else 'Refresh'} the speed test in my browser"
             f"</button>"
+            # Same Google endpoint, from the user's IP instead of the server's.
             f"<span id='vici-fix-note' class='sm' "
             f"style='color:var(--muted);margin-left:10px'>"
-            f"Same Google endpoint, from your IP instead of the server's. "
-            f"Needs the Site Scanner extension &mdash; "
-            f"<a href='{e(extension_link('perf', _aid, _url))}'>open it "
-            f"directly</a>, or <a href='/extension.zip'>download</a> and "
-            f"reload it at chrome://extensions.</span></div>")
+            f"Needs the Site Scanner extension. "
+            f"<a href='/extension.zip' download='site-scanner.zip'>Get it</a></span></div>")
 
     # THE COVERAGE GAP GETS A BUTTON TOO.
     #
@@ -731,12 +760,10 @@ def _todo_panel(findings: dict, catalog: dict, meta: dict | None = None) -> list
             f"style='margin-top:11px;display:flex;align-items:center;gap:10px;"
             f"flex-wrap:wrap'>"
             f"<input type='hidden' name='max_pages' value='{_need}'>"
-            f"<button class='btn ghost' type='submit'>Re-crawl this site with "
-            f"{_need} pages ({len(_cov)} row"
-            f"{'s' if len(_cov) != 1 else ''})</button>"
-            f"<span class='sm' style='color:var(--muted)'>Starts a new run at "
-            f"the coverage these checks need. The stored pages are not reused "
-            f"&mdash; a bigger crawl is the point.</span></form>")
+            # A new run at the coverage these checks need; stored pages are
+            # not reused, since a bigger crawl is the point.
+            f"<button class='btn ghost' type='submit'>Scan {_need} pages instead</button>"
+            f"</form>")
 
     if vendor:
         items = bullets(reasons(vendor))
@@ -845,17 +872,11 @@ def _todo_panel(findings: dict, catalog: dict, meta: dict | None = None) -> list
                f" data-gsc-property="
                f"'{e((meta or {}).get('gsc_property') or '')}'>"
                f"<button id='vici-console-go' type='button' class='btn ghost'>"
-               f"Capture all of these from Search Console</button>"
+               f"Get these from Search Console</button>"
                f"<span id='vici-console-note' class='sm' "
                f"style='color:var(--muted);margin-left:10px'>"
-               f"Needs the Site Scanner extension &mdash; "
-               f"<a href='"
-               + e(extension_link("console",
-                                  (meta or {}).get("audit_id") or "",
-                                  (meta or {}).get("url") or ""))
-               + f"'>open it directly</a>, or "
-               f"<a href='/extension.zip'>download</a> and reload it at "
-               f"chrome://extensions.</span></div>"
+               f"Needs the Site Scanner extension. "
+               f"<a href='/extension.zip' download='site-scanner.zip'>Get it</a></span></div>"
                if (meta or {}).get("audit_id") else "")
             + "</div>")
 
@@ -969,7 +990,7 @@ def _todo_panel(findings: dict, catalog: dict, meta: dict | None = None) -> list
                     f"{e(_listy(_labels))}.")
         out.append(
             f"<div style='margin-top:12px'>"
-            f"<b style='color:var(--ink2)'>Where this report's data came from"
+            f"<b style='color:var(--ink2)'>Data sources"
             f"</b>"
             f"<div class='sm' style='color:var(--ink2);margin-top:2px;"
             f"line-height:1.55'>" + " ".join(_bits)
@@ -1105,8 +1126,55 @@ def _todo_panel(findings: dict, catalog: dict, meta: dict | None = None) -> list
     # means a section rendered and the panel has a reason to exist.
     if len(out) == 1:
         return []
+    out = [out[0]] + [_fold(x) for x in out[1:]]
     out.append("</div>")
     return out
+
+
+
+# Plain wording for the reasons that show up on almost every run. Display
+# only: the full text (and the check ids) stay on hover.
+_PLAIN = [
+    (r"^Not assessed - no LLM credentials configured for the judgment layer\.?$", "AI review is off. No AI key on the server"),
+    (r"^No backlink data provider is configured\.?$", "Backlink data isn't connected"),
+    (r"^Search Console access not configured\.?$", "No Search Console access yet"),
+    (r"^Google Analytics access not granted by the client\.?$", "No Google Analytics access yet"),
+    (r"^the (.+?) produced no result for this run$", r"The \1 came back empty"),
+    (r"^no check produced a result$", "Nothing came back"),
+]
+
+
+def _plain(why: str) -> str:
+    t = _dashes(" ".join(str(why).split()))
+    for pat, rep in _PLAIN:
+        if re.match(pat, t, re.I):
+            return re.sub(pat, rep, t, flags=re.I)
+    return t[:1].upper() + t[1:]
+
+_SEC = re.compile(r"^<div style='margin-top:12px'>\s*<b style='color:([^']*)'>(.*?)</b>"
+                  r"\s*(<div class='sm' style='[^']*'>(?:(?!<div).)*?</div>)?(.*)</div>$", re.S)
+
+
+def _fold(block: str) -> str:
+    """
+    One section of the internal panel as a quiet, collapsible row: title and
+    count up top, the list inside. The explainer line under each title is
+    dropped from the screen (kiri: state the fact, nothing technical).
+    """
+    m = _SEC.match(block.strip())
+    if not m:
+        return f"<div class='tsec tsec--flat'>{block}</div>"
+    color, title, explain, rest = m.groups()
+    # The explainer goes only where a list follows to carry the facts.
+    tip = ""
+    if explain and "<ul" not in rest:
+        rest = explain + rest
+    elif explain:
+        # Dropped from the screen, kept on hover.
+        tip = " data-tip='" + _h.escape(re.sub(r"<[^>]+>", "", _h.unescape(explain)).strip()) + "'"
+    color = {"var(--ink2)": "var(--muted)"}.get(color, color)
+    return (f"<details class='tsec'><summary{tip}><i style='background:{color}'></i>"
+            f"<b>{title}</b></summary><div class='tbody'>{rest}</div></details>")
 
 
 def render_html(meta, sc, findings, catalog, summary=None):
@@ -1135,14 +1203,6 @@ def render_html(meta, sc, findings, catalog, summary=None):
          "<path d='M3 10.5 12 3l9 7.5'/><path d='M5 9.5V21h14V9.5'/></svg>"
          "Site Scanner</a></div>"]
 
-    # WHAT THIS RUN STILL OWES, at the top, before anything else.
-    #
-    # The client PDF says "88 checks are ours to finish". Nothing told US what
-    # those were. A promise printed in a deliverable with no worklist behind it
-    # is how a report ships with a section quietly empty for the third run in a
-    # row. This panel is the worklist, and it is internal-only — the client PDF
-    # never carries it.
-    P.extend(_todo_panel(findings, catalog, meta))
 
     # Only a shortfall in PAGES warrants a document-level banner. A link-sample
     # that ran short is noted on the two rows it affects instead — see TECH-07.
@@ -1171,82 +1231,62 @@ def render_html(meta, sc, findings, catalog, summary=None):
     P.append(f"<div class='bstamp rpt-standalone' "
              f"title='Build that produced this report'>"
              f"{e(_ver.label())}</div>")
-    P.append(f"<header><h1>SEO &amp; Generative Engine Optimization Audit</h1>"
-             f"<div class='sub'>{e(meta['client'])} · <code>{e(meta['url'])}</code><br>"
-             f"{meta['pages_crawled']} pages crawled · {e(meta['coverage'])} checkpoints "
-             f"evaluated · generated {e(meta['generated'])}</div></header>")
-
-    # HERO — a single headline number is a hero figure, never a one-bar chart
+    # ONE HERO CARD: score, rating, site, the three numbers, and the files.
+    # (kiri 12/31: the old header + hero + button row read as three stacked
+    # technical blocks.) The score is the mean of the assessed sections;
+    # sections with nothing to assess are left out, not scored zero.
     _blocked = bool(meta.get("crawl_blocked"))
-    _desc = ("No overall score: too few sections could be assessed to produce a "
-             "meaningful figure." if o["score"] is None else
-             "Mean of assessed section scores. Sections with no assessable data are "
-             "excluded rather than scored zero.")
-    P.append(f"<div class='hero'><div class='n'>"
-             f"{o['score'] if o['score'] is not None else '—'}"
-             f"<span style='font-size:22px;color:var(--muted)'>/100</span></div>"
-             f"<div><div class='rating'>{e('Not Assessed' if o['score'] is None else o['rating'])}</div>"
-             f"<div class='d'>{_desc}</div></div></div>")
+    _sc = o["score"]
+    # Same cut-offs as the rating words: Strong and up green, Critical red.
+    _band = ("none" if _sc is None else "good" if _sc >= 75
+             else "mid" if _sc >= 40 else "bad")
+    import math as _m
+    _r, _sw = 44, 9
+    _circ = 2 * _m.pi * _r
+    _off = _circ * (1 - max(0.0, min(1.0, (_sc or 0) / 100.0)))
+    _ring = (f"<svg viewBox='0 0 100 100' width='104' height='104' aria-label='score'>"
+             f"<circle cx='50' cy='50' r='{_r}' fill='none' stroke='#e9eef5' stroke-width='{_sw}'/>"
+             + (f"<circle cx='50' cy='50' r='{_r}' fill='none' stroke='var(--rc)' stroke-width='{_sw}' "
+                f"stroke-linecap='round' stroke-dasharray='{_circ:.1f}' stroke-dashoffset='{_off:.1f}' "
+                f"transform='rotate(-90 50 50)'/>" if _sc is not None else "")
+             + f"<text x='50' y='50' text-anchor='middle' dominant-baseline='central'>"
+               f"{_sc if _sc is not None else '-'}</text></svg>")
+    _host = re.sub(r"^https?://(www\.)?", "", str(meta.get("url") or "")).rstrip("/")
+    _svg = lambda d: ("<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' "
+                      f"stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>{d}</svg>")
+    _chips = "".join(
+        f"<span data-tip='{t}'>{_svg(ic)}{e(v)}</span>" for ic, v, t in (
+            ("<path d='M14 3H6v18h12V7z'/><path d='M14 3v4h4'/>", f"{meta['pages_crawled']} pages", "Pages crawled"),
+            ("<path d='M4 12.5l5 5L20 6.5'/>", f"{meta['coverage']} checks", "Checks run"),
+            ("<rect x='3.5' y='5' width='17' height='15' rx='2.5'/><path d='M3.5 10h17M8 3v4M16 3v4'/>",
+             str(meta['generated'])[:10], "Generated " + str(meta['generated']))))
+    # Client PDF, Snapshot and Consent are already tabs right above this card,
+    # so only the AI-polished PDF lives here. It is not drawn when no model
+    # key is configured: the route would return the same file.
+    _btns = ""
+    if meta.get("pdf_url") and meta.get("can_polish"):
+        _btns = (f"<a class='btn ghost' href='{e(meta['pdf_url'])}?polish=1' target='_blank' "
+                 f"rel='noopener' data-tip='Same PDF, wording polished by AI'>\u2728 Polished PDF</a>")
+    P.append(
+        f"<header class='rhero' data-band='{_band}'>"
+        f"<div class='rring'>{_ring}</div>"
+        f"<div class='rmain'>"
+        f"<div class='rkind'>SEO &amp; AI search audit</div>"
+        f"<div class='rtitle'><span class='rate' data-tip='Average of the sections we could score'>"
+        f"{e('Not scored' if _sc is None else o['rating'])}</span>"
+        f"<a class='rhost' href='{e(meta.get('url') or '')}' target='_blank' rel='noopener'>{e(_host)}</a></div>"
+        f"<div class='rmeta'>{_chips}</div></div>"
+        + (f"<div class='ract'>{_btns}</div>" if _btns else "")
+        + "</header>")
 
-    # KPI row of stat tiles
-    if meta.get("pdf_url"):
-        # target=_blank: the PDF takes seconds to render, and navigating the
-        # report away to wait for it loses the page you were reading.
-        P.append(f"<div style='margin:18px 0'><a href='{e(meta['pdf_url'])}' "
-                 f"target='_blank' rel='noopener' "
-                 f"style='display:inline-block;padding:9px 18px;background:var(--seq);"
-                 f"color:#fff;border-radius:7px;font-weight:640;font-size:13.5px;"
-                 f"text-decoration:none'>Open client PDF</a>"
-                 # AN ENHANCEMENT OF THE BUTTON BESIDE IT, NOT A FOURTH
-                 # DOCUMENT.
-                 #
-                 # It produces the SAME PDF with the prose rewritten by a
-                 # model - same findings, same numbers - so a full-width
-                 # button of its own in the row overstated it, and the text
-                 # link that replaced that understated it into a footnote.
-                 # A sparkle button tucked against the PDF button says what
-                 # it is in the one place people already understand: this is
-                 # the AI version of the thing to its left.
-                 + (f"<a href='{e(meta['pdf_url'])}?polish=1' target='_blank' "
-                    f"rel='noopener' title='The same PDF with the wording "
-                    f"rewritten by AI. Same findings, same numbers.' "
-                    f"style='display:inline-block;margin-left:6px;"
-                    f"padding:9px 12px;border:1px solid var(--line);"
-                    f"border-radius:7px;font-size:14px;line-height:1;"
-                    f"text-decoration:none'>\u2728</a>"
-                    # NOT DRAWN WHEN IT CANNOT RUN. With no model key on this
-                    # container the route returns the identical PDF, silently
-                    # - which is how a button ends up in a deliverable review
-                    # with the question "what does this actually change?"
-                    # attached to it. The answer was "nothing, here".
-                    if meta.get("can_polish") else "")
-                 # THREE BUTTONS, ONE ROW. The snapshot and the consent scan
-                 # were link text beside a button, so the two things somebody
-                 # actually opens after the PDF looked like footnotes to it.
-                 + (f"<a href='{e(meta['snapshot_url'])}' target='_blank' "
-                    f"rel='noopener' title='Three pages - same findings, no "
-                    f"appendix' style='display:inline-block;margin-left:10px;"
-                    f"padding:9px 16px;border:1px solid var(--line);"
-                    f"border-radius:7px;font-weight:600;font-size:13px;"
-                    f"color:var(--ink);text-decoration:none'>Snapshot</a>"
-                    if meta.get("snapshot_url") else "")
-
-                 # THE CONSENT SCAN IS BIGGER THAN THE NINE ROWS BELOW.
-                 #
-                 # Every CMP signature and its evidence, container ids,
-                 # Consent Mode defaults, each tracker with the moment it
-                 # fired, the per-state statute results and the product
-                 # pixels — all of it is on the record now, and none of it
-                 # fits in a checkpoint row. The link is only drawn when a
-                 # consent scan actually ran.
-                 + (f"<a href='{e(meta.get('consent_url'))}' "
-                    f"style='display:inline-block;margin-left:10px;"
-                    f"padding:9px 16px;border:1px solid var(--line);"
-                    f"border-radius:7px;font-weight:600;font-size:13px;"
-                    f"color:var(--ink);text-decoration:none'>Full consent "
-                    f"scan</a>"
-                    if meta.get("consent_url") else "")
-                 + "</div>")
+    # WHAT THIS RUN STILL OWES, at the top, before anything else.
+    #
+    # The client PDF says "88 checks are ours to finish". Nothing told US what
+    # those were. A promise printed in a deliverable with no worklist behind it
+    # is how a report ships with a section quietly empty for the third run in a
+    # row. This panel is the worklist, and it is internal-only — the client PDF
+    # never carries it.
+    P.extend(_todo_panel(findings, catalog, meta))
 
     if summary:
         P.append("<h2>Executive summary</h2>")

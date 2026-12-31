@@ -1148,7 +1148,7 @@ def _host(u):
 def _band(score):
     if score is None:
         return "none"
-    return "good" if score >= 70 else "mid" if score >= 50 else "bad"
+    return "good" if score >= 75 else "mid" if score >= 40 else "bad"  # rating cut-offs
 
 
 def _ico(d):

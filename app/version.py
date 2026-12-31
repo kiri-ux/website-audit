@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2026.12.31-133"
-BUILD_NOTES = ("Plain blocked-site note on client cards.")
+BUILD = "2026.12.31-134"
+BUILD_NOTES = ("Report: one hero card, internal panel folded and plain.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where

@@ -523,8 +523,7 @@ def main():
         "ai_visibility": {"citation_rate": 9.0, "carried_at": _t.time() - 86400,
                           "carried_from": "abc123"}}}))
     check("carried sections are dated on the internal panel",
-          "Where this report&#x27;s data came from" in html4
-          or "Where this report's data came from" in html4, html4[:120])
+          "Data sources" in html4, html4[:120])
     check("and both are named", "Reputation" in html4
           and "AI Search Visibility" in html4)
     # NO AUDIT IDS. Both blocks this replaced printed one, and nobody has
