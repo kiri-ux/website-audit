@@ -774,8 +774,123 @@ def client_tabs(a: dict, active: str = "report", has_consent: bool = False,
     return "".join(out)
 
 
+# LAUNCHER SKIN (kiri 12/31): the scanner shows as a tab inside the adtini
+# launcher, so it wears the launcher's look - Poppins, the launcher palette,
+# soft 16px cards, filled inputs, pill buttons. Loaded after every other
+# stylesheet on the page, so it wins. Inside the launcher's frame (`html.emb`)
+# the rail and build bar go, because the launcher already draws its own.
+SKIN = """
+:root{--navy:#123A63;--navy-2:#0E2E4F;--blue:#1C5BC4;--blue-dk:#174CA6;--blue-lt:#2E86DE;
+ --gold:#E9A93C;--orange:#E2761B;--plane:#F4F5F7;--surface:#fff;--line:#E3E6EA;--line-2:#EEF0F3;
+ --ink:#1A2330;--ink2:#46536A;--muted:#667084;--fill:#F1F2F4;--soft:#EAF2FE;--seq:#1C5BC4;
+ --rail-bg:#1B5FC1;--shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px -4px rgba(16,24,40,.10),0 24px 48px -12px rgba(28,91,196,.10);
+ --ease:cubic-bezier(.2,.8,.2,1)}
+body{font:14px/1.55 Poppins,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+ background:radial-gradient(1200px 500px at 10% -10%,rgba(46,134,222,.10),transparent 60%),var(--plane);background-attachment:fixed}
+code{font-size:12px;color:var(--muted)}
+a{color:var(--blue)}
+
+/* rail: the launcher's floating blue strip */
+.rail{top:8px;bottom:8px;left:8px;width:52px;border-radius:16px;padding:12px 0;
+ background:linear-gradient(180deg,#3FA0F0 0%,var(--rail-bg) 60%,#2F6FBF 100%);box-shadow:0 8px 24px -8px rgba(28,91,196,.45)}
+.rail a,.rail span{width:38px;height:38px;border-radius:12px;color:#E8F0FB}
+.rail a:hover{background:rgba(255,255,255,.16)}
+.rail .on{background:#fff;color:var(--blue);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+
+/* top bar becomes a page title, like every launcher page */
+.topbar{position:static;height:auto;background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:26px 34px 2px;margin-left:var(--rail)}
+.topbar:after,.topbar .burger{display:none}
+.topbar h1{font-size:24px;font-weight:700;color:var(--navy);letter-spacing:-.01em}
+.topbar h1 .spark{color:var(--gold);font-size:18px;margin-left:6px;vertical-align:3px}
+.pgsub{margin:2px 0 0 var(--rail);padding:0 34px;color:var(--muted);font-size:13.5px}
+.bstamp{font:500 11px Poppins,sans-serif;color:var(--muted);background:#fff;border-radius:999px;padding:4px 10px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.crumb{padding:10px 34px 0;font-size:12.5px}
+.crumb a{text-decoration:none;color:var(--blue);font-weight:500}
+.wrap{padding:18px 34px 70px}
+
+/* headings: small caps label with a hairline after it */
+h2{display:flex;align-items:center;gap:12px;font-size:11.5px;letter-spacing:.09em;color:var(--muted);font-weight:600;margin:30px 0 12px}
+h2:after{content:"";flex:1;height:1px;background:var(--line)}
+h3{color:var(--navy);font-weight:600}
+
+/* cards */
+.card,.crow{background:#fff;border:0!important;border-radius:16px;box-shadow:var(--shadow);transition:box-shadow .25s var(--ease),transform .25s var(--ease)}
+.card:hover,.crow:hover{box-shadow:0 1px 2px rgba(16,24,40,.06),0 12px 32px -6px rgba(16,24,40,.14),0 28px 56px -12px rgba(28,91,196,.14)}
+.crow{margin-bottom:12px}
+.cname{color:var(--navy);font-weight:600}
+.empty{background:#fff;border-radius:16px;box-shadow:var(--shadow);border:0;color:var(--muted)}
+
+/* stat tiles */
+.stats{gap:14px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.curl code{font:12.5px Poppins,sans-serif;color:var(--muted)}
+.job b{white-space:nowrap}
+.stat{background:#fff;border:0!important;border-radius:16px;box-shadow:var(--shadow);padding:16px 20px}
+.stat::before{display:none}
+.stat .n{color:var(--navy);font-weight:700}
+.stat .k{font-weight:500;letter-spacing:.06em;color:var(--muted)}
+
+/* fields */
+label{color:var(--navy);font-weight:600}
+input,select,textarea{font-family:inherit;font-size:13px;background:var(--fill)!important;border:1px solid transparent!important;border-radius:10px!important;min-height:41px;color:var(--ink);transition:box-shadow .2s var(--ease),background .2s var(--ease)}
+input:focus,select:focus,textarea:focus{background:#fff!important;border-color:#C8D8F2!important;box-shadow:0 0 0 4px rgba(28,91,196,.12)!important;outline:0}
+input[type=checkbox],input[type=radio]{min-height:0}
+.geobox{background:var(--fill);border:1px solid transparent;border-radius:10px}
+.geobox:focus-within{background:#fff;border-color:#C8D8F2;box-shadow:0 0 0 4px rgba(28,91,196,.12)}
+.geobox input{background:transparent!important}
+
+/* buttons: pills, primary is the launcher's blue gradient */
+button,.btn{font-family:inherit;font-weight:600;border-radius:999px!important;transition:background .2s var(--ease),box-shadow .2s var(--ease),transform .1s var(--ease)}
+button:active,.btn:active{transform:translateY(1px)}
+button:not(.alt):not(.del):not(.ghost):not(.tg):not([type=button]),.btn:not(.ghost){background:linear-gradient(135deg,var(--blue-lt),var(--blue));border-color:transparent;color:#fff;
+ box-shadow:0 1px 2px rgba(28,91,196,.25),0 4px 12px rgba(28,91,196,.18)}
+button:not(.alt):not(.del):not(.ghost):not(.tg):not([type=button]):hover,.btn:not(.ghost):hover{box-shadow:0 2px 4px rgba(28,91,196,.3),0 8px 20px rgba(28,91,196,.25)}
+button.alt,.btn.ghost,button[type=button]{background:#fff;border:1px solid var(--line);color:var(--navy)}
+button.alt:hover,.btn.ghost:hover,button[type=button]:hover{background:var(--soft);border-color:#C8D8F2}
+.del{border-radius:999px}
+
+/* option tiles and chips */
+.job,.ph,.ph--set{border-radius:14px;border-color:var(--line);background:#fff;transition:background .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.job:has(input:checked),.ph:has(input:checked),.ph--set:has(input:checked){background:var(--soft);border-color:#9EC1F0;box-shadow:0 0 0 3px rgba(28,91,196,.08)}
+.job b,.ph b{color:var(--navy)}
+.ph-wrap,.crawlrow{border-radius:14px}
+.tg{border-radius:999px;font-weight:500}
+.tg.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip,.spill{border-radius:999px;font-weight:500}
+
+/* report buttons are inline-styled links */
+a[href$='.pdf'][style*='inline-block']{border-radius:999px!important;font-weight:600!important}
+a[href$='.pdf'][style*='var(--seq)']{background:linear-gradient(135deg,var(--blue-lt),var(--blue))!important;box-shadow:0 1px 2px rgba(28,91,196,.25),0 4px 12px rgba(28,91,196,.18)}
+a[href$='.pdf'][style*='border:1px']{background:#fff}
+
+/* report boxes */
+.tile,.hero,.note{background:#fff;border:0!important;border-radius:16px!important;box-shadow:var(--shadow)}
+.note{border-left:5px solid var(--seq)!important}
+.hero{padding:26px 30px}
+header{border-bottom-color:var(--line)}
+h1{color:var(--navy)}
+.sevbar,.meter{border-radius:999px}
+.meter>i{border-radius:999px}
+
+/* tables */
+table{border-radius:14px;overflow:hidden;box-shadow:var(--shadow);background:#fff;border:0}
+th{background:#F7F9FC;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-color:var(--line-2)}
+td{border-color:var(--line-2)}
+tr:hover td{background:#F6F9FE}
+
+/* tabs on a client */
+.ctabs .ctab:not(.x){border-radius:999px!important;font-weight:500}
+.ctab.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(16,24,40,.08)}
+
+/* inside the launcher: no second rail, no build bar */
+html.emb .rail{display:none}
+html.emb .topbar,html.emb .crumb,html.emb .wrap,html.emb .pgsub{margin-left:0}
+html.emb .topbar{padding-top:18px}
+"""
+
+
 def _shell(title, body, refresh=None, heading=None, crumbs=None, tab=None,
-           extra_css=""):
+           extra_css="", sub=""):
     """
     adtini chrome: fixed navy rail, white top bar, breadcrumb, content.
 
@@ -820,16 +935,20 @@ def _shell(title, body, refresh=None, heading=None, crumbs=None, tab=None,
             f"<meta name='viewport' content='width=device-width,initial-scale=1'>{r}"
             f"{_tab(tab)}"
             f"{HEAD}"
+            "<script>if(window.top!==window.self)document.documentElement.className+=' emb'</script>"
+            "<link rel='preconnect' href='https://fonts.googleapis.com'>"
+            "<link href='https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap' rel='stylesheet'>"
             f"<title>{e(title)}</title><style>{CSS}</style>"
             # AFTER the shell's, so a page that brings its own stylesheet wins
             # for its own content. The chrome — rail, topbar, breadcrumb,
             # tabs — is stripped from it by the caller, so the frame stays the
             # frame no matter which page is inside it.
             + (f"<style>{extra_css}</style>" if extra_css else "")
+            + f"<style>{SKIN}</style>"
             + "</head>"
             f"<body class='viz-root'>{RAIL}"
             f"<header class='topbar'><span class='burger'>\u2630</span>"
-            f"<h1>{e(heading or title)}</h1>"
+            f"<h1>{e(heading or title)}{'<span class=spark>✦</span>' if sub else ''}</h1>"
             # THE BUILD, WHERE IT IS ALWAYS VISIBLE.
             #
             # "Vici Media ●" was our own name and a dot that did nothing, on
@@ -841,7 +960,8 @@ def _shell(title, body, refresh=None, heading=None, crumbs=None, tab=None,
             f"<div class='right'><span class='bstamp' "
             f"title='Build running on this server'>{e(version.label())}"
             f"</span></div></header>"
-            f"{trail}<div class='wrap'>{body}</div>{TIP_JS}</body></html>")
+            + (f"<div class='pgsub'>{e(sub)}</div>" if sub else "")
+            + f"{trail}<div class='wrap'>{body}</div>{TIP_JS}</body></html>")
 
 
 # ONE BUBBLE ON THE BODY, MOVED BY SCRIPT.
@@ -1158,7 +1278,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
             f"</div></div>")
 
     listing = ("".join(cards) if cards else
-               "<div class='empty'>No audits yet — submit one above.</div>")
+               "<div class='empty'>Nothing scanned yet. Pick a site, any site.</div>")
 
     running = any(a["status"] in ("queued", "crawling", "checking", "scoring")
                   for a in audits)
@@ -2304,6 +2424,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
     # its trail, because there the first item is a link back to this one.
     return _shell("Site Scanner", body, refresh=8 if running else None,
                   heading="Site Scanner",
+                  sub="Crawls the whole site and grades it. Brutally, but fairly.",
                   # Amber in the tab for as long as anything is in flight.
                   tab="running" if running else None)
 
@@ -2729,6 +2850,7 @@ def audit_html(a):
             f"audit <code>{e(a['id'])}</code></div>{inner}")
     return _shell(f"{a['client_name']} — running", body, refresh=refresh,
                   heading=a["client_name"],
+                  sub=("Crawling. Go stretch, it'll be a few minutes." if cur in ("queued", "crawling", "checking", "scoring") and not stale else ""),
                   crumbs=[("Site Scanner", "/"), (a["client_name"], None)],
                   tab="running" if cur in ("queued", "crawling", "checking",
                                            "scoring") and not stale else None)

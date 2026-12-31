@@ -204,7 +204,6 @@ def visibility_index_html(profiles, runs_by_profile, queue_depth):
 
     body = f"""
     <style>{EXTRA_CSS}</style>
-    <h1>AI Visibility Monitor</h1>
     <div class='sub'>Scheduled tracking of whether AI platforms cite your clients
       · queue depth {queue_depth}</div>
     <h2>New monitored profile</h2>
@@ -224,4 +223,4 @@ def visibility_index_html(profiles, runs_by_profile, queue_depth):
     <h2>Monitored profiles</h2>{table}
     <p style='margin-top:24px'><a href='/'>← audits</a></p>
     """
-    return _shell("AI Visibility Monitor", body)
+    return _shell("AI Visibility Monitor", body, sub="Does ChatGPT know this client exists? Let's ask.")
