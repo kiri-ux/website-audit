@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2026.12.31-130"
-BUILD_NOTES = ("Stats as Creative Library status cards.")
+BUILD = "2026.12.31-131"
+BUILD_NOTES = ("Shorter dashboard subtitle.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where
