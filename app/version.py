@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2026.12.31-127"
-BUILD_NOTES = ("Stats in one strip, option notes fixed, no sideways scroll, build tag hidden inside the launcher.")
+BUILD = "2026.12.31-128"
+BUILD_NOTES = ("New audit form: pick a client or order, icon toggles, details tucked away, one field height. Icon buttons on client rows.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where
