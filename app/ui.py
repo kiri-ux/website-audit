@@ -940,6 +940,10 @@ tr:hover td{background:#F6F9FE}
 .cact{display:flex;align-items:center;gap:8px}
 
 /* client cards */
+.blk{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 8px 8px 14px;border-radius:12px;background:#fff6ea;color:#9a4b0c;font-size:13.5px;font-weight:500}
+.blk .mi{width:18px;height:18px;color:#e2761b}
+.blk span{flex:1}
+.blk .btn.sm{padding:6px 14px;font-size:12.5px;min-height:0;height:auto}
 .crow{gap:20px;padding:20px 22px;align-items:center}
 .cscore{position:relative}
 .cscore[data-band=good]{--seq:#22c55e}.cscore[data-band=mid]{--seq:#f1b434}.cscore[data-band=bad]{--seq:#e5484d}
@@ -1157,6 +1161,7 @@ _MI = {
     "pg": _ico("<path d='M14 3H6v18h12V7z'/><path d='M14 3v4h4'/>"),
     "cal": _ico("<rect x='3.5' y='5' width='17' height='15' rx='2.5'/><path d='M3.5 10h17M8 3v4M16 3v4'/>"),
     "gear": _ico("<circle cx='12' cy='12' r='3'/><path d='M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1'/>"),
+    "shield": _ico("<path d='M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z'/><path d='M12 8v4.5M12 15.8v.1'/>"),
     "hist": _ico("<path d='M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5'/><path d='M3.5 4v4.5H8M12 7.5V12l3 2'/>"),
 }
 
@@ -1363,14 +1368,13 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
             f"<div class='cmeta'>"
             f"<span class='chip {'stop' if dead else STATUS_PILL.get(a['status'], '')}'>"
             f"{spin}"
-            f"{'stalled' if dead else e(a['status'].replace('_', ' '))}</span>"
+            f"{'stalled' if dead else 'blocked' if a['status'] == 'needs_capture' else e(a['status'].replace('_', ' '))}</span>"
             + (f"<span class='m' data-tip='Checks passed'>{_MI['chk']}{e(a['coverage'])}</span>" if a.get('coverage') else "")
             + (f"<span class='m' data-tip='Pages crawled'>{_MI['pg']}{a['pages_crawled']}</span>" if a.get('pages_crawled') else "")
             + f"<span class='m' data-tip='{_fmt_when(a.get('created_at'))}'>{_MI['cal']}{_fmt_day(a.get('created_at'))}</span>"
             f"</div>"
-            + (f"<div class='warn'>⚠ Server crawl blocked. Open the site in "
-               f"Chrome, launch <b>Site Scanner</b>, and paste audit id "
-               f"<code>{a['id']}</code>.</div>"
+            + (f"<div class='blk'>{_MI['shield']}<span>The site blocked our server</span>"
+               f"<a class='btn sm' href='/audits/{a['id']}'>Finish in my browser</a></div>"
                if a["status"] == "needs_capture" else "")
             + f"<div class='cfoot'>{_settings_panel(a)}{hist}</div>"
             + f"</div>"

@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2026.12.31-132"
-BUILD_NOTES = ("Client cards, plainer running and blocked pages, extension works in the launcher tab.")
+BUILD = "2026.12.31-133"
+BUILD_NOTES = ("Plain blocked-site note on client cards.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where
