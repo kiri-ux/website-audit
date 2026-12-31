@@ -731,7 +731,8 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                 heading="Or capture it from your own browser",
                 extra_urls=_conv_urls(audit)))
         return _shell(f"Consent — {client}", _PAGE_CSS + tabs + body,
-                      heading="Consent scan", crumbs=crumbs)
+                      heading="Consent scan", crumbs=crumbs,
+                  sub="Who fires before the cookie banner? We name names.")
 
     scan = detail.get("scan") or {}
     pages = detail.get("pages") or []
@@ -1868,4 +1869,5 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
             "check.", tip="optout"))
 
     return _shell(f"Consent — {client}", "".join(parts),
-                  heading="Consent scan", crumbs=crumbs)
+                  heading="Consent scan", crumbs=crumbs,
+                  sub="Who fires before the cookie banner? We name names.")

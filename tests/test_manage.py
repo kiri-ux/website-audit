@@ -459,8 +459,12 @@ def main():
     # every page carries. The count is pinned rather than dropped because an
     # unexpected THIRD script means something started injecting one, and the
     # node check below is only as good as the list it is handed.
-    check("the dashboard ships the two inline scripts it should",
-          len(_scripts) == 2, f"{len(_scripts)} found")
+    # Three since the launcher skin: the head also carries the one-liner that
+    # marks the page as framed inside the launcher (html.emb).
+    check("the dashboard ships the three inline scripts it should",
+          len(_scripts) == 3, f"{len(_scripts)} found")
+    check("one of which marks the page as framed in the launcher",
+          any("className+=' emb'" in _s for _s in _scripts))
     check("one of which is the shared tooltip positioner",
           any("tipbox" in _s for _s in _scripts))
     if _sh.which("node"):
