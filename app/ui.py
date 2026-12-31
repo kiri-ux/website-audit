@@ -822,13 +822,16 @@ h3{color:var(--navy);font-weight:600}
 .empty{background:#fff;border-radius:16px;box-shadow:var(--shadow);border:0;color:var(--muted)}
 
 /* stat tiles */
-.stats{gap:14px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.stats{gap:0;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:6px 0;overflow:hidden}
 .curl code{font:12.5px Poppins,sans-serif;color:var(--muted)}
 .job b{white-space:nowrap}
-.stat{background:#fff;border:0!important;border-radius:16px;box-shadow:var(--shadow);padding:16px 20px}
+.stat{background:transparent;border:0!important;border-left:1px solid var(--line-2)!important;border-radius:0;box-shadow:none!important;padding:12px 22px;transform:none!important}
+.stat:first-child{border-left:0!important}
+.stat:hover{background:#F8FAFD}
 .stat::before{display:none}
-.stat .n{color:var(--navy);font-weight:700}
-.stat .k{font-weight:500;letter-spacing:.06em;color:var(--muted)}
+.stat .n{color:var(--navy);font-weight:700;font-size:26px;letter-spacing:-.02em}
+.stat .k{font-weight:500;letter-spacing:0;text-transform:none;font-size:12.5px;color:var(--muted)}
+.stat:has(.n:empty){opacity:1}
 
 /* fields */
 label{color:var(--navy);font-weight:600}
@@ -850,6 +853,8 @@ button.alt:hover,.btn.ghost:hover,button[type=button]:hover{background:var(--sof
 .del{border-radius:999px}
 
 /* option tiles and chips */
+.job{position:relative}
+.job input{width:0!important;height:0!important;min-height:0!important}
 .job,.ph,.ph--set{border-radius:14px;border-color:var(--line);background:#fff;transition:background .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease)}
 .job:has(input:checked),.ph:has(input:checked),.ph--set:has(input:checked){background:var(--soft);border-color:#9EC1F0;box-shadow:0 0 0 3px rgba(28,91,196,.08)}
 .job b,.ph b{color:var(--navy)}
@@ -864,8 +869,8 @@ a[href$='.pdf'][style*='var(--seq)']{background:linear-gradient(135deg,var(--blu
 a[href$='.pdf'][style*='border:1px']{background:#fff}
 
 /* report boxes */
-.tile,.hero,.note{background:#fff;border:0!important;border-radius:16px!important;box-shadow:var(--shadow)}
-.note{border-left:5px solid var(--seq)!important}
+.tile,.hero,div.note{background:#fff;border:0!important;border-radius:16px!important;box-shadow:var(--shadow)}
+div.note{border-left:5px solid var(--seq)!important}
 .hero{padding:26px 30px}
 header{border-bottom-color:var(--line)}
 h1{color:var(--navy)}
@@ -883,7 +888,7 @@ tr:hover td{background:#F6F9FE}
 .ctab.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(16,24,40,.08)}
 
 /* inside the launcher: no second rail, no build bar */
-html.emb .rail{display:none}
+html.emb .rail,html.emb .bstamp{display:none}
 html.emb .topbar,html.emb .crumb,html.emb .wrap,html.emb .pgsub{margin-left:0}
 html.emb .topbar{padding-top:18px}
 """
