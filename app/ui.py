@@ -2579,7 +2579,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
     # its trail, because there the first item is a link back to this one.
     return _shell("Site Scanner", body, refresh=8 if running else None,
                   heading="Site Scanner",
-                  sub="Crawls the whole site and grades it. Brutally, but fairly.",
+                  sub="Crawls the whole site and grades it.",
                   # Amber in the tab for as long as anything is in flight.
                   tab="running" if running else None)
 
