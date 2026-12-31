@@ -615,8 +615,8 @@ _TAB_JS = """
  //
  // The first version drew its own navy square, so a running scan swapped the
  // Vici mark for a generic blob - the tab stopped being identifiable at
- // exactly the moment somebody was hunting for it among twenty others. Claude
- // does the better thing: keep the icon, put a small badge in the corner.
+ // exactly the moment somebody was hunting for it among twenty others. The
+ // better thing: keep the icon, put a small badge in the corner.
  // Same trick here - render the real favicon into a canvas, then overlay.
  function draw(alpha){
   var c=document.createElement('canvas'); c.width=c.height=32;
@@ -887,6 +887,57 @@ tr:hover td{background:#F6F9FE}
 .ctabs .ctab:not(.x){border-radius:999px!important;font-weight:500}
 .ctab.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(16,24,40,.08)}
 
+/* new-audit card: order picker, run bar, tucked-away details */
+.scanform{padding:22px 26px}
+.opick{position:relative;display:flex;align-items:center;gap:10px;height:46px;padding:0 16px;margin-bottom:16px;border-radius:999px;background:var(--soft);color:var(--blue)}
+.opick .ico{width:18px;height:18px;flex:none}
+.opick input{flex:1;background:transparent!important;border:0!important;box-shadow:none!important;min-height:0;height:44px;padding:0;font-weight:500;color:var(--navy)}
+.opick .ofill{font-size:12px;color:var(--muted);white-space:nowrap}
+.olist{display:none;position:absolute;left:0;right:0;top:52px;z-index:30;background:#fff;border-radius:14px;box-shadow:0 12px 32px rgba(16,24,40,.16);padding:6px;max-height:360px;overflow:auto}
+.olist.on{display:block}
+.olist a{display:flex;flex-direction:column;padding:9px 12px;border-radius:10px;color:var(--ink);text-decoration:none}
+.olist a:hover{background:var(--soft);text-decoration:none}
+.olist a b{font-weight:600;color:var(--navy)}
+.olist a span{font-size:12px;color:var(--muted)}
+.olist .onone{padding:10px 12px;color:var(--muted);font-size:13px}
+.runbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
+.runbar .jobs{gap:8px;flex-wrap:nowrap}
+.runbar .job{flex:none;min-width:0;padding:8px 16px 8px 12px;border-radius:999px;gap:8px;font-size:13.5px}
+.runbar .job .tick{display:none}
+.runbar .job .ico{width:18px;height:18px;color:var(--muted)}
+.runbar .job:has(input:checked) .ico{color:var(--blue)}
+.runbar .joblet{margin:0;padding:0;background:none;border:0}
+.runbar .joblet.on{display:flex}
+.ph--ic{width:40px;height:40px;padding:0!important;justify-content:center;border-radius:50%!important}
+.ph--ic .tick{display:none}
+.ph--ic .ico{width:18px;height:18px;color:var(--muted)}
+.ph--ic:has(input:checked) .ico{color:var(--blue)}
+.ph--ic:has(input:disabled){opacity:.45}
+.gorow{display:flex;align-items:center;gap:10px;margin-left:auto}
+.gorow #gonote{display:none}
+#gobtn{height:44px;padding:0 26px;font-size:14px}
+.more{margin-top:18px;border-top:1px solid var(--line-2);padding-top:12px}
+.more summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px;color:var(--blue)}
+.more summary::-webkit-details-marker{display:none}
+.more summary:before{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s var(--ease);margin-right:2px}
+.more[open] summary:before{transform:rotate(45deg)}
+.moresum{font-weight:500;color:var(--muted)}
+.more .crawlrow,.more .joblet{margin-top:16px}
+/* one height for every field */
+.scanform input:not([type=checkbox]):not([type=radio]):not([type=hidden]),.scanform select{height:44px;min-height:44px;padding:0 14px;line-height:44px}
+.scanform .geobox{min-height:44px;padding:4px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.scanform .geobox input.geoin{height:34px!important;min-height:34px!important;line-height:34px;padding:0 4px;flex:1;min-width:160px}
+.scanform .opick input{height:44px}
+.scanform label:not(.ph):not(.job){margin-bottom:6px;display:block}
+.ph--ic,.runbar .job{display:inline-flex!important;align-items:center}
+
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.icb{width:38px;height:38px;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:50%!important}
+.icb .ico{width:17px;height:17px}
+.del.icb{color:var(--muted);background:#fff;border:1px solid var(--line)}
+.del.icb:hover{color:#C0352B;border-color:#F0C4C0;background:#FFF5F4}
+.cact{display:flex;align-items:center;gap:8px}
+
 /* inside the launcher: no second rail, no build bar */
 html.emb .rail,html.emb .bstamp{display:none}
 html.emb .topbar,html.emb .crumb,html.emb .wrap,html.emb .pgsub{margin-left:0}
@@ -1046,7 +1097,8 @@ def _fmt_when(ts):
 def _del_form(audit_id, label="Delete", confirm="Delete this audit?"):
     return (f"<form method='post' action='/audits/{audit_id}/delete' "
             f"style='display:inline' onsubmit=\"return confirm('{confirm}')\">"
-            f"<button class='del' type='submit'>{label}</button></form>")
+            f"<button class='del icb' type='submit' data-tip='{label}' aria-label='{label}'>"
+            f"<svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'/></svg></button></form>")
 
 
 # ---------------------------------------------------------------------------
@@ -1267,18 +1319,18 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
             # exactly what people actually wanted: put these back in the form
             # so I can change one thing. That is what "Run again" means, so
             # that is what it does, and the other button is gone.
-            f"<button class='btn ghost' type='button' "
+            f"<button class='btn ghost icb' type='button' data-tip='Run again' aria-label='Run again' "
             f"data-prefill=\"{_h.escape(_json.dumps(_settings(a)), quote=True)}\" "
-            f"onclick='prefill(this)'>Run again</button>"
+            f"onclick='prefill(this)'><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4'/></svg></button>"
             f"<a class='btn' href='/audits/{a['id']}'>Open</a>"
-            f"<a class='btn ghost' href='/audits/{a['id']}.pdf' target='_blank' "
-            f"rel='noopener'>PDF</a>"
+            f"<a class='btn ghost icb' href='/audits/{a['id']}.pdf' target='_blank' "
+            f"rel='noopener' data-tip='Client PDF' aria-label='PDF'><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M14 3H6v18h12V7z'/><path d='M14 3v4h4M9 13h6M9 17h6'/></svg></a>"
             # The short one. Same findings, three pages - for the person who
             # is never going to open the twenty-nine-page version.
-            f"<a class='btn ghost' href='/audits/{a['id']}.snapshot.pdf' "
+            f"<a class='btn ghost icb' href='/audits/{a['id']}.snapshot.pdf' "
             f"target='_blank' rel='noopener' "
-            f"title='Three-page summary - same findings, no appendix'"
-            f">Snapshot</a>"
+            f"data-tip='Snapshot - three-page summary' aria-label='Snapshot'"
+            f"><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 5h16v14H4z'/><path d='M4 10h16M10 10v9'/></svg></a>"
             f"{_del_form(a['id'], 'Delete', 'Delete the newest run for ' + g['client'].replace(chr(39), '') + '?')}"
             f"</div></div>")
 
@@ -1425,7 +1477,10 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
     {stats}
 
     <h2>New audit</h2>
-    <div class='card'><form method='post' action='/audits' id='auditform'>
+    <div class='card scanform'>
+    <div class='opick' id='opick' hidden><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='10.5' cy='10.5' r='6.5'/><path d='M15.2 15.2 20.5 20.5'/></svg><input id='oq' autocomplete='off' placeholder='Pick a client or order #'>
+      <span class='ofill' id='ofill'></span><div class='olist' id='olist'></div></div>
+    <form method='post' action='/audits' id='auditform'>
       <input type='hidden' name='phases' value='1'>
 
       <!-- WHO AND WHERE ---------------------------------------------------
@@ -1442,7 +1497,56 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
                  onblur='accessAuto()'
                  placeholder='https://www.example.com/' required></div>
       </div>
-      <div class='fgrid'>
+    </form>
+
+    <!-- WHAT TO RUN -------------------------------------------------------
+         TWO JOBS, NOT SEVEN CHECKBOXES.
+         The old strip mixed a phase of the audit with a whole separate
+         product and made them look like peers. They are not: one crawls the
+         site and scores 322 checkpoints, the other loads pages in a browser
+         and watches what fires. Either, or both. Each opens its own settings
+         instead of scattering them across the form. -->
+    <div class='runbar'>
+      <div class='jobs'>
+        <label class='job' id='jobaudit' data-tip='Full audit - crawls the site and scores 322 checkpoints'>
+          <input type='checkbox' id='do_audit' name='do_audit' value='1'
+                 checked form='auditform' onchange='jobSync()'>
+          <span class='tick'>{TICK}</span><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='10.5' cy='10.5' r='6.5'/><path d='M15.2 15.2 20.5 20.5'/></svg>
+          <b>Full audit</b>
+        </label>
+        <label class='job' id='jobconsent' data-tip='Consent check - cookie banner, pre-consent tags, state law'>
+          <input type='checkbox' id='do_consent' name='run_consent' value='1'
+                 checked form='auditform' onchange='jobSync()'>
+          <span class='tick'>{TICK}</span><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-4-4 1 1 0 0 0-1-1z'/><circle cx='8.5' cy='12.5' r='1'/><circle cx='12' cy='17' r='1'/><circle cx='15.5' cy='13' r='.8'/></svg>
+          <b>Consent check</b>
+        </label>
+      </div>
+
+      <div class='joblet' id='auditopts'>
+        <div class='ph-wrap'>
+          <label class='ph ph--ic' data-tip='Read and judge the pages - E-E-A-T, on-page, AI-readiness'><input type='checkbox' name='run_judgment'
+            value='1' checked form='auditform'><span class='tick'>{TICK}</span><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/></svg></label>
+          <label class='ph ph--ic' data-tip='Search Console, Analytics, off-page'><input type='checkbox' name='run_collectors'
+            value='1' checked form='auditform'><span class='tick'>{TICK}</span><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/></svg></label>
+          <label class='ph ph--ic' data-tip='Evidence screenshots - about 30s'><input type='checkbox' name='run_screenshots'
+            value='1' checked form='auditform'><span class='tick'>{TICK}</span><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 8h3l2-3h6l2 3h3v11H4z'/><circle cx='12' cy='13' r='3.5'/></svg></label>
+          <label class='ph ph--ic' data-tip='Ask the AI assistants - {AIVIS_NOTE}'><input type='checkbox' name='run_aivis' value='1'
+            {AIVIS_ATTR} form='auditform'><span class='tick'>{TICK}</span><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z'/><path d='M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z'/></svg><span class='sr'>Ask the AI assistants - {AIVIS_NOTE}</span></label>
+          <label class='ph ph--ic' data-tip='Reputation profile - {REP_NOTE}'><input type='checkbox' name='run_reputation'
+            value='1' form='auditform'><span class='tick'>{TICK}</span><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'/></svg></label>
+          <label class='ph ph--ic' data-tip='Reuse the last crawl'><input type='checkbox' name='reuse_crawl' value='1'
+            checked form='auditform'><span class='tick'>{TICK}</span><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4'/></svg></label>
+        </div>
+
+      </div>
+
+      <div class='gorow'>
+        <button type='submit' form='auditform' id='gobtn'>Scan site</button>
+        <span class='sm' id='gonote'></span>
+      </div>
+    </div>
+      <details class='more' id='more'><summary><span>More details</span><span id='moresum' class='moresum'></span></summary>
+      <div class='fgrid' style='margin-top:6px'>
         <div>
           <label>Industry<i class='tip' tabindex='0' data-tip="Also drives the health, children&#39;s and financial rules — FTC pixel enforcement, COPPA, GLBA.">i</i></label>
           <!-- One control, not a filter beside a select. A datalist IS the
@@ -1500,8 +1604,6 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
         <input type='hidden' name='conversion_urls' id='conversion_urls'
                form='auditform'>
       </div>
-    </form>
-
     <!-- GOOGLE ACCESS ----------------------------------------------------->
     <div style='margin-top:18px;padding-top:16px;border-top:1px solid var(--line-2)'>
       <button type='button' class='btn ghost' id='ckbtn'
@@ -1545,57 +1647,6 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
       </div>
     </div>
 
-    <!-- WHAT TO RUN -------------------------------------------------------
-         TWO JOBS, NOT SEVEN CHECKBOXES.
-         The old strip mixed a phase of the audit with a whole separate
-         product and made them look like peers. They are not: one crawls the
-         site and scores 322 checkpoints, the other loads pages in a browser
-         and watches what fires. Either, or both. Each opens its own settings
-         instead of scattering them across the form. -->
-    <div style='margin-top:20px;padding-top:16px;border-top:1px solid var(--line-2)'>
-      <div class='sm' style='font-weight:600;letter-spacing:.06em;
-           text-transform:uppercase;color:var(--muted);margin-bottom:9px'>
-        What to run</div>
-      <div class='jobs'>
-        <label class='job' id='jobaudit'>
-          <input type='checkbox' id='do_audit' name='do_audit' value='1'
-                 checked form='auditform' onchange='jobSync()'>
-          <span class='tick'>{TICK}</span>
-          <b>Full audit</b>
-          <span class='note'>crawls the site and scores 322 checkpoints</span>
-        </label>
-        <label class='job' id='jobconsent'>
-          <input type='checkbox' id='do_consent' name='run_consent' value='1'
-                 checked form='auditform' onchange='jobSync()'>
-          <span class='tick'>{TICK}</span>
-          <b>Consent check</b>
-          <span class='note'>cookie banner, pre-consent tags, state law</span>
-        </label>
-      </div>
-
-      <div class='joblet' id='auditopts'>
-        <div class='ph-wrap'>
-          <label class='ph'><input type='checkbox' name='run_judgment'
-            value='1' checked form='auditform'><span class='tick'>{TICK}</span>
-            Read and judge the pages
-            <span class='note'>E-E-A-T, on-page, AI-readiness</span></label>
-          <label class='ph'><input type='checkbox' name='run_collectors'
-            value='1' checked form='auditform'><span class='tick'>{TICK}</span>
-            Search Console, Analytics, off-page</label>
-          <label class='ph'><input type='checkbox' name='run_screenshots'
-            value='1' checked form='auditform'><span class='tick'>{TICK}</span>
-            Evidence screenshots <span class='note'>~30s</span></label>
-          <label class='ph'><input type='checkbox' name='run_aivis' value='1'
-            {AIVIS_ATTR} form='auditform'><span class='tick'>{TICK}</span>
-            Ask the AI assistants <span class='note'>{AIVIS_NOTE}</span></label>
-          <label class='ph'><input type='checkbox' name='run_reputation'
-            value='1' form='auditform'><span class='tick'>{TICK}</span>
-            Reputation profile <span class='note'>{REP_NOTE}</span></label>
-          <label class='ph'><input type='checkbox' name='reuse_crawl' value='1'
-            checked form='auditform'><span class='tick'>{TICK}</span>
-            Reuse the last crawl</label>
-        </div>
-
         <!-- CRAWL SETTINGS ARE NOT PHASES.
              The two override toggles sat in the same pill row as "Read and
              judge the pages" and "Ask the AI assistants", which are decisions
@@ -1603,7 +1654,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
              the crawler talks to one server, they are both on auto, and most
              runs should never touch them - so they sit down here with Max
              pages, smaller and quieter, as settings rather than choices. -->
-        <div class='crawlrow'>
+        <div class='crawlrow' id='crawlrow'>
           <div style='max-width:170px'>
             <label>Max pages</label>
             <input name='max_pages' type='number' value='150' min='1' max='500'
@@ -1623,8 +1674,6 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
             </div>
           </div>
         </div>
-
-      </div>
 
       <div class='joblet' id='consentopts'>
         <div class='fgrid'>
@@ -1652,11 +1701,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
         </div>
       </div>
 
-      <div style='margin-top:18px;display:flex;gap:10px;align-items:center'>
-        <button type='submit' form='auditform' id='gobtn'>Scan site</button>
-        <span class='sm' style='color:var(--muted)' id='gonote'></span>
-      </div>
-    </div>
+      </details>
     </div>
 
     <h2>Clients</h2>{listing}
@@ -2323,6 +2368,82 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
         : (a && a.checked) ? 'Full audit only.' : 'Consent check only.';
     }}
     jobSync();
+
+    // ORDER PICKER (kiri 12/31). Inside the launcher the parent window hands
+    // over its client / order list, and a pick fills the form from it.
+    var ORDERS = [];
+    var PR_SYN = {{ 'PPC': ['ppc', 'paid search', 'google ads', 'sem'],
+                   'PMax': ['pmax', 'performance max'],
+                   'Meta': ['meta', 'facebook', 'instagram', 'social mirror'],
+                   'BARCK+': ['barck'], 'WVID': ['wvid'], 'SEO': ['seo'],
+                   'YouTube': ['youtube'], 'TikTok': ['tiktok'],
+                   'LinkedIn': ['linkedin'], 'Amazon': ['amazon'],
+                   'Mobile': ['mobile'] }};
+    function oEsc(x) {{ return String(x || '').replace(/[&<>"']/g, function (c) {{
+      return {{'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}}[c]; }}); }}
+    function oShow() {{
+      var q = document.getElementById('oq').value.trim().toLowerCase();
+      var box = document.getElementById('olist');
+      var hits = ORDERS.filter(function (o) {{
+        return !q || (o.client || '').toLowerCase().indexOf(q) >= 0
+          || (o.orders || []).some(function (x) {{ return String(x).indexOf(q) === 0; }});
+      }}).slice(0, 8);
+      box.innerHTML = hits.map(function (o, i) {{
+        var bits = [(o.orders || []).slice(0, 3).join(', '),
+                    (o.products || []).slice(0, 4).join(', '), o.geo || '']
+                   .filter(Boolean).join(' · ');
+        return "<a href='#' data-i='" + ORDERS.indexOf(o) + "'><b>" + oEsc(o.client)
+          + "</b><span>" + oEsc(bits) + "</span></a>";
+      }}).join('') || "<div class='onone'>No match</div>";
+      box.classList.add('on');
+    }}
+    function oPick(o) {{
+      var set = function (sel, v) {{ var el = document.querySelector(sel); if (el && v) el.value = v; }};
+      set('#cname', o.client);
+      var u = o.url || '';
+      if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
+      set('#turl', u);
+      set('[name=partner]', o.partner);
+      if (o.geo) {{ MARKETS = []; var gp = document.getElementById('geopills'); if (gp) gp.innerHTML = ''; geoAdd(o.geo); }}
+      if (o.industry) {{ INDS = []; var ip = document.getElementById('indpills'); if (ip) ip.innerHTML = ''; indAdd(o.industry); }}
+      var prods = (o.products || []).join(' | ').toLowerCase(), on = [];
+      document.querySelectorAll('#prrow .tg').forEach(function (b) {{
+        var syn = PR_SYN[b.dataset.pr] || [b.dataset.pr.toLowerCase()];
+        var hit = syn.some(function (w) {{ return prods.indexOf(w) >= 0; }});
+        b.classList.toggle('on', hit); if (hit) on.push(b.dataset.pr);
+      }});
+      var ph = document.getElementById('consent_products'); if (ph) ph.value = on.join(',');
+      document.getElementById('oq').value = '';
+      document.getElementById('olist').classList.remove('on');
+      document.getElementById('ofill').textContent = 'Filled from ' + o.client;
+      moreSum(); accessAuto();
+    }}
+    function moreSum() {{
+      var bits = [];
+      var pa = document.querySelector('[name=partner]'); if (pa && pa.value) bits.push(pa.value);
+      if (typeof MARKETS !== 'undefined' && MARKETS.length) bits.push(MARKETS.length === 1 ? MARKETS[0] : MARKETS.length + ' areas');
+      var pr = document.querySelectorAll('#prrow .tg.on').length; if (pr) bits.push(pr + (pr === 1 ? ' product' : ' products'));
+      var el = document.getElementById('moresum'); if (el) el.textContent = bits.join(' · ');
+    }}
+    (function () {{
+      var oq = document.getElementById('oq'), box = document.getElementById('olist');
+      if (!oq) return;
+      oq.addEventListener('input', oShow); oq.addEventListener('focus', oShow);
+      oq.addEventListener('keydown', function (ev) {{ if (ev.key === 'Escape') box.classList.remove('on'); }});
+      box.addEventListener('mousedown', function (ev) {{
+        var a = ev.target.closest('a[data-i]'); if (!a) return;
+        ev.preventDefault(); oPick(ORDERS[+a.dataset.i]);
+      }});
+      document.addEventListener('click', function (ev) {{ if (!ev.target.closest('#opick')) box.classList.remove('on'); }});
+      document.addEventListener('change', moreSum); document.addEventListener('click', function () {{ setTimeout(moreSum, 0); }});
+      window.addEventListener('message', function (ev) {{
+        if (ev.source !== window.parent || !ev.data || ev.data.type !== 'scanner:clients') return;
+        ORDERS = ev.data.rows || [];
+        if (ORDERS.length) document.getElementById('opick').hidden = false;
+      }});
+      if (window.parent !== window) window.parent.postMessage({{ type: 'scanner:clients' }}, '*');
+      moreSum();
+    }})();
 
     function prefill(btn) {{
       var st = JSON.parse(btn.dataset.prefill);
