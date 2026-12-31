@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2026.12.31-131"
-BUILD_NOTES = ("Shorter dashboard subtitle.")
+BUILD = "2026.12.31-132"
+BUILD_NOTES = ("Client cards, plainer running and blocked pages, extension works in the launcher tab.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where

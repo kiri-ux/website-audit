@@ -12,6 +12,10 @@
  * reconstructs an artifact from this and runs the identical 159 checkers.
  */
 
+// 1.9.2: also runs inside frames, so the Site Scanner tab in the launcher gets
+// its buttons. Page capture and the tag check stay top-frame only.
+const VICI_TOP = window === window.top;
+
 function absolutise(u) {
   try { return new URL(u, location.href).href; } catch { return ""; }
 }
@@ -141,7 +145,7 @@ async function primePage() {
 }
 
 chrome.runtime.onMessage.addListener((msg, _sender, respond) => {
-  if (msg?.type !== "VICI_CAPTURE") return;
+  if (!VICI_TOP || msg?.type !== "VICI_CAPTURE") return;
   (async () => {
     try {
       if (msg.scroll !== false) await primePage();
@@ -169,6 +173,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, respond) => {
 // 5pm.
 // ---------------------------------------------------------------------------
 chrome.runtime.onMessage.addListener((msg, _s, respond) => {
+  if (!VICI_TOP) return;
   if (msg?.type === "VICI_LINKS") {
     const links = [...document.querySelectorAll("a[href]")]
       .map(a => a.href)
@@ -297,6 +302,7 @@ viciStart("vici-capture", "vici-capture-go", "VICI_START_FOR", "Site capture");
 // {type: "VICI_TAGCHECK_RES", id, ...result} on the same window.
 // ---------------------------------------------------------------------------
 (function wireTagCheck() {
+  if (!VICI_TOP) return;
   const mark = () => { const el = document.getElementById("vici-tagcheck");
     if (el) { el.dataset.extension = "present"; el.dataset.version = chrome.runtime.getManifest().version; } };
   mark(); new MutationObserver(mark).observe(document.documentElement, { childList: true, subtree: true });
