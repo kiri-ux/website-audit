@@ -939,6 +939,14 @@ tr:hover td{background:#F6F9FE}
 .del.icb:hover{color:#C0352B;border-color:#F0C4C0;background:#FFF5F4}
 .cact{display:flex;align-items:center;gap:8px}
 
+/* status cards, same as the Creative Library */
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:6px}
+.tier{position:relative;overflow:hidden;background:#fff;border-radius:12px;padding:10px 16px;font-size:13px;color:var(--muted);font-weight:500;box-shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px -6px rgba(16,24,40,.10);transition:box-shadow .2s var(--ease),transform .2s var(--ease)}
+.tier b{display:block;font-size:22px;line-height:1.25;font-weight:600;color:var(--ink)}
+.tier>svg{position:absolute;right:-5px;bottom:-9px;width:56px;height:56px;stroke:#667084;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round;opacity:.3;transform:rotate(-12deg);transition:.25s var(--ease)}
+.tier:hover{box-shadow:0 6px 16px -10px var(--tc),0 1px 2px rgba(16,24,40,.05)}
+.tier:hover>svg{stroke:var(--tc);opacity:.8;transform:translate(-4px,-5px)}
+
 /* inside the launcher: no second rail, no build bar */
 html.emb .rail,html.emb .bstamp{display:none}
 html.emb .topbar,html.emb .crumb,html.emb .wrap,html.emb .pgsub{margin-left:0}
@@ -1355,15 +1363,35 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
     n_stalled = sum(1 for a in _running if _stalled(a))
     n_blocked = sum(1 for a in audits if a["status"] == "needs_capture")
     n_failed = sum(1 for a in audits if a["status"] == "failed")
-    stats = "<div class='stats'>" + "".join([
-        _stat(len(groups), "clients", tip="Clients with at least one scan"),
-        _stat(len(audits), "audits", tip="Every scan run, all clients"),
-        _stat(n_run, "in flight", STATUS_COLOR["crawling"], tip="Scans running now"),
-        _stat(n_stalled, "stalled", STATUS_COLOR["failed"], tip="Running scans with no progress in 10 min"),
-        _stat(n_blocked, "need capture", STATUS_COLOR["needs_capture"], tip="The site blocked the server. Finish it from your browser with the extension"),
-        _stat(n_failed, "failed", STATUS_COLOR["failed"], tip="Scans that errored out"),
-        _stat(round(sum(scored) / len(scored)) if scored else "—", "mean score", tip="Average score of finished audits"),
-        _stat(queue_depth, "queue depth", tip="Scans waiting for a free worker"),
+    # kiri 12/31: the Creative Library's status cards - five, with a faint
+    # icon in the corner. Problems are grouped into one card; the hover
+    # names what is in it.
+    def _tier(n, label, color, icon, tip):
+        return (f"<div class='tier' style='--tc:{color}' data-tip='{e(tip)}'>"
+                f"<span>{e(label)}</span><b>{e(n)}</b>"
+                f"<svg viewBox='0 0 24 24' fill='none' aria-hidden='true'>{icon}</svg></div>")
+    _need = n_stalled + n_blocked + n_failed
+    _needtip = ", ".join(x for x in (
+        f"{n_failed} failed" if n_failed else "",
+        f"{n_blocked} blocked by the site, finish from your browser" if n_blocked else "",
+        f"{n_stalled} stalled, no progress in 10 min" if n_stalled else "") if x) or "Nothing failed, blocked or stalled"
+    _avg = round(sum(scored) / len(scored)) if scored else "-"
+    stats = "<div class='tiers'>" + "".join([
+        _tier(len(groups), "Clients", "#002d58",
+              "<circle cx='9' cy='8' r='3.5'/><path d='M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6'/>",
+              "Clients with at least one scan"),
+        _tier(len(audits), "Audits", "#0066b3",
+              "<path d='M14 3H6v18h12V7z'/><path d='M14 3v4h4M9 13h6M9 17h6'/>",
+              "Every scan run, all clients"),
+        _tier(n_run + queue_depth, "Running", "#22c55e",
+              "<circle cx='12' cy='12' r='9'/><path d='M10 8.5l5.5 3.5-5.5 3.5z'/>",
+              f"{n_run} scanning now, {queue_depth} waiting for a worker"),
+        _tier(_need, "Needs a look", "#e2761b" if _need else "#667084",
+              "<path d='M12 3l9.5 17h-19z'/><path d='M12 10v4M12 17.2v.1'/>",
+              _needtip),
+        _tier(_avg, "Avg score", "#f1b434",
+              "<path d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'/>",
+              "Average score of finished audits"),
     ]) + "</div>"
 
     # CAN THE WORKER ACTUALLY RUN THIS?
