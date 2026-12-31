@@ -567,8 +567,9 @@ def main():
         _N(name="V", email="e"), 0, caps={"consent": True, "aivis": True})
     _t2 = _re.sub(r"\s+", " ", _re.sub(r"<[^>]+>", " ", _h2))
     check("it is counted as stalled, not in flight",
-          "0 in flight" in _t2 and "1 stalled" in _t2,
-          _t2[_t2.find("clients") - 20:_t2.find("clients") + 60])
+          "Running 0" in _t2 and "Needs a look 1" in _t2
+          and "1 stalled" in _h2,
+          _t2[_t2.find("Clients") - 20:_t2.find("Clients") + 90])
     check("and the card says stalled instead of spinning",
           "stalled" in _t2 and "<span class='spin'>" not in _h2)
 
