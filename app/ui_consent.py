@@ -28,7 +28,7 @@ things.
 """
 from __future__ import annotations
 
-from .ui import _shell, e, _fmt_when
+from .ui import _shell, e, _fmt_when, _ext_version
 from engine.report import extension_link as _ext_link
 
 # Severity words the scanner uses on a pre-consent row, worst first. Used for
@@ -618,6 +618,37 @@ def _conv_urls(audit):
         return []
 
 
+EXT_MIN = "1.9.2"   # first version that works inside the launcher's Site Scanner tab
+
+
+def ext_steps():
+    """Install steps, same as the launcher's (one extension for both)."""
+    return (
+        "<div class='xinst'><b>Install Site Scanner</b> to scan from your browser"
+        "<ol><li><a href='/extension.zip' download='site-scanner.zip'>Download site-scanner.zip</a> and unzip it</li>"
+        "<li>Open <button type='button' class='xcopy' data-tip='Copies it. Paste it in a new tab' "
+        "onclick=\"navigator.clipboard.writeText('chrome://extensions');this.textContent='copied'\">"
+        "chrome://extensions</button> in a new tab, turn on Developer mode</li>"
+        "<li>Remove the old Site Scanner if you have one, then Load unpacked and pick the unzipped folder</li>"
+        f"<li>Reload this page. You should see version {e(_ext_version())}</li></ol></div>")
+
+
+EXT_CSS = (
+    "<style>.xinst{margin-top:12px;padding:12px 16px;border-radius:12px;background:#f5f8fd;font-size:13.5px;color:var(--ink2)}"
+    ".xinst ol{margin:6px 0 0 18px;line-height:1.85}"
+    ".xcopy{font:inherit;font-size:12.5px;padding:1px 8px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}"
+    ".xnote{font-size:12.5px;color:var(--muted);margin:10px 0 0}</style>")
+
+
+def ext_show_js(el_id, go_id, man_id):
+    """Button when the extension is here, install steps when it isn't."""
+    return (f"<script>(function(){{var el=document.getElementById('{el_id}'),"
+            f"go=document.getElementById('{go_id}'),man=document.getElementById('{man_id}');"
+            f"go.style.display='none';setTimeout(function(){{"
+            f"if(el.dataset.extension==='present'){{go.style.display='inline-flex';man.style.display='none';}}"
+            f"}},400);}})();</script>")
+
+
 def _capture_panel(aid, url, why, heading="This scan ran without a browser",
                    extra_urls=()):
     """
@@ -651,53 +682,14 @@ def _capture_panel(aid, url, why, heading="This scan ran without a browser",
         # did the homepage alone came back reporting every bought product as
         # never firing.
         f"data-urls='{e(' '.join(extra_urls or []))}' "
-        f"style='border-left:3px solid var(--gold);margin-top:16px'>"
-        f"<b style='font-size:14.5px'>{e(heading)}</b>"
-        f"<p class='sm' style='color:var(--ink2);margin:5px 0 0;"
-        f"line-height:1.6'>{why} Site Scanner runs the same scan from your own "
-        f"Chrome — your IP, your profile, which is what challenge pages let "
-        f"through. It records; the server classifies it with the same tables."
-        f"</p>"
-        f"<p style='margin:10px 0 0'><button id='vici-consent-go' "
-        f"class='btn' type='button'>Run the consent capture in this "
-        f"browser</button></p>"
-        f"<div id='vici-consent-manual'>"
-        # NOT INSTALLED AND NOT UP TO DATE LOOK IDENTICAL FROM HERE, and the
-        # second is far more common — it is the state everybody is in for the
-        # ten minutes after we ship. Telling someone to download and unzip an
-        # extension already sitting in their toolbar is the wrong instruction
-        # in the more likely case, so the direct link goes FIRST: the id is
-        # pinned in the manifest, so it opens whatever version is installed.
-        f"<p class='sm' style='color:var(--ink2);margin:10px 0 0;"
-        f"line-height:1.65'>"
-        f"<b>The button needs the Site Scanner extension, and this browser is "
-        f"not answering.</b> If it is installed, it is older than this build "
-        f"&mdash; <a href='{e(_ext_link('consent', aid, url))}'><b>open it "
-        f"directly</b></a> (the audit id travels with the link), then reload "
-        f"it at <code>chrome://extensions</code> {_copy('chrome://extensions')} "
-        f"to get the button back.</p>"
-        f"<p class='sm' style='color:var(--ink2);margin:8px 0 0'>"
-        f"Not installed at all? <a href='/extension.zip'>Download it</a>, "
-        f"unzip it somewhere <b>permanent</b> &mdash; a folder you keep, not "
-        f"Downloads &mdash; and load it unpacked with Developer mode on. "
-        f"Chrome remembers the FOLDER, not the extension: move or clear that "
-        f"folder and the extension disappears on the next restart, which is "
-        f"the usual reason it goes missing. Audit id <code>{e(aid)}</code> "
-        f"{_copy(aid)}</p></div>"
-        f"<p class='sm' style='color:var(--muted);margin:8px 0 0'>Four loads "
-        f"— untouched, after Accept, after Reject, and with Global Privacy "
-        f"Control on. About a minute, and this page reloads itself when it "
-        f"finishes.</p>"
-        f"</div>"
-        f"<script>(function(){{"
-        f"var el=document.getElementById('vici-consent');"
-        f"var go=document.getElementById('vici-consent-go');"
-        f"var man=document.getElementById('vici-consent-manual');"
-        f"go.style.display='none';"
-        f"setTimeout(function(){{"
-        f"  if(el.dataset.extension==='present'){{"
-        f"    go.style.display='inline-block';man.style.display='none';}}"
-        f"}},400);}})();</script>")
+        f"style='margin-top:16px'>"
+        f"<b style='font-size:15px'>{e(heading)}</b>"
+        f"<p class='sm' style='color:var(--ink2);margin:5px 0 0'>{why}</p>"
+        f"<p style='margin:12px 0 0'><button id='vici-consent-go' "
+        f"class='btn' type='button'>Scan in my browser</button></p>"
+        f"<div id='vici-consent-manual'>{ext_steps()}</div>"
+        f"<p class='xnote'>About a minute. This page reloads when it's done.</p>"
+        f"</div>" + EXT_CSS + ext_show_js('vici-consent', 'vici-consent-go', 'vici-consent-manual'))
 
 
 def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
@@ -725,10 +717,8 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
             "</div></div>"
             + _capture_panel(
                 aid, url,
-                "If the re-run comes back the same way, the site is turning "
-                "the server's browser away rather than having nothing to "
-                "report.",
-                heading="Or capture it from your own browser",
+                "Blocked sites still scan fine from your own Chrome.",
+                heading="Or scan it from your browser",
                 extra_urls=_conv_urls(audit)))
         return _shell(f"Consent — {client}", _PAGE_CSS + tabs + body,
                       heading="Consent scan", crumbs=crumbs,
@@ -875,16 +865,12 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
             _gaps.append("what fires after Reject")
         if _gpc_gap:
             _gaps.append("what fires despite Global Privacy Control")
-        _why = ("Untested on this run: " + _listy(_gaps) + ". "
-                + ("Bot protection turns the server's browser away on a lot "
-                   "of sites, and it looks exactly like this."
-                   if basic else
-                   "A control the scan could not find is not the same as a "
-                   "control that is not there."))
+        # Bot protection turning the server away looks exactly like this.
+        _why = "Not tested: " + _listy(_gaps) + "."
         parts.append(_capture_panel(
             aid, url, _why,
-            heading=("This scan ran without a browser" if basic
-                     else "Some of this was never tested"),
+            heading=("The site blocked our server" if basic
+                     else "Some checks didn't run"),
             extra_urls=want.get("conversion_urls") or []))
 
     # ------------------------------------------------- what is wrong, and whose

@@ -939,6 +939,30 @@ tr:hover td{background:#F6F9FE}
 .del.icb:hover{color:#C0352B;border-color:#F0C4C0;background:#FFF5F4}
 .cact{display:flex;align-items:center;gap:8px}
 
+/* client cards */
+.crow{gap:20px;padding:20px 22px;align-items:center}
+.cscore{position:relative}
+.cscore[data-band=good]{--seq:#22c55e}.cscore[data-band=mid]{--seq:#f1b434}.cscore[data-band=bad]{--seq:#e5484d}
+.cscore .ring text{font:600 16px Poppins,sans-serif;fill:var(--navy)}
+.ctop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cname{font-size:17px}
+.rate{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:#eef2f7;color:#475467}
+.rate[data-band=good]{background:#e7f8ee;color:#15803d}.rate[data-band=mid]{background:#fdf3dc;color:#a16207}.rate[data-band=bad]{background:#fde8e8;color:#c0262d}
+a.curl{display:inline-block;margin-top:2px;font-size:13px;color:var(--muted);text-decoration:none}
+a.curl:hover{color:var(--blue)}
+.cmeta{gap:14px;margin-top:10px;font-size:13px;color:#475467}
+.cmeta .m{display:inline-flex;align-items:center;gap:5px}
+.mi{width:15px;height:15px;color:#98a2b3;flex:none}
+.cfoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cfoot:empty{display:none}
+.cfoot .hist{margin:0}
+.cfoot .hist[open]{flex-basis:100%;order:2}
+.cfoot .hist summary{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:#475467;background:#f2f4f7;padding:5px 11px;border-radius:999px;transition:background .15s,color .15s}
+.cfoot .hist summary:hover,.cfoot .hist[open] summary{background:#e8f0fb;color:var(--blue)}
+.cfoot .hist summary .mi{width:14px;height:14px;color:currentColor}
+.cfoot .hist summary:before,.cfoot .hist[open] summary:before{content:none}
+.cfoot .hist table{margin-top:10px}
+
 /* status cards, same as the Creative Library */
 .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:6px}
 .tier{position:relative;overflow:hidden;background:#fff;border-radius:12px;padding:10px 16px;font-size:13px;color:var(--muted);font-weight:500;box-shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px -6px rgba(16,24,40,.10);transition:box-shadow .2s var(--ease),transform .2s var(--ease)}
@@ -1103,6 +1127,40 @@ def _fmt_when(ts):
     return _t.strftime("%m/%d/%Y %H:%M", _t.localtime(ts))
 
 
+def _fmt_day(ts):
+    import time as _t
+    if not ts:
+        return "-"
+    lt = _t.localtime(ts)
+    return _t.strftime("%b %-d" + (", %Y" if lt.tm_year != _t.localtime().tm_year else ""), lt)
+
+
+def _host(u):
+    from urllib.parse import urlparse
+    h = urlparse(u or "").netloc or (u or "")
+    return h[4:] if h.startswith("www.") else h
+
+
+def _band(score):
+    if score is None:
+        return "none"
+    return "good" if score >= 70 else "mid" if score >= 50 else "bad"
+
+
+def _ico(d):
+    return ("<svg class='mi' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' "
+            f"stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>{d}</svg>")
+
+
+_MI = {
+    "chk": _ico("<path d='M4 12.5l5 5L20 6.5'/>"),
+    "pg": _ico("<path d='M14 3H6v18h12V7z'/><path d='M14 3v4h4'/>"),
+    "cal": _ico("<rect x='3.5' y='5' width='17' height='15' rx='2.5'/><path d='M3.5 10h17M8 3v4M16 3v4'/>"),
+    "gear": _ico("<circle cx='12' cy='12' r='3'/><path d='M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1'/>"),
+    "hist": _ico("<path d='M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5'/><path d='M3.5 4v4.5H8M12 7.5V12l3 2'/>"),
+}
+
+
 def _del_form(audit_id, label="Delete", confirm="Delete this audit?"):
     return (f"<form method='post' action='/audits/{audit_id}/delete' "
             f"style='display:inline' onsubmit=\"return confirm('{confirm}')\">"
@@ -1252,7 +1310,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
                        for k, v in shown)
         blob = _h.escape(_json.dumps(st), quote=True)
         # The copy button is gone. "Run again" does this now — see below.
-        return (f"<details class='hist'><summary>Settings used</summary>"
+        return (f"<details class='hist'><summary>{_MI['gear']}Settings used</summary>"
                 f"<table class='sub'>{rows}</table></details>")
 
     cards = []
@@ -1284,7 +1342,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
                 f"{_del_form(h['id'], 'Delete')}</td></tr>"
                 for h in g["history"])
             hist = (
-                f"<details class='hist'><summary>{len(g['history'])} earlier "
+                f"<details class='hist'><summary>{_MI['hist']}{len(g['history'])} earlier "
                 f"run{'s' if len(g['history']) != 1 else ''}</summary>"
                 f"<table class='sub'>{rows}</table>"
                 f"<form method='post' action='/clients/{e(g['key'])}/prune' "
@@ -1295,25 +1353,26 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
 
         cards.append(
             f"<div class='crow'>"
-            f"<div class='cscore'>{_ring(a['overall_score'])}</div>"
+            f"<div class='cscore' data-band='{_band(a['overall_score'])}'>{_ring(a['overall_score'], 52, 5)}</div>"
             f"<div class='cmain'>"
-            f"<a class='cname' href='/audits/{a['id']}'>{e(g['client'])}</a>"
-            f"<div class='curl'><code>{e(a['target_url'])[:70]}</code></div>"
+            f"<div class='ctop'><a class='cname' href='/audits/{a['id']}'>{e(g['client'])}</a>"
+            + (f"<span class='rate' data-band='{_band(a['overall_score'])}'>{e(a['overall_rating'])}</span>"
+               if a.get('overall_rating') and a['overall_score'] is not None else "")
+            + f"</div>"
+            f"<a class='curl' href='{e(a['target_url'])}' target='_blank' rel='noopener'>{e(_host(a['target_url']))}</a>"
             f"<div class='cmeta'>"
             f"<span class='chip {'stop' if dead else STATUS_PILL.get(a['status'], '')}'>"
             f"{spin}"
             f"{'stalled' if dead else e(a['status'].replace('_', ' '))}</span>"
-            f"<span>{e(a.get('overall_rating') or 'Not Assessed')}</span>"
-            f"<span>{e(a.get('coverage') or '—')} checks</span>"
-            f"<span>{a.get('pages_crawled') or '—'} pages</span>"
-            f"<span>{_fmt_when(a.get('created_at'))}</span>"
+            + (f"<span class='m' data-tip='Checks passed'>{_MI['chk']}{e(a['coverage'])}</span>" if a.get('coverage') else "")
+            + (f"<span class='m' data-tip='Pages crawled'>{_MI['pg']}{a['pages_crawled']}</span>" if a.get('pages_crawled') else "")
+            + f"<span class='m' data-tip='{_fmt_when(a.get('created_at'))}'>{_MI['cal']}{_fmt_day(a.get('created_at'))}</span>"
             f"</div>"
             + (f"<div class='warn'>⚠ Server crawl blocked. Open the site in "
                f"Chrome, launch <b>Site Scanner</b>, and paste audit id "
                f"<code>{a['id']}</code>.</div>"
                if a["status"] == "needs_capture" else "")
-            + _settings_panel(a)
-            + hist
+            + f"<div class='cfoot'>{_settings_panel(a)}{hist}</div>"
             + f"</div>"
             f"<div class='cact'>"
             # RUN AGAIN FILLS THE FORM. It does not launch anything.
@@ -2728,8 +2787,10 @@ def audit_html(a):
             order = ["queued", "loading", "checking", "scoring", "ready"]
     except Exception:  # noqa: BLE001
         pass
+    _nice = {"queued": "In line", "crawling": "Reading pages", "loading": "Loading",
+             "checking": "Checking", "scoring": "Scoring", "ready": "Done"}
     marks = "".join(
-        f"<span class='{'on' if i == idx else ('done' if i < idx else '')}'>{s}</span>"
+        f"<span class='{'on' if i == idx else ('done' if i < idx else '')}'>{_nice.get(s, s)}</span>"
         for i, s in enumerate(order))
 
     if cur == "failed":
@@ -2763,20 +2824,13 @@ def audit_html(a):
         # came back as a full audit nobody selected with the nine consent rows
         # still empty. Same screen, same handoff, the right button on it.
         from .ui_consent import _capture_panel as _cp, _PAGE_CSS as _pcss
+        # Nothing is reported as a defect: a blocked crawl is a handoff. This
+        # run asked for consent only, so the capture is the consent one.
         inner = (
             _pcss
-            + f"<div class='card' style='border-left:3px solid var(--serious)'>"
-              f"<b style='color:var(--serious)'>Server crawl blocked</b>"
-              f"<p class='sub'>{e(a.get('crawl_note') or a.get('progress'))}</p>"
-              f"<p class='sub'>Nothing has been reported as a defect — a "
-              f"blocked crawl is a handoff, not a result. This run asked for "
-              f"the consent scan only, so the capture below is the consent "
-              f"one: four loads in your own Chrome, and the nine consent "
-              f"rows come back answered.</p></div>"
             + _cp(a["id"], a["target_url"],
-                  "The server's browser was turned away before it could load "
-                  "the banner.",
-                  heading="Capture it from your own browser",
+                  "Finish the consent scan from your own Chrome.",
+                  heading="The site blocked our server",
                   extra_urls=_conv_urls_for(a)))
         refresh = None
     elif cur == "needs_capture":
@@ -2785,55 +2839,17 @@ def audit_html(a):
         # straight to the worker — so the operator never moves an audit id
         # between two tabs by hand. If the extension is not installed the
         # button stays hidden and the manual instructions are what is left.
+        from .ui_consent import ext_steps, EXT_CSS, ext_show_js
         inner = (
             f"<div class='card' id='vici-capture' "
             f"data-audit-id='{e(a['id'])}' data-target='{e(a['target_url'])}'>"
-            f"<b style='color:var(--serious)'>Server crawl blocked</b>"
-            f"<p class='sub'>{e(a.get('crawl_note') or a.get('progress'))}</p>"
-            f"<p class='sub'>Nothing has been reported as a defect — a blocked "
-            f"crawl is a handoff, not a result. Open "
-            f"<a href='{e(a['target_url'])}' target='_blank' rel='noopener'>"
-            f"{e(a['target_url'])}</a> in a tab, then start the capture.</p>"
-            f"<p><button id='vici-capture-go' class='btn' type='button'>"
-            f"Start capture with the Chrome extension</button></p>"
-            f"<div id='vici-capture-manual'>"
-            f"<p class='sub'><b>The Site Scanner extension is not installed in this "
-            f"browser.</b> It is an unpacked Chrome extension, so it lives in a "
-            f"folder rather than the Web Store — and it disappears if that "
-            f"folder moves or is deleted, which is the usual reason it is "
-            f"suddenly gone.</p>"
-            f"<ol class='sub' style='margin:8px 0 0 18px;line-height:1.75'>"
-            f"<li><a href='/extension.zip'>Download the extension</a> and "
-            f"unzip it somewhere permanent — not Downloads, which gets "
-            f"cleared.</li>"
-            f"<li>Open <code>chrome://extensions</code> "
-            f"<button class='del' type='button' onclick=\"navigator.clipboard"
-            f".writeText('chrome://extensions');this.textContent='copied'\">"
-            f"copy</button> — Chrome will not let a page link there.</li>"
-            f"<li>Turn on <b>Developer mode</b>, top right.</li>"
-            f"<li><b>Load unpacked</b>, and choose the folder you unzipped. "
-            f"You should see <b>Site Scanner {e(_ext_version())}</b>.</li>"
-            f"<li>Reload this page — the Start capture button appears once "
-            f"the extension is detected.</li></ol>"
-            f"<p class='sub' style='margin-top:10px'>"
-            f"<a href='{e(_ext_link('crawl', a['id'], a['target_url']))}'>"
-            f"<b>Open the extension directly</b></a> &mdash; the id travels "
-            f"with the link, and it works on whatever version is installed. "
-            f"Or drive it by hand: open the site, click the extension, and "
-            f"paste audit id <code>{e(a['id'])}</code> "
-            f"<button class='del' type='button' onclick=\"navigator.clipboard"
-            f".writeText('{e(a['id'])}');this.textContent='copied'\">copy</button>"
-            f"</p></div></div>"
-            f"<script>"
-            f"(function(){{var el=document.getElementById('vici-capture');"
-            f"var go=document.getElementById('vici-capture-go');"
-            f"go.style.display='none';"
-            f"setTimeout(function(){{"
-            f"  if(el.dataset.extension==='present'){{"
-            f"    go.style.display='inline-block';"
-            f"    document.getElementById('vici-capture-manual')"
-            f"      .style.display='none';}}}},300);}})();"
-            f"</script>")
+            f"<b style='font-size:15px'>The site blocked our server</b>"
+            f"<p class='sm' style='color:var(--ink2);margin:5px 0 0'>Finish the scan from your own Chrome.</p>"
+            f"<p style='margin:12px 0 0'><button id='vici-capture-go' class='btn' type='button'>"
+            f"Scan in my browser</button></p>"
+            f"<div id='vici-capture-manual'>{ext_steps()}</div>"
+            f"<p class='xnote'>Takes a few minutes. This page reloads when it's done.</p></div>"
+            + EXT_CSS + ext_show_js('vici-capture', 'vici-capture-go', 'vici-capture-manual'))
         refresh = None
     else:
         # Determinate where we can be, honest where we can't. Page counts only
@@ -2859,10 +2875,7 @@ def audit_html(a):
         if pct is None:
             rail = "<div class='rail-p indet'><i></i></div>"
         else:
-            rail = (f"<div class='rail-p'><i style='width:{pct}%'></i></div>"
-                    f"<div class='marks' style='margin-bottom:14px'>"
-                    f"<span class='on'>{e(detail)}</span>"
-                    f"<span>{pct}%</span></div>")
+            rail = f"<div class='rail-p' data-tip='{pct}%'><i style='width:{pct}%'></i></div>"
         # Is anything still working on this?
         #
         # The worker stamps heartbeat_at on every step. If that stopped moving
@@ -2890,20 +2903,16 @@ def audit_html(a):
             refresh = None
         elif stale:
             mins = int((_time.time() - float(hb)) // 60)
+            # Usually a deploy or a recycled instance, not the site. The rerun
+            # reuses stored pages, so the client's server is left alone.
             inner = (rail + f"<div class='marks'>{marks}</div>"
                      f"<div class='card' style='margin-top:16px'>"
-                     f"<b>This run has stopped responding.</b>"
-                     f"<p class='sub'>The last progress update was {mins} minutes "
-                     f"ago, at &ldquo;{e(a.get('progress') or cur)}&rdquo;. That "
-                     f"usually means the run was interrupted — a deploy, "
-                     f"or the instance being recycled — rather than anything wrong "
-                     f"with the site. Rerunning picks up the stored pages, so it "
-                     f"will not go back out to the client's server.</p>"
+                     f"<b>This run stopped responding</b>"
+                     f"<p class='sub'>No progress in {mins} minutes.</p>"
                      f"<form method='post' action='/audits/{e(a['id'])}/rerun' "
                      f"style='margin-top:12px'>"
                      f"<input type='hidden' name='reuse_crawl' value='1'>"
-                     f"<button class='btn' type='submit'>Rerun from the stored "
-                     f"pages</button></form></div>")
+                     f"<button class='btn' type='submit'>Run it again</button></form></div>")
             refresh = None
         else:
             # STOP, WHERE THE RUN IS.
@@ -2915,16 +2924,11 @@ def audit_html(a):
             # control that claims to be immediate and takes ten seconds reads
             # as broken.
             stopping = bool(a.get("cancel_at"))
-            act = ("<p class='sub' style='margin-top:12px'><b>Stopping.</b> "
-                   "It stops at the end of the step it is on; everything "
-                   "answered so far is kept.</p>" if stopping else
+            act = ("<p class='sub' style='margin-top:12px'><b>Stopping...</b></p>" if stopping else
                    f"<form method='post' action='/audits/{e(a['id'])}/stop' "
                    f"style='margin-top:12px'>"
-                   f"<button class='btn ghost' type='submit'>Stop this run"
-                   f"</button>"
-                   f"<span class='sm' style='color:var(--muted);"
-                   f"margin-left:9px'>keeps whatever has been answered"
-                   f"</span></form>")
+                   f"<button class='btn ghost' type='submit' data-tip='Keeps what is done so far'>Stop"
+                   f"</button></form>")
             # HOW LONG IT HAS BEEN SAYING THAT.
             #
             # "been stuck on this page a while - does something seem broken?"
@@ -2940,11 +2944,8 @@ def audit_html(a):
             # a couple of minutes it also says what long looks like for this
             # phase, because "4 minutes" only means something next to a normal.
             _age = int(_time.time() - float(hb)) if hb else None
-            if _age is None:
+            if _age is None or _age < 90:
                 since = ""
-            elif _age < 90:
-                since = (f"<span class='sm' style='color:var(--muted)'>"
-                         f"updated {_age}s ago</span>")
             else:
                 _m = _age // 60
                 since = (f"<span class='sm' style='color:var(--warning)'>"
@@ -2974,25 +2975,18 @@ def audit_html(a):
             # explanation under a status line that already says what is
             # happening. Somebody watching a progress page wants one thing:
             # to know it is alive. The bar below says that in no words.
-            _eta = ("This page refreshes automatically."
-                    if _conly else
-                    f"This page refreshes automatically. A full crawl of "
-                    f"{_mp} page{'s' if _mp != 1 else ''} typically takes "
-                    f"2–5 minutes.")
-            _slow = ("<p class='sub'>Steps that take a few minutes on their "
-                     "own: the AI assistants, the reputation scan, and the "
-                     "evidence screenshots. This page marks the run as "
-                     "stopped if nothing moves for "
-                     f"{STALE_AFTER_S // 60} minutes.</p>"
-                     if _age is not None and _age >= 120 and not _conly else
-                     ("<p class='sub'>Still going. A consent check waits for "
-                      "each page to fall quiet rather than counting seconds, "
-                      "so a slow site takes longer. Marked as stopped if "
-                      f"nothing moves for {STALE_AFTER_S // 60} minutes.</p>"
-                      if _age is not None and _age >= 120 else ""))
+            # Slow steps on their own: AI assistants, reputation, screenshots.
+            # A consent check waits for each page to go quiet. The page
+            # refreshes itself; the run is marked stopped after STALE_AFTER_S.
+            _eta = "Usually under a minute." if _conly else "Usually 2-5 minutes."
+            _slow = ("<p class='sub'>Still going. Some steps take a few minutes.</p>"
+                     if _age is not None and _age >= 120 else "")
+            _prog = a.get("progress") or cur
+            if _prog in ("queued", "waiting for a worker"):
+                _prog = "In line, starting soon"
             inner = (rail + f"<div class='marks'>{marks}</div>"
                      f"<div class='card' style='margin-top:16px'>"
-                     f"<span class='spin'></span> <b>{e(a.get('progress') or cur)}</b>"
+                     f"<span class='spin'></span> <b>{e(_prog)}</b>"
                      f"&nbsp; {since}"
                      f"<p class='sub'>{_eta}</p>"
                      f"{_slow}{act}</div>")
@@ -3001,8 +2995,8 @@ def audit_html(a):
             # watching is now the longest one in the run.
             refresh = 6
 
-    body = (f"<div class='sub'><code>{e(a['target_url'])}</code> · "
-            f"audit <code>{e(a['id'])}</code></div>{inner}")
+    body = (f"<div class='sub'><a class='curl' href='{e(a['target_url'])}' target='_blank' "
+            f"rel='noopener'>{e(_host(a['target_url']))}</a></div>{inner}")
     return _shell(f"{a['client_name']} — running", body, refresh=refresh,
                   heading=a["client_name"],
                   sub=("Crawling. Go stretch, it'll be a few minutes." if cur in ("queued", "crawling", "checking", "scoring") and not stale else ""),
