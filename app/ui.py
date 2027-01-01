@@ -939,6 +939,11 @@ tr:hover td{background:#F6F9FE}
 .del.icb:hover{color:#C0352B;border-color:#F0C4C0;background:#FFF5F4}
 .cact{display:flex;align-items:center;gap:8px}
 
+/* settings used: label over value, only what was set */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:10px;align-items:start}
+.sv{background:#f7f9fc;border-radius:10px;padding:7px 11px;min-width:0}
+.sv span{display:block;font-size:11px;font-weight:600;color:#98a2b3;letter-spacing:.02em}
+.sv b{display:block;font-size:13px;font-weight:500;color:#1d2939;overflow-wrap:anywhere}
 /* client cards */
 .blk{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 8px 8px 14px;border-radius:12px;background:#fff6ea;color:#9a4b0c;font-size:13.5px;font-weight:500}
 .blk .mi{width:18px;height:18px;color:#e2761b}
@@ -1285,38 +1290,35 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
         # them here as settings "used" implied they could be changed, on a
         # panel whose whole job is to be copied back into a form that no
         # longer has them.
-        shown = [("Max pages", st["max_pages"]),
-                 ("Geographic targeting areas",
-                  st["primary_markets"] or "—"),
-                 ("Partner name", st["partner"] or "—"),
-                 ("Industry", st["consent_industries"] or "—"),
-                 ("Products", st["consent_products"] or "—"),
-                 ("Conversion URLs", st["conversion_urls"] or "—"),
-                 ("Implementation", st["implementation"] or "not specified"),
-                 ("Search Console property", st["gsc_property"] or "auto"),
-                 ("GA4 property", st["ga4_property_id"] or "auto"),
-                 ("Tag Manager container", st["gtm_container"] or "auto"),
-                 ("Consent states", st["consent_states"] or "none checked"),
-                 ("Render JavaScript", "yes" if st["render_js"] else "no"),
-                 ("Browser user-agent", "yes" if st["browser_ua"] else "no"),
-                 # Listed because this panel is the record of what a run
-                 # actually did. A phase missing from here is a phase nobody
-                 # can check was on, which is how the AI section went missing
-                 # without anyone being able to say when.
-                 ("Phases", ", ".join(
-                     n for n, on in (("read and judge", st["run_judgment"]),
-                                     ("collectors", st["run_collectors"]),
-                                     ("screenshots", st["run_screenshots"]),
-                                     ("AI assistants", st["run_aivis"]),
-                                     ("consent", st["run_consent"]),
-                                     ("reputation", st["run_reputation"]))
-                     if on) or "none")]
-        rows = "".join(f"<tr><td class='hw'>{e(k)}</td><td>{e(v)}</td></tr>"
-                       for k, v in shown)
-        blob = _h.escape(_json.dumps(st), quote=True)
-        # The copy button is gone. "Run again" does this now — see below.
+        # Only what was actually set. Blank, "auto" and "no" rows are noise
+        # (kiri 1/1: "simplify, clean").
+        phases = ", ".join(
+            n for n, on in (("Read and judge", st["run_judgment"]),
+                            ("Collectors", st["run_collectors"]),
+                            ("Screenshots", st["run_screenshots"]),
+                            ("AI assistants", st["run_aivis"]),
+                            ("Consent", st["run_consent"]),
+                            ("Reputation", st["run_reputation"]))
+            if on) or "None"
+        shown = [("Phases", phases),
+                 ("Pages", st["max_pages"]),
+                 ("Geo", st["primary_markets"]),
+                 ("Partner", st["partner"]),
+                 ("Industry", st["consent_industries"]),
+                 ("Products", st["consent_products"]),
+                 ("Conversion pages", st["conversion_urls"]),
+                 ("Tags", st["implementation"]),
+                 ("Search Console", st["gsc_property"]),
+                 ("GA4", st["ga4_property_id"]),
+                 ("Tag Manager", st["gtm_container"]),
+                 ("Consent states", st["consent_states"]),
+                 ("Render JavaScript", "Yes" if st["render_js"] else ""),
+                 ("Browser user-agent", "Yes" if st["browser_ua"] else "")]
+        cells = "".join(
+            f"<div class='sv'><span>{e(k)}</span><b>{e(v)}</b></div>"
+            for k, v in shown if str(v or "").strip() not in ("", "—", "auto"))
         return (f"<details class='hist'><summary>{_MI['gear']}Settings used</summary>"
-                f"<table class='sub'>{rows}</table></details>")
+                f"<div class='sgrid'>{cells}</div></details>")
 
     cards = []
     for g in groups:
