@@ -781,19 +781,19 @@ def client_tabs(a: dict, active: str = "report", has_consent: bool = False,
 # stylesheet on the page, so it wins. Inside the launcher's frame (`html.emb`)
 # the rail and build bar go, because the launcher already draws its own.
 SKIN = """
-:root{--navy:#123A63;--navy-2:#0E2E4F;--blue:#1C5BC4;--blue-dk:#174CA6;--blue-lt:#2E86DE;
- --gold:#E9A93C;--orange:#E2761B;--plane:#F4F5F7;--surface:#fff;--line:#E3E6EA;--line-2:#EEF0F3;
- --ink:#1A2330;--ink2:#46536A;--muted:#667084;--fill:#F1F2F4;--soft:#EAF2FE;--seq:#1C5BC4;
- --rail-bg:#1B5FC1;--shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px -4px rgba(16,24,40,.10),0 24px 48px -12px rgba(28,91,196,.10);
+:root{--navy:#002D58;--navy-2:#002D58;--blue:#0066B3;--blue-dk:#002D58;--blue-lt:#0066B3;
+ --gold:#F1B434;--orange:#F1B434;--plane:#F4F5F7;--surface:#fff;--line:#E3E7EC;--line-2:#EEF1F5;
+ --ink:#1A2330;--ink2:#46536A;--muted:#5B6678;--fill:#F1F2F4;--soft:#E0EDF6;--seq:#0066B3;--row-hover:#F6F9FE;
+ --rail-bg:#0066B3;--shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px -4px rgba(16,24,40,.10),0 24px 48px -12px rgba(0,102,179,.10);
  --ease:cubic-bezier(.2,.8,.2,1)}
 body{font:14px/1.55 Poppins,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
- background:radial-gradient(1200px 500px at 10% -10%,rgba(46,134,222,.16),transparent 60%),linear-gradient(180deg,#eef3fb 0,#f4f5f7 420px) fixed}
+ background:radial-gradient(1200px 500px at 10% -10%,rgba(0,102,179,.16),transparent 60%),linear-gradient(180deg,#eef3fb 0,#f4f5f7 420px) fixed}
 code{font-size:12px;color:var(--muted)}
 a{color:var(--blue)}
 
 /* rail: the launcher's floating blue strip */
 .rail{top:8px;bottom:8px;left:8px;width:52px;border-radius:16px;padding:12px 0;
- background:linear-gradient(180deg,#3FA0F0 0%,var(--rail-bg) 60%,#2F6FBF 100%);box-shadow:0 8px 24px -8px rgba(28,91,196,.45)}
+ background:linear-gradient(180deg,#0066B3 0%,#2F6FA8 55%,#3E5A7C 100%);box-shadow:0 8px 24px -8px rgba(0,102,179,.45)}
 .rail a,.rail span{width:38px;height:38px;border-radius:12px;color:#E8F0FB}
 .rail a:hover{background:rgba(255,255,255,.16)}
 .rail .on{background:#fff;color:var(--blue);box-shadow:0 2px 8px rgba(0,0,0,.12)}
@@ -802,8 +802,9 @@ a{color:var(--blue)}
 .topbar{position:static;height:auto;background:transparent!important;border:0!important;box-shadow:none!important;
  padding:26px 34px 2px;margin-left:var(--rail)}
 .topbar:after,.topbar .burger{display:none}
-.topbar h1{font-size:24px;font-weight:700;color:var(--navy);letter-spacing:-.01em}
-.topbar h1 .spark{color:var(--gold);font-size:18px;margin-left:6px;vertical-align:3px}
+.topbar h1{font:400 30px/1.1 Jost,Poppins,sans-serif;color:var(--navy);letter-spacing:-.02em}
+.topbar h1 .spark{display:none}
+.pgsub{display:none}
 .pgsub{margin:2px 0 0 var(--rail);padding:0 34px;color:var(--muted);font-size:13.5px}
 .bstamp{font:500 11px Poppins,sans-serif;color:var(--muted);background:#fff;border-radius:999px;padding:4px 10px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
 .crumb{padding:10px 34px 0;font-size:12.5px}
@@ -817,7 +818,7 @@ h3{color:var(--navy);font-weight:600}
 
 /* cards */
 .card,.crow{background:#fff;border:0!important;border-radius:16px;box-shadow:var(--shadow);transition:box-shadow .25s var(--ease),transform .25s var(--ease)}
-.card:hover,.crow:hover{box-shadow:0 1px 2px rgba(16,24,40,.06),0 12px 32px -6px rgba(16,24,40,.14),0 28px 56px -12px rgba(28,91,196,.14)}
+.card:hover,.crow:hover{box-shadow:0 1px 2px rgba(16,24,40,.06),0 12px 32px -6px rgba(16,24,40,.14),0 28px 56px -12px rgba(0,102,179,.14)}
 .crow{margin-bottom:12px}
 .cname{color:var(--navy);font-weight:600}
 .empty{background:#fff;border-radius:16px;box-shadow:var(--shadow);border:0;color:var(--muted)}
@@ -837,18 +838,18 @@ h3{color:var(--navy);font-weight:600}
 /* fields */
 label{color:var(--navy);font-weight:600}
 input,select,textarea{font-family:inherit;font-size:13px;background:var(--fill)!important;border:1px solid transparent!important;border-radius:10px!important;min-height:41px;color:var(--ink);transition:box-shadow .2s var(--ease),background .2s var(--ease)}
-input:focus,select:focus,textarea:focus{background:#fff!important;border-color:#C8D8F2!important;box-shadow:0 0 0 4px rgba(28,91,196,.12)!important;outline:0}
+input:focus,select:focus,textarea:focus{background:#fff!important;border-color:#C8D8F2!important;box-shadow:0 0 0 4px rgba(0,102,179,.12)!important;outline:0}
 input[type=checkbox],input[type=radio]{min-height:0}
 .geobox{background:var(--fill);border:1px solid transparent;border-radius:10px}
-.geobox:focus-within{background:#fff;border-color:#C8D8F2;box-shadow:0 0 0 4px rgba(28,91,196,.12)}
+.geobox:focus-within{background:#fff;border-color:#C8D8F2;box-shadow:0 0 0 4px rgba(0,102,179,.12)}
 .geobox input{background:transparent!important}
 
 /* buttons: pills, primary is the launcher's blue gradient */
 button,.btn{font-family:inherit;font-weight:600;border-radius:999px!important;transition:background .2s var(--ease),box-shadow .2s var(--ease),transform .1s var(--ease)}
 button:active,.btn:active{transform:translateY(1px)}
-button:not(.alt):not(.del):not(.ghost):not(.tg):not([type=button]),.btn:not(.ghost){background:linear-gradient(135deg,var(--blue-lt),var(--blue));border-color:transparent;color:#fff;
- box-shadow:0 1px 2px rgba(28,91,196,.25),0 4px 12px rgba(28,91,196,.18)}
-button:not(.alt):not(.del):not(.ghost):not(.tg):not([type=button]):hover,.btn:not(.ghost):hover{box-shadow:0 2px 4px rgba(28,91,196,.3),0 8px 20px rgba(28,91,196,.25)}
+button:not(.alt):not(.del):not(.ghost):not(.tg):not([type=button]),.btn:not(.ghost){background:var(--blue);border-color:transparent;color:#fff;
+ box-shadow:0 1px 2px rgba(0,102,179,.25),0 4px 12px rgba(0,102,179,.18)}
+button:not(.alt):not(.del):not(.ghost):not(.tg):not([type=button]):hover,.btn:not(.ghost):hover{box-shadow:0 2px 4px rgba(0,102,179,.3),0 8px 20px rgba(0,102,179,.25)}
 button.alt,.btn.ghost,button[type=button]{background:#fff;border:1px solid var(--line);color:var(--navy)}
 button.alt:hover,.btn.ghost:hover,button[type=button]:hover{background:var(--soft);border-color:#C8D8F2}
 .del{border-radius:999px}
@@ -857,7 +858,7 @@ button.alt:hover,.btn.ghost:hover,button[type=button]:hover{background:var(--sof
 .job{position:relative}
 .job input{width:0!important;height:0!important;min-height:0!important}
 .job,.ph,.ph--set{border-radius:14px;border-color:var(--line);background:#fff;transition:background .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease)}
-.job:has(input:checked),.ph:has(input:checked),.ph--set:has(input:checked){background:var(--soft);border-color:#9EC1F0;box-shadow:0 0 0 3px rgba(28,91,196,.08)}
+.job:has(input:checked),.ph:has(input:checked),.ph--set:has(input:checked){background:var(--soft);border-color:#9EC1F0;box-shadow:0 0 0 3px rgba(0,102,179,.08)}
 .job b,.ph b{color:var(--navy)}
 .ph-wrap,.crawlrow{border-radius:14px}
 .tg{border-radius:999px;font-weight:500}
@@ -866,7 +867,7 @@ button.alt:hover,.btn.ghost:hover,button[type=button]:hover{background:var(--sof
 
 /* report buttons are inline-styled links */
 a[href$='.pdf'][style*='inline-block']{border-radius:999px!important;font-weight:600!important}
-a[href$='.pdf'][style*='var(--seq)']{background:linear-gradient(135deg,var(--blue-lt),var(--blue))!important;box-shadow:0 1px 2px rgba(28,91,196,.25),0 4px 12px rgba(28,91,196,.18)}
+a[href$='.pdf'][style*='var(--seq)']{background:var(--blue)!important;box-shadow:0 1px 2px rgba(0,102,179,.25),0 4px 12px rgba(0,102,179,.18)}
 a[href$='.pdf'][style*='border:1px']{background:#fff}
 
 /* report boxes */
@@ -946,17 +947,17 @@ tr:hover td{background:#F6F9FE}
 .sv b{display:block;font-size:13px;font-weight:500;color:#1d2939;overflow-wrap:anywhere}
 /* client cards */
 .blk{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 8px 8px 14px;border-radius:12px;background:#fff6ea;color:#9a4b0c;font-size:13.5px;font-weight:500}
-.blk .mi{width:18px;height:18px;color:#e2761b}
+.blk .mi{width:18px;height:18px;color:#F1B434}
 .blk span{flex:1}
 .blk .btn.sm{padding:6px 14px;font-size:12.5px;min-height:0;height:auto}
 .crow{gap:20px;padding:20px 22px;align-items:center}
 .cscore{position:relative}
-.cscore[data-band=good]{--seq:#22c55e}.cscore[data-band=mid]{--seq:#f1b434}.cscore[data-band=bad]{--seq:#e5484d}
+.cscore[data-band=good]{--seq:#1E7B46}.cscore[data-band=mid]{--seq:#f1b434}.cscore[data-band=bad]{--seq:#A6192E}
 .cscore .ring text{font:600 16px Poppins,sans-serif;fill:var(--navy)}
 .ctop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cname{font-size:17px}
 .rate{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:#eef2f7;color:#475467}
-.rate[data-band=good]{background:#e7f8ee;color:#15803d}.rate[data-band=mid]{background:#fdf3dc;color:#a16207}.rate[data-band=bad]{background:#fde8e8;color:#c0262d}
+.rate[data-band=good]{background:#E3F4EA;color:#1E7B46}.rate[data-band=mid]{background:#FCEED2;color:#8A5A00}.rate[data-band=bad]{background:#F4E3E6;color:#A6192E}
 a.curl{display:inline-block;margin-top:2px;font-size:13px;color:var(--muted);text-decoration:none}
 a.curl:hover{color:var(--blue)}
 .cmeta{gap:14px;margin-top:10px;font-size:13px;color:#475467}
@@ -983,7 +984,63 @@ a.curl:hover{color:var(--blue)}
 /* inside the launcher: no second rail, no build bar */
 html.emb .rail,html.emb .bstamp{display:none}
 html.emb .topbar,html.emb .crumb,html.emb .wrap,html.emb .pgsub{margin-left:0}
-html.emb .topbar{padding-top:18px}
+html.emb .topbar,html.emb .pgsub,html.emb .crumb:empty{display:none}
+html.emb .wrap{padding-top:8px}
+
+/* main page, 1/1: filters, one-bar scan, slim client rows */
+button:not(.alt):not(.del):not(.ghost):not(.tg):not([type=button]):hover,.btn:not(.ghost):hover{background:var(--navy)}
+.tier.tf{cursor:pointer;user-select:none}
+.tier.on{box-shadow:inset 0 0 0 1.5px var(--navy),0 4px 14px -6px rgba(16,24,40,.12)}
+.tiers{margin-bottom:16px}
+.scanform{padding:12px 14px;margin-bottom:16px}
+.scanform .opick{margin-bottom:0;padding:0 6px 0 16px}
+.scanform.open .opick{margin-bottom:16px}
+.scanform:not(.open) .scanrest{display:none}
+#scantg{width:34px;height:34px;background:transparent!important;border:0!important;color:var(--blue);box-shadow:none}
+#scantg:hover,.scanform.open #scantg{background:#fff!important}
+.clist{padding:0;overflow:visible}
+.lhead{padding:12px 14px;border-bottom:1px solid var(--line-2)}
+.lsearch{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-radius:999px;background:var(--fill);color:var(--muted)}
+.lsearch .ico{width:16px;height:16px;flex:none}
+.lsearch input{flex:1;background:transparent!important;border:0!important;box-shadow:none!important;min-height:0!important;height:38px;padding:0}
+.clist .crow{display:grid;grid-template-columns:44px minmax(170px,1.1fr) minmax(0,2fr) 92px auto;gap:18px;align-items:center;padding:12px 18px;margin:0;border-radius:0;box-shadow:none;background:transparent;border-bottom:1px solid var(--line-2)!important}
+.clist .crow:last-child{border-bottom:0!important}
+.clist .crow:hover{box-shadow:none;background:var(--row-hover)}
+.clist .crow[hidden]{display:none!important}
+.clist .cmain{min-width:0}
+.clist .ctop{gap:8px;flex-wrap:nowrap}
+.clist .cname{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+.clist a.curl{font-size:12.5px;margin:0}
+.clist .rate{font-size:11px;padding:1px 8px;white-space:nowrap}
+.delta{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap;cursor:default}
+.delta.up{background:#E3F4EA;color:#1E7B46}.delta.dn{background:#F4E3E6;color:#A6192E}
+.cmid{min-width:0}
+.cfix{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);min-width:0}
+.cfix .ico{width:15px;height:15px;flex:none;color:var(--gold)}
+.cfix span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clist .blk{margin:0;padding:5px 6px 5px 12px;font-size:13px}
+.cwhen{font-size:12.5px;color:var(--muted);white-space:nowrap;text-align:right}
+.clist .cact{gap:6px}
+.clist .cact .btn{height:34px;padding:0 18px;font-size:13px;display:inline-flex;align-items:center}
+.clist .icb{width:34px;height:34px}
+.dots{position:relative}
+.dots summary{list-style:none;cursor:pointer;color:var(--muted);background:#fff;border:1px solid var(--line)}
+.dots summary::-webkit-details-marker{display:none}
+.dots summary:hover,.dots[open] summary{background:var(--soft);color:var(--blue);border-color:#C8D8F2}
+.dmenu{position:absolute;right:0;top:40px;z-index:40;min-width:190px;display:flex;flex-direction:column;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,.16);padding:6px}
+.dmenu form{margin:0}
+.dmenu a,.dmenu button{display:flex!important;align-items:center;gap:10px;width:100%;padding:8px 12px!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:8px!important;color:var(--ink)!important;font:500 13px Poppins,sans-serif;text-decoration:none;min-height:0;height:auto;text-align:left;cursor:pointer}
+.dmenu a:hover,.dmenu button:hover{background:var(--fill)!important}
+.dmenu .ico{width:16px;height:16px;color:var(--muted)}
+.dmenu .dz,.dmenu .dz .ico{color:#A6192E!important}
+.clist .dots,.clist .cx{opacity:0;transition:opacity .15s}
+.clist .crow:hover .dots,.clist .crow:hover .cx,.clist .crow:focus-within .dots,.clist .crow:focus-within .cx,.clist .crow.open .cx,.dots[open]{opacity:1}
+.cx{color:var(--muted)}
+.cx .ico{transition:transform .2s var(--ease)}
+.crow.open .cx .ico{transform:rotate(180deg)}
+.clist .cfoot{grid-column:2/-1;display:none;margin:0}
+.clist .crow.open .cfoot{display:flex}
+.clist .empty{box-shadow:none;border-radius:0;margin:0}
 """
 
 
@@ -1268,6 +1325,9 @@ def settings_of(a):
     }
 
 
+_DASH_JS = "\nvar LF = 'all';\nfunction lApply() {\n  var q = (document.getElementById('lq').value || '').trim().toLowerCase(), n = 0;\n  document.querySelectorAll('#crows .crow').forEach(function (r) {\n    var ok = (LF === 'all' || r.dataset.k === LF) && (!q || r.dataset.q.indexOf(q) >= 0);\n    r.hidden = !ok; if (ok) n++;\n  });\n  document.getElementById('lnone').hidden = n > 0 || !document.querySelector('#crows .crow');\n}\nfunction lFilter() { lApply(); }\ndocument.addEventListener('click', function (ev) {\n  document.querySelectorAll('details.dots[open]').forEach(function (d) { if (!d.contains(ev.target)) d.open = false; });\n});\nfunction tFilter(el) {\n  LF = el.classList.contains('on') && el.dataset.f !== 'all' ? 'all' : el.dataset.f;\n  document.querySelectorAll('.tier.tf').forEach(function (t) {\n    var on = t.dataset.f === LF; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on);\n  });\n  lApply();\n}\ndocument.querySelectorAll('.tier.tf').forEach(function (t) {\n  t.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tFilter(t); } });\n});\nfunction scanOpen(toggle) {\n  var c = document.getElementById('scanform');\n  if (toggle && c.classList.contains('open')) { c.classList.remove('open'); return; }\n  c.classList.add('open');\n  var cn = document.getElementById('cname');\n  if (cn && !cn.value) cn.focus();\n}\n(function () {\n  var oq = document.getElementById('oq');\n  if (!oq) return;\n  oq.addEventListener('keydown', function (ev) {\n    if (ev.key !== 'Enter') return;\n    ev.preventDefault();\n    var first = document.querySelector('#olist a[data-i]');\n    if (first && typeof ORDERS !== 'undefined' && ORDERS.length) { oPick(ORDERS[+first.dataset.i]); return; }\n    var v = oq.value.trim();\n    if (/\\./.test(v) && !/\\s/.test(v)) {\n      var u = /^https?:\\/\\//i.test(v) ? v : 'https://' + v;\n      document.getElementById('turl').value = u;\n      var cn = document.getElementById('cname');\n      if (cn && !cn.value) {\n        try { cn.value = new URL(u).hostname.replace(/^www\\./, ''); } catch (e) {}\n      }\n      oq.value = '';\n      document.getElementById('olist').classList.remove('on');\n      if (typeof accessAuto === 'function') accessAuto();\n    } else if (v) {\n      document.getElementById('cname').value = v; oq.value = '';\n      document.getElementById('olist').classList.remove('on');\n    }\n    scanOpen();\n  });\n})();\n"
+
+
 def dashboard_html(audits, principal, queue_depth, caps=None):
     """
     Grouped by CLIENT, not one row per run.
@@ -1320,20 +1380,75 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
         return (f"<details class='hist'><summary>{_MI['gear']}Settings used</summary>"
                 f"<div class='sgrid'>{cells}</div></details>")
 
+    # ---- top fix per client ----------------------------------------------
+    # The one line worth reading before opening the report: the worst failing
+    # checkpoint on the newest finished run.
+    try:
+        _cat = db.catalog()
+        from engine.scoring import top_issues as _top_issues
+    except Exception:  # noqa: BLE001
+        _cat, _top_issues = {}, None
+
+    def _topfix(a):
+        if not _top_issues or a["status"] != "ready":
+            return ""
+        try:
+            t = _top_issues(db.get_findings(a["id"]), _cat, 1)
+        except Exception:  # noqa: BLE001
+            return ""
+        return (_cat.get(t[0][0]) or {}).get("checkpoint", "") if t else ""
+
+    _RUNNING = ("queued", "crawling", "checking", "scoring")
+
+    def _kind(a):
+        if a["status"] in ("needs_capture", "failed") or _stalled(a):
+            return "need"
+        if a["status"] in _RUNNING:
+            return "run"
+        return "ok"
+
+    # Attention first: blocked, failed and stalled, then running, then the
+    # lowest scores. Newest first inside each.
+    def _rank(g):
+        a = g["latest"]
+        k = _kind(a)
+        s = a["overall_score"]
+        return ({"need": 0, "run": 1}.get(k, 2),
+                s if (k == "ok" and s is not None) else 999,
+                -(a.get("created_at") or 0))
+    groups = sorted(groups, key=_rank)
+
+    _I = lambda d: (f"<svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' "
+                    f"stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' "
+                    f"aria-hidden='true'>{d}</svg>")
+    IC_RUN = _I("<path d='M20 11a8 8 0 1 0-2.3 5.7'/><path d='M20 4v7h-7'/>")
+    IC_PDF = _I("<path d='M14 3H6v18h12V7z'/><path d='M14 3v4h4M9 13h6M9 17h6'/>")
+    IC_SNAP = _I("<path d='M4 5h16v14H4z'/><path d='M4 10h16M10 10v9'/>")
+    IC_DEL = _I("<path d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'/>")
+    IC_DOTS = ("<svg class='ico' viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'>"
+               "<circle cx='5' cy='12' r='1.8'/><circle cx='12' cy='12' r='1.8'/>"
+               "<circle cx='19' cy='12' r='1.8'/></svg>")
+    IC_CHEV = _I("<path d='M6 9l6 6 6-6'/>")
+    IC_FIX = _I("<path d='M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-2.5z'/>")
+
     cards = []
     for g in groups:
         a = g["latest"]
-        col = STATUS_COLOR.get(a["status"], "var(--muted)")
-        # A STALLED RUN IS NOT A RUNNING ONE, ANYWHERE.
-        #
-        # The audit page has known this rule for builds — heartbeat older than
-        # STALE_AFTER_S means the container is gone — and the dashboard did
-        # not. So a dead run kept its spinner and kept counting under "in
-        # flight" forever, and the only place that would tell you otherwise
-        # was the page you had to click into to find out.
         dead = _stalled(a)
-        spin = "<span class='spin'></span> " if (a["status"] in (
-            "crawling", "checking", "scoring") and not dead) else ""
+        kind = _kind(a)
+        score = a["overall_score"]
+        band = _band(score)
+        spin = "<span class='spin'></span>" if (a["status"] in _RUNNING[1:] and not dead) else ""
+
+        # Change since the run before, when both are scored.
+        delta = ""
+        prev = next((h["overall_score"] for h in g["history"]
+                     if h.get("overall_score") is not None), None)
+        if score is not None and prev is not None and score != prev:
+            d = score - prev
+            delta = (f"<span class='delta {'up' if d > 0 else 'dn'}' "
+                     f"data-tip='Was {prev}'>{'+' if d > 0 else ''}{d}</span>")
+
         hist = ""
         if g["history"]:
             rows = "".join(
@@ -1358,58 +1473,64 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
                 f"<button class='del wide' type='submit'>Keep newest, delete "
                 f"the other {len(g['history'])}</button></form></details>")
 
+        # The middle column: whatever most needs saying about this client.
+        if a["status"] == "needs_capture":
+            mid = (f"<div class='blk'>{_MI['shield']}<span>The site blocked our server</span>"
+                   f"<a class='btn sm' href='/audits/{a['id']}'>Finish in my browser</a></div>")
+        elif kind != "ok":
+            label = ("stalled" if dead else e(a["status"].replace("_", " ")))
+            mid = (f"<span class='chip {'stop' if dead else STATUS_PILL.get(a['status'], '')}'>"
+                   f"{spin}{label}</span>")
+        else:
+            fix = _topfix(a)
+            mid = (f"<div class='cfix' data-tip='Top fix'>{IC_FIX}<span>{e(fix)}</span></div>"
+                   if fix else "")
+
+        ringtip = " · ".join(x for x in (
+            f"{a['coverage']} checks passed" if a.get("coverage") else "",
+            f"{a['pages_crawled']} pages" if a.get("pages_crawled") else "") if x)
+        q = f"{g['client']} {_host(a['target_url'])}".lower()
+        prefill_attr = _h.escape(_json.dumps(_settings(a)), quote=True)
         cards.append(
-            f"<div class='crow'>"
-            f"<div class='cscore' data-band='{_band(a['overall_score'])}'>{_ring(a['overall_score'], 52, 5)}</div>"
+            f"<div class='crow' data-k='{kind}' data-q=\"{e(q)}\">"
+            f"<div class='cscore' data-band='{band}'"
+            + (f" data-tip='{e(ringtip)}'" if ringtip else "")
+            + f">{_ring(score, 44, 4)}</div>"
             f"<div class='cmain'>"
             f"<div class='ctop'><a class='cname' href='/audits/{a['id']}'>{e(g['client'])}</a>"
-            + (f"<span class='rate' data-band='{_band(a['overall_score'])}'>{e(a['overall_rating'])}</span>"
-               if a.get('overall_rating') and a['overall_score'] is not None else "")
+            + (f"<span class='rate' data-band='{band}'>{e(a['overall_rating'])}</span>"
+               if a.get('overall_rating') and score is not None else "")
+            + delta
             + f"</div>"
             f"<a class='curl' href='{e(a['target_url'])}' target='_blank' rel='noopener'>{e(_host(a['target_url']))}</a>"
-            f"<div class='cmeta'>"
-            f"<span class='chip {'stop' if dead else STATUS_PILL.get(a['status'], '')}'>"
-            f"{spin}"
-            f"{'stalled' if dead else 'blocked' if a['status'] == 'needs_capture' else e(a['status'].replace('_', ' '))}</span>"
-            + (f"<span class='m' data-tip='Checks passed'>{_MI['chk']}{e(a['coverage'])}</span>" if a.get('coverage') else "")
-            + (f"<span class='m' data-tip='Pages crawled'>{_MI['pg']}{a['pages_crawled']}</span>" if a.get('pages_crawled') else "")
-            + f"<span class='m' data-tip='{_fmt_when(a.get('created_at'))}'>{_MI['cal']}{_fmt_day(a.get('created_at'))}</span>"
             f"</div>"
-            + (f"<div class='blk'>{_MI['shield']}<span>The site blocked our server</span>"
-               f"<a class='btn sm' href='/audits/{a['id']}'>Finish in my browser</a></div>"
-               if a["status"] == "needs_capture" else "")
-            + f"<div class='cfoot'>{_settings_panel(a)}{hist}</div>"
-            + f"</div>"
+            f"<div class='cmid'>{mid}</div>"
+            f"<span class='cwhen' data-tip='{_fmt_when(a.get('created_at'))}'>{_fmt_day(a.get('created_at'))}</span>"
             f"<div class='cact'>"
-            # RUN AGAIN FILLS THE FORM. It does not launch anything.
-            #
-            # It used to POST straight to /rerun, which copied the previous
-            # audit's stored options verbatim and queued it — so the settings
-            # you were about to change were invisible, and an option added
-            # after the first run could never turn on. That is the bug that
-            # left twelve consecutive Ooten runs with no consent phase.
-            #
-            # There was a second button underneath the settings table doing
-            # exactly what people actually wanted: put these back in the form
-            # so I can change one thing. That is what "Run again" means, so
-            # that is what it does, and the other button is gone.
-            f"<button class='btn ghost icb' type='button' data-tip='Run again' aria-label='Run again' "
-            f"data-prefill=\"{_h.escape(_json.dumps(_settings(a)), quote=True)}\" "
-            f"onclick='prefill(this)'><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4'/></svg></button>"
+            # Run again fills the form; it never launches anything.
             f"<a class='btn' href='/audits/{a['id']}'>Open</a>"
-            f"<a class='btn ghost icb' href='/audits/{a['id']}.pdf' target='_blank' "
-            f"rel='noopener' data-tip='Client PDF' aria-label='PDF'><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M14 3H6v18h12V7z'/><path d='M14 3v4h4M9 13h6M9 17h6'/></svg></a>"
-            # The short one. Same findings, three pages - for the person who
-            # is never going to open the twenty-nine-page version.
-            f"<a class='btn ghost icb' href='/audits/{a['id']}.snapshot.pdf' "
-            f"target='_blank' rel='noopener' "
-            f"data-tip='Snapshot - three-page summary' aria-label='Snapshot'"
-            f"><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 5h16v14H4z'/><path d='M4 10h16M10 10v9'/></svg></a>"
-            f"{_del_form(a['id'], 'Delete', 'Delete the newest run for ' + g['client'].replace(chr(39), '') + '?')}"
-            f"</div></div>")
+            f"<details class='dots'><summary class='icb' data-tip='More' aria-label='More'>{IC_DOTS}</summary>"
+            f"<div class='dmenu'>"
+            f"<button type='button' class='ghost' data-prefill=\"{prefill_attr}\" onclick='prefill(this)'>{IC_RUN}Run again</button>"
+            f"<a href='/audits/{a['id']}.pdf' target='_blank' rel='noopener'>{IC_PDF}Client PDF</a>"
+            f"<a href='/audits/{a['id']}.snapshot.pdf' target='_blank' rel='noopener'>{IC_SNAP}3-page snapshot</a>"
+            f"<form method='post' action='/audits/{a['id']}/delete' onsubmit=\"return confirm('Delete the newest run for {e(g['client'].replace(chr(39), ''))}?')\">"
+            f"<button type='submit' class='ghost dz'>{IC_DEL}Delete</button></form>"
+            f"</div></details>"
+            f"<button type='button' class='ghost icb cx' data-tip='Details' aria-label='Details' onclick=\"this.closest('.crow').classList.toggle('open')\">{IC_CHEV}</button>"
+            f"</div>"
+            f"<div class='cfoot'>{_settings_panel(a)}{hist}</div>"
+            f"</div>")
 
     listing = ("".join(cards) if cards else
                "<div class='empty'>Nothing scanned yet. Pick a site, any site.</div>")
+    listing = (
+        "<div class='card clist'>"
+        "<div class='lhead'><div class='lsearch'>"
+        "<svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' aria-hidden='true'><circle cx='10.5' cy='10.5' r='6.5'/><path d='M15.2 15.2 20.5 20.5'/></svg>"
+        "<input id='lq' autocomplete='off' placeholder='Search clients' oninput='lFilter()'></div></div>"
+        f"<div id='crows'>{listing}</div>"
+        "<div class='empty' id='lnone' hidden>No clients match</div></div>")
 
     running = any(a["status"] in ("queued", "crawling", "checking", "scoring")
                   for a in audits)
@@ -1431,32 +1552,31 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
     # kiri 12/31: the Creative Library's status cards - five, with a faint
     # icon in the corner. Problems are grouped into one card; the hover
     # names what is in it.
-    def _tier(n, label, color, icon, tip):
-        return (f"<div class='tier' style='--tc:{color}' data-tip='{e(tip)}'>"
+    def _tier(n, label, color, icon, tip, f=None):
+        attr = (f" role='button' tabindex='0' data-f='{f}' onclick='tFilter(this)'"
+                + (" aria-pressed='true'" if f == "all" else "")) if f else ""
+        return (f"<div class='tier{' on' if f == 'all' else ''}{' tf' if f else ''}' style='--tc:{color}' data-tip='{e(tip)}'{attr}>"
                 f"<span>{e(label)}</span><b>{e(n)}</b>"
                 f"<svg viewBox='0 0 24 24' fill='none' aria-hidden='true'>{icon}</svg></div>")
     _need = n_stalled + n_blocked + n_failed
     _needtip = ", ".join(x for x in (
         f"{n_failed} failed" if n_failed else "",
-        f"{n_blocked} blocked by the site, finish from your browser" if n_blocked else "",
-        f"{n_stalled} stalled, no progress in 10 min" if n_stalled else "") if x) or "Nothing failed, blocked or stalled"
+        f"{n_blocked} blocked by the site" if n_blocked else "",
+        f"{n_stalled} stalled" if n_stalled else "") if x) or "Nothing failed, blocked or stalled"
     _avg = round(sum(scored) / len(scored)) if scored else "-"
     stats = "<div class='tiers'>" + "".join([
-        _tier(len(groups), "Clients", "#002d58",
+        _tier(len(groups), "Clients", "#002D58",
               "<circle cx='9' cy='8' r='3.5'/><path d='M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6'/>",
-              "Clients with at least one scan"),
-        _tier(len(audits), "Audits", "#0066b3",
-              "<path d='M14 3H6v18h12V7z'/><path d='M14 3v4h4M9 13h6M9 17h6'/>",
-              "Every scan run, all clients"),
-        _tier(n_run + queue_depth, "Running", "#22c55e",
-              "<circle cx='12' cy='12' r='9'/><path d='M10 8.5l5.5 3.5-5.5 3.5z'/>",
-              f"{n_run} scanning now, {queue_depth} waiting for a worker"),
-        _tier(_need, "Needs a look", "#e2761b" if _need else "#667084",
+              f"{len(audits)} scans in all", "all"),
+        _tier(_need, "Needs a look", "#A6192E" if _need else "#5B6678",
               "<path d='M12 3l9.5 17h-19z'/><path d='M12 10v4M12 17.2v.1'/>",
-              _needtip),
-        _tier(_avg, "Avg score", "#f1b434",
+              _needtip, "need"),
+        _tier(n_run + queue_depth, "Running", "#0066B3",
+              "<circle cx='12' cy='12' r='9'/><path d='M10 8.5l5.5 3.5-5.5 3.5z'/>",
+              f"{n_run} scanning, {queue_depth} waiting", "run"),
+        _tier(_avg, "Avg score", "#F1B434",
               "<path d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'/>",
-              "Average score of finished audits"),
+              "Average of finished scans"),
     ]) + "</div>"
 
     # CAN THE WORKER ACTUALLY RUN THIS?
@@ -1570,10 +1690,12 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
     body = f"""
     {stats}
 
-    <h2>New audit</h2>
-    <div class='card scanform'>
-    <div class='opick' id='opick' hidden><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='10.5' cy='10.5' r='6.5'/><path d='M15.2 15.2 20.5 20.5'/></svg><input id='oq' autocomplete='off' placeholder='Pick a client or order #'>
-      <span class='ofill' id='ofill'></span><div class='olist' id='olist'></div></div>
+    <div class='card scanform' id='scanform'>
+    <div class='opick' id='opick'><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='10.5' cy='10.5' r='6.5'/><path d='M15.2 15.2 20.5 20.5'/></svg><input id='oq' autocomplete='off' placeholder='Scan a client or site'>
+      <span class='ofill' id='ofill'></span>
+      <button type='button' class='ghost icb' id='scantg' data-tip='All settings' aria-label='All settings' onclick='scanOpen(true)'><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' aria-hidden='true'><path d='M4 7h10M18 7h2M4 17h2M10 17h10'/><circle cx='16' cy='7' r='2'/><circle cx='8' cy='17' r='2'/></svg></button>
+      <div class='olist' id='olist'></div></div>
+    <div class='scanrest'>
     <form method='post' action='/audits' id='auditform'>
       <input type='hidden' name='phases' value='1'>
 
@@ -1796,11 +1918,11 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
       </div>
 
       </details>
-    </div>
+    </div></div>
 
-    <h2>Clients</h2>{listing}
+    {listing}
 
-    <script>
+    <script>{_DASH_JS}
     // Preflight, not a gate. It never blocks submission — a probe that is
     // wrong about GA4 (it scans by name only, for speed) must not stop a real
     // audit from running.
@@ -2482,13 +2604,18 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
         return !q || (o.client || '').toLowerCase().indexOf(q) >= 0
           || (o.orders || []).some(function (x) {{ return String(x).indexOf(q) === 0; }});
       }}).slice(0, 8);
-      box.innerHTML = hits.map(function (o, i) {{
+      var html = hits.map(function (o, i) {{
         var bits = [(o.orders || []).slice(0, 3).join(', '),
                     (o.products || []).slice(0, 4).join(', '), o.geo || '']
                    .filter(Boolean).join(' · ');
         return "<a href='#' data-i='" + ORDERS.indexOf(o) + "'><b>" + oEsc(o.client)
           + "</b><span>" + oEsc(bits) + "</span></a>";
-      }}).join('') || "<div class='onone'>No match</div>";
+      }}).join('');
+      if (!html) {{
+        if (!q) {{ box.classList.remove('on'); return; }}
+        html = "<div class='onone'>Press Enter to scan " + oEsc(q) + "</div>";
+      }}
+      box.innerHTML = html;
       box.classList.add('on');
     }}
     function oPick(o) {{
@@ -2510,7 +2637,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
       document.getElementById('oq').value = '';
       document.getElementById('olist').classList.remove('on');
       document.getElementById('ofill').textContent = 'Filled from ' + o.client;
-      moreSum(); accessAuto();
+      moreSum(); accessAuto(); scanOpen();
     }}
     function moreSum() {{
       var bits = [];
@@ -2533,7 +2660,6 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
       window.addEventListener('message', function (ev) {{
         if (ev.source !== window.parent || !ev.data || ev.data.type !== 'scanner:clients') return;
         ORDERS = ev.data.rows || [];
-        if (ORDERS.length) document.getElementById('opick').hidden = false;
       }});
       if (window.parent !== window) window.parent.postMessage({{ type: 'scanner:clients' }}, '*');
       moreSum();
@@ -2541,6 +2667,8 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
 
     function prefill(btn) {{
       var st = JSON.parse(btn.dataset.prefill);
+      scanOpen(); var dm = btn.closest('details'); if (dm) dm.open = false;
+      document.getElementById('scanform').scrollIntoView({{behavior: 'smooth', block: 'start'}});
       var f = document.getElementById('auditform');
       ['target_url', 'client_name', 'vertical', 'max_pages',
        'primary_conversion', 'partner',
