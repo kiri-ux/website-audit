@@ -1,95 +1,83 @@
-<!doctype html><html><head><meta charset="utf-8"><style>
-:root{color-scheme:light dark}
-body{width:360px;margin:0;padding:14px;background:#fcfcfb;color:#0b0b0b;
- font:13px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-@media(prefers-color-scheme:dark){body{background:#1a1a19;color:#fff}}
-h1{font-size:14.5px;margin:0;letter-spacing:-.012em;font-weight:700}
-/* The mark, at the top, where the old build had a bare string. A popup with
-   no icon is indistinguishable from every other popup at a glance, and this
-   one is opened in the middle of doing something else. */
-.brand{display:flex;align-items:center;gap:9px;margin-bottom:12px}
-.brand img{border-radius:6px;flex:none}
-.sub{color:#898781;font-size:11.5px;margin-bottom:12px}
-label{display:block;font-size:10.5px;font-weight:640;color:#52514e;
- text-transform:uppercase;letter-spacing:.06em;margin:9px 0 3px}
-@media(prefers-color-scheme:dark){label{color:#c3c2b7}}
-input{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #e6e5e1;
- border-radius:6px;font:inherit;font-size:12.5px;background:#f9f9f7;color:inherit}
-@media(prefers-color-scheme:dark){input{background:#0d0d0d;border-color:#2c2c2a}}
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* adtini look (kiri 1/1): navy header, white cards, pill buttons. */
+*{box-sizing:border-box}
+body{width:360px;margin:0;background:#f4f6fa;color:#0b2545;font:13px/1.5 Poppins,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.hd{position:relative;padding:16px 18px 18px;color:#fff;overflow:hidden;
+ background:radial-gradient(180px 120px at 92% 0,rgba(46,134,222,.6),transparent 70%),linear-gradient(135deg,#0B2440,#123A63 60%,#1C5BC4)}
+.logo{font-weight:700;font-size:13px;letter-spacing:-.02em;opacity:.9}.logo i{font-style:normal;color:#E9A93C}
+.hd h1{margin:2px 0 0;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.hd img{position:absolute;right:16px;top:16px;border-radius:10px;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+.bd{padding:14px 16px 16px}
+.card{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px -6px rgba(16,24,40,.12)}
+label{display:block;font-size:11.5px;font-weight:600;color:#667084;margin:0 0 4px}
+input{width:100%;height:38px;padding:0 12px;border:1px solid #e3e8ef;border-radius:10px;font:inherit;font-size:13px;background:#f8fafc;color:inherit;outline:none}
+input:focus{border-color:#2E86DE;background:#fff}
+#idhint{font-weight:400;color:#98a2b3}
+button{font:inherit;cursor:pointer;border:0}
+#go{width:100%;height:42px;margin-top:10px;border-radius:999px;color:#fff;font-weight:600;font-size:14px;
+ background:linear-gradient(135deg,#2E86DE,#1C5BC4);box-shadow:0 6px 16px -8px #1C5BC4}
+#go:hover{filter:brightness(1.07)}
+button.stop{background:#e5484d!important}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.acts button{background:#fff;border-radius:14px;padding:10px 4px 8px;color:#0b2545;font-size:11.5px;font-weight:600;
+ display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px -6px rgba(16,24,40,.12);transition:transform .15s,box-shadow .15s}
+.acts button:hover{transform:translateY(-2px);box-shadow:0 8px 18px -8px rgba(28,91,196,.45)}
+.acts svg{width:22px;height:22px;stroke:#1C5BC4;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+details{margin-top:10px}
+summary{list-style:none;cursor:pointer;font-size:12px;font-weight:600;color:#667084;display:flex;align-items:center;gap:6px}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"";width:6px;height:6px;border-right:2px solid #98a2b3;border-bottom:2px solid #98a2b3;transform:rotate(-45deg);transition:transform .2s}
+details[open] summary:before{transform:rotate(45deg)}
+.set{margin-top:8px;display:grid;gap:8px}
 .row{display:flex;gap:8px}.row>div{flex:1}
-button{width:100%;margin-top:12px;padding:9px;border:0;border-radius:6px;
- background:#1c5ba6;color:#fff;font:inherit;font-weight:640;cursor:pointer}
-button:hover{filter:brightness(1.08)}
-button.stop{background:#d03b3b}
-.bar{height:6px;background:#eceae6;border-radius:3px;margin:11px 0 6px;overflow:hidden}
-.bar>i{display:block;height:100%;background:#1c5ba6;width:0;border-radius:3px;
- transition:width .3s}
-@media(prefers-color-scheme:dark){.bar{background:#262623}}
-#draftrows{display:grid;grid-template-columns:1fr auto;gap:5px 8px;
- align-items:center;font-size:12px;margin-bottom:4px}
-#draftrows label{font-size:11.5px;text-transform:none;letter-spacing:0;
- margin:0;font-weight:500;color:#52514e}
-#draftrows input{padding:4px 7px;font-size:12px;width:96px;text-align:right}
-#log{margin-top:8px;max-height:150px;overflow:auto;font:11px ui-monospace,Menlo,monospace;
- color:#52514e;white-space:pre-wrap}
-@media(prefers-color-scheme:dark){#log{color:#c3c2b7}}
-.hint{font-size:11px;color:#898781;margin-top:8px;line-height:1.45}
-  button.alt{background:#fff;color:#0c284c;border:1px solid #dfe4ec;
-              font-weight:600;margin-top:6px}
-  button.alt:hover{border-color:#0c284c}
+.bar{height:6px;background:#e3e8ef;border-radius:3px;margin:12px 0 6px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#2E86DE,#1C5BC4);transition:width .3s}
+#status{font-size:12px;color:#667084}
+#log{margin-top:6px;max-height:140px;overflow:auto;font:11px ui-monospace,Menlo,monospace;color:#475467;white-space:pre-wrap}
+#log:empty{display:none}
+#deep{display:none;margin-top:10px;padding:9px 12px;border-radius:10px;background:#e8f0fb;font-size:12px}
+#draft{display:none;margin-top:10px}
+#draftrows{display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:center;font-size:12px;margin:6px 0 4px}
+#draftrows label{margin:0;font-weight:500;color:#475467}
+#draftrows input{height:30px;width:96px;text-align:right}
+#send,#discard{width:100%;height:36px;margin-top:6px;border-radius:999px;font-weight:600}
+#send{background:#1C5BC4;color:#fff}#discard{background:#fff;color:#0b2545;border:1px solid #e3e8ef}
+.dt{font-size:12px;color:#667084}
 </style></head><body>
-<div class="brand"><img src="icons/icon32.png" width="26" height="26" alt="">
-<div><h1>Site Scanner</h1>
-<div class="sub" style="margin:0">Scans from this browser, so blocked sites still get measured.</div>
-</div></div>
-
-<label>Google account <span style="text-transform:none;letter-spacing:0;
-  font-weight:400;color:#898781">for Search Console</span></label>
-<input id="googleAccount" placeholder="digital@reporting.zone — blank = default">
-<div class="hint" style="margin-top:4px">Chrome signs you into several at once
-and Search Console opens under the default one. Put the account that can see
-the client&#39;s property here and it is used every time — an email, not an
-index, because the index shifts when accounts are added.</div>
-
-<label>Audit ID <span id="idhint" style="text-transform:none;letter-spacing:0;
-  font-weight:400;color:#898781"></span></label>
-<input id="auditId" placeholder="fills in from the audit page, or paste it">
-<div class="row">
-  <div><label>Pages</label><input id="maxPages" type="number" value="30"></div>
-  <div><label>Dwell (ms)</label><input id="dwellMs" type="number" value="2500"></div>
+<div class="hd"><div class="logo">adtini<i>.</i></div><h1>Site Scanner</h1>
+<img src="icons/icon48.png" width="40" height="40" alt=""></div>
+<div class="bd">
+<div class="card">
+  <label>Audit ID <span id="idhint"></span></label>
+  <input id="auditId" placeholder="Fills in from the audit page">
+  <button id="go">Start capture</button>
 </div>
-<button id="go">Start capture</button>
-  <button id="consent" class="alt">Consent check</button>
-  <button id="perf" class="alt">Speed test (PageSpeed)</button>
-  <button id="console" class="alt">Search Console capture</button>
-
-<!-- OPENED FROM A LINK, NOT ONLY FROM THE TOOLBAR.
-     A report page that knows which capture it needs can now link straight
-     here with the audit id and the target already in the URL, and this banner
-     is what tells you the click landed and what it is about to do. The
-     toolbar popup never sees it, because the toolbar popup has no query
-     string. -->
-<div id="deep" style="display:none;margin-top:10px;padding:9px 11px;
-  border-radius:8px;background:#eef4fb;border-left:3px solid #1c5ba6;
-  font-size:12px;line-height:1.5"></div>
-
-<!-- THE DRAFT, SHOWN BEFORE ANYTHING IS SENT.
-     The scrape reads Google's own visible labels off an obfuscated Angular
-     app. It is right most of the time and it must never be trusted silently:
-     a number read off the wrong table becomes a number in a client report.
-     There is a person at the keyboard, so they see it first and can correct
-     any field before it goes. -->
-<div id="draft" style="display:none">
-  <div class="sub" style="margin:10px 0 4px"><b>Last capture</b> — already
-    sent. Correct a number here and press Send to overwrite it.</div>
+<div class="acts">
+  <button id="consent" title="Consent check"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Consent</button>
+  <button id="perf" title="Speed test (PageSpeed)"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>Speed</button>
+  <button id="console" title="Search Console capture"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Search Console</button>
+</div>
+<div id="deep"></div>
+<div id="draft">
+  <div class="dt"><b>Last capture</b> (already sent). Fix a number and re-send.</div>
   <div id="draftrows"></div>
   <button id="send">Re-send corrected</button>
-  <button id="discard" class="alt">Dismiss</button>
+  <button id="discard">Dismiss</button>
 </div>
 <div class="bar"><i id="bar"></i></div>
-<div id="status" class="sub" style="margin:0">idle</div>
+<div id="status">Ready</div>
 <div id="log"></div>
-<div class="hint">Easier: open the audit page in the dashboard and press
-<b>Start capture</b> there — the audit id fills itself in. Otherwise open the
-client site in a tab and paste the id above. You can switch tabs while it runs.</div>
+<details><summary>Settings</summary>
+  <div class="set">
+    <div><label title="Chrome may be signed in to several accounts. This one is used for Search Console.">Google account for Search Console</label>
+    <input id="googleAccount" placeholder="blank = default account"></div>
+    <div class="row">
+      <div><label>Pages</label><input id="maxPages" type="number" value="30"></div>
+      <div><label title="How long to wait on each page">Wait per page (ms)</label><input id="dwellMs" type="number" value="2500"></div>
+    </div>
+  </div>
+</details>
+</div>
 <script src="popup.js"></script></body></html>

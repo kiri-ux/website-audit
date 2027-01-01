@@ -22,7 +22,7 @@ chrome.storage.local.get(null).then(s => F.forEach(k => { if (s[k] != null) $(k)
     $("auditId").value = m[1];
     chrome.storage.local.set({ auditId: m[1] });
     const hint = document.getElementById("idhint");
-    if (hint) hint.textContent = "filled in from the audit page in this tab";
+    if (hint) hint.textContent = "auto-filled";
   } catch (e) { /* a tab we cannot read is not an error worth showing */ }
 })();
 F.forEach(k => $(k).addEventListener("change", () => {
@@ -36,7 +36,7 @@ function render(st) {
   $("bar").style.width = st.total ? `${100 * st.done / st.total}%` : "0";
   $("status").textContent = st.running
     ? `capturing ${st.done}/${st.total}…`
-    : (st.pages?.length ? `finished — ${st.pages.length} pages captured` : "idle");
+    : (st.pages?.length ? `finished — ${st.pages.length} pages captured` : "Ready");
   $("go").textContent = st.running ? "Stop" : "Start capture";
   $("go").className = st.running ? "stop" : "";
   $("log").textContent = (st.log || []).join("\n");
@@ -47,9 +47,9 @@ $("go").addEventListener("click", async () => {
   const { state } = await chrome.runtime.sendMessage({ type: "VICI_GET_STATE" });
   if (state?.running) { chrome.runtime.sendMessage({ type: "VICI_STOP" }); return; }
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.url?.startsWith("http")) { $("status").textContent = "open the client site first"; return; }
+  if (!tab?.url?.startsWith("http")) { $("status").textContent = "Open the client site first"; return; }
   if (!$("auditId").value.trim()) {
-    $("status").textContent = "paste an audit id, or start from the audit page";
+    $("status").textContent = "Paste an audit ID, or start from the audit page";
     return;
   }
   await chrome.storage.local.set({
@@ -85,7 +85,7 @@ $("perf").addEventListener("click", async () => {
     return;
   }
   if (!$("auditId").value.trim()) {
-    $("status").textContent = "paste an audit id, or start from the report page";
+    $("status").textContent = "Paste an audit ID, or start from the report page";
     return;
   }
   chrome.runtime.sendMessage({ type: "VICI_PSI", url,
@@ -131,7 +131,7 @@ const deep = {};
     + (label ? "<br>Press <b>" + label + "</b> below when you are ready."
              : "");
   const hint = document.getElementById("idhint");
-  if (hint && id) hint.textContent = "filled in from the report link";
+  if (hint && id) hint.textContent = "auto-filled";
 })();
 
 chrome.runtime.onMessage.addListener(m => { if (m?.type === "VICI_STATE") render(m.state); });
@@ -142,14 +142,14 @@ setInterval(() => chrome.runtime.sendMessage({ type: "VICI_GET_STATE" })
 // ---- Search Console capture ------------------------------------------------
 $("console").addEventListener("click", async () => {
   const id = $("auditId").value.trim();
-  if (!id) { $("status").textContent = "paste an audit id first"; return; }
+  if (!id) { $("status").textContent = "Paste an audit ID first"; return; }
   const prop = prompt(
     "Search Console property to read.\n\n" +
     "Copy it exactly as Search Console shows it — usually the site URL with " +
     "the trailing slash, or sc-domain:example.com for a domain property.",
     "https://");
   if (!prop) return;
-  $("status").textContent = "opening Search Console…";
+  $("status").textContent = "Opening Search Console...";
   chrome.runtime.sendMessage({ type: "VICI_CONSOLE", auditId: id, property: prop });
 });
 
