@@ -574,6 +574,16 @@ _PAGE_CSS = ("<style>"
              ".vlaw-f{padding:8px 13px;border-top:1px solid var(--line-2);"
              "background:var(--bg-2);font-size:11.5px;color:var(--muted);"
              "line-height:1.5}"
+             ".csec h2{font-size:15px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink)}"
+             ".cfold{border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.05)}"
+             ".cfold > summary,.cfold-t{text-transform:none!important;letter-spacing:0!important;font-size:14px!important;font-weight:600!important;color:var(--ink)}"
+             ".vi{border-radius:12px}"
+             ".vown{font-size:10.5px;letter-spacing:.02em;text-transform:none;border-radius:999px;padding:2px 9px}"
+             ".vi-t{font-size:15px}"
+             ".vi-w{color:var(--ink2);padding-left:18px;position:relative}"
+             ".vi-w::before{content:'\\2192';position:absolute;left:0;color:var(--blue);font-weight:700}"
+             ".vi-dd .vi-s{margin:0 0 8px}"
+             ".stat .n{font-family:Jost,Poppins,sans-serif;font-weight:600}"
              "</style>")
 
 
@@ -637,7 +647,12 @@ EXT_CSS = (
     "<style>.xinst{margin-top:12px;padding:12px 16px;border-radius:12px;background:#f5f8fd;font-size:13.5px;color:var(--ink2)}"
     ".xinst ol{margin:6px 0 0 18px;line-height:1.85}"
     ".xcopy{font:inherit;font-size:12.5px;padding:1px 8px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}"
-    ".xnote{font-size:12.5px;color:var(--muted);margin:10px 0 0}</style>")
+    ".xnote{font-size:12.5px;color:var(--muted);margin:10px 0 0}"
+    ".vici-log{display:none!important}"
+    ".xbar{margin-top:12px;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--ink2)}"
+    ".xbar-t{flex:1;max-width:420px;height:8px;border-radius:999px;background:var(--soft,#E0EDF6);overflow:hidden}"
+    ".xbar-t i{display:block;height:100%;width:6%;border-radius:999px;background:linear-gradient(90deg,#0066B3,#4D9AE8);transition:width .6s}"
+    "</style>")
 
 
 def ext_show_js(el_id, go_id, man_id):
@@ -646,7 +661,17 @@ def ext_show_js(el_id, go_id, man_id):
             f"go=document.getElementById('{go_id}'),man=document.getElementById('{man_id}');"
             f"go.style.display='none';setTimeout(function(){{"
             f"if(el.dataset.extension==='present'){{go.style.display='inline-flex';man.style.display='none';}}"
-            f"}},400);}})();</script>")
+            f"}},400);"
+            # The extension prints a text log into .vici-log. Show a bar instead.
+            f"new MutationObserver(function(){{var lg=el.querySelector('.vici-log');if(!lg)return;"
+            f"var b=el.querySelector('.xbar');if(!b){{b=document.createElement('div');b.className='xbar';"
+            f"b.innerHTML='<div class=\"xbar-t\"><i></i></div><span></span>';lg.before(b);}}"
+            f"var t=lg.textContent,m=t.match(/\\((\\d+)%\\)/),done=/finished/.test(t);"
+            f"var pc=done?100:(m?Math.max(+m[1],6):6),tx=done?'Done, reloading\u2026':pc+'%';"
+            f"if(b.dataset.t===tx)return;b.dataset.t=tx;b.querySelector('i').style.width=pc+'%';"
+            f"b.querySelector('span').textContent=tx;go.textContent=done?'Done':'Scanning\u2026';}})"
+            f".observe(el,{{childList:true,subtree:true,characterData:true}});"
+            f"}})();</script>")
 
 
 def _capture_panel(aid, url, why, heading="This scan ran without a browser",
@@ -744,13 +769,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
         f"<b style='font-size:18px'>{e(client)}</b>"
         f"<span class='sm' style='color:var(--ink2)'>{e(url)}</span>"
         f"{_chip(verdict, vkind)}{_t('verdict')}"
-        f"{_chip('browser' if not basic else 'basic — no browser', 'ok' if not basic else 'hold')}"
-        + (_chip("your Chrome", "ok") if src == "extension" else "")
-        + f"{_t('mode')}"
         f"</div>"]
-    if scan.get("verdict_detail"):
-        head.append(f"<div class='sm' style='color:var(--ink2);margin-top:7px;"
-                    f"line-height:1.55'>{e(scan['verdict_detail'])}</div>")
     if basic:
         # A BASIC SCAN CANNOT PASS WHAT IT NEVER SAW, and the empty tables
         # below look exactly like clean ones.
@@ -766,8 +785,8 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                 f"Scanned {e(scanned) if scanned else _fmt_when(audit.get('completed_at'))}"
                 f" &middot; {len(pages) or 1} "
                 f"{'page' if (len(pages) or 1) == 1 else 'pages'}"
-                + (" &middot; captured in the operator's browser"
-                   if src == "extension" else "")
+                + (" &middot; from your Chrome" if src == "extension"
+                   else (" &middot; no browser" if basic else ""))
                 + f"</div></div>")
 
     # ------------------------------------------------------- the four answers
@@ -866,10 +885,11 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
         if _gpc_gap:
             _gaps.append("what fires despite Global Privacy Control")
         # Bot protection turning the server away looks exactly like this.
-        _why = "Not tested: " + _listy(_gaps) + "."
+        _why = ("Finish the scan from your Chrome." if basic
+                else "Not tested: " + _listy(_gaps) + ".")
         parts.append(_capture_panel(
             aid, url, _why,
-            heading=("The site blocked our server" if basic
+            heading=("This site blocks our scanner" if basic
                      else "Some checks didn't run"),
             extra_urls=want.get("conversion_urls") or []))
 
@@ -913,11 +933,11 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
             f"<div class='vi vi--{kind}'><div class='vi-h'>{owner}"
             f"<div class='vi-x'>"
             f"<div class='vi-t'>{title}</div>"
-            f"<div class='vi-s'>{plain}</div>"
-            f"<div class='vi-w'><b>Fix:</b> {fix}</div></div></div>"
-            + (f"<details class='vi-d'><summary>Show the evidence</summary>"
-               f"<div class='vi-dd'>{detail}</div></details>" if detail else "")
-            + "</div>")
+            f"<div class='vi-w'>{fix}</div></div></div>"
+            f"<details class='vi-d'><summary>More</summary>"
+            f"<div class='vi-dd'><div class='vi-s'>{plain}</div>"
+            + (f"<div class='vi-ev'>{detail}</div>" if detail else "")
+            + "</div></details></div>")
 
     # Ordered by dependency, because that is the order the work has to happen
     # in: a mechanism has to exist before anything can be gated on it, and
@@ -1166,18 +1186,11 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     if _issues:
         parts.append(_sec(
             "What needs fixing",
-            f"<div class='vissues'>{''.join(_issues)}</div>",
-            "In the order the work has to happen \u2014 a way to opt out "
-            "first, then gating the tags, then Consent Mode. Open "
-            "<b>Show the evidence</b> on any row for the technical detail "
-            "behind it."))
+            f"<div class='vissues'>{''.join(_issues)}</div>"))
     else:
         parts.append(_sec(
             "What needs fixing",
-            "<div class='vi-none'><b>Nothing outstanding from this scan.</b> "
-            "A consent platform was found, tags waited for a choice, and "
-            "every state requirement the scan can test came back clean. The "
-            "sections below are the evidence for that.</div>"))
+            "<div class='vi-none'><b>Nothing to fix.</b></div>"))
 
     # ------------------------------------------------------- CMP + container
     cmp_rows = []
@@ -1776,13 +1789,10 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
         # "we forgot to look".
         _asked = [x for x in (want.get("states") or [])]
         _unchecked = [x for x in _asked if x not in _by_state]
-        _note = ("Checked against the states this client targets"
-                 + (f" \u2014 {e(', '.join(_asked))}." if _asked else ".")
-                 + (f" No comprehensive law in our map for "
-                    f"{e(', '.join(_unchecked))}, so nothing was tested "
-                    f"there." if _unchecked else "")
-                 + f" Law map last reviewed {e(_REV)}. These are technical "
-                   f"checks, not legal advice.")
+        _note = ((f"{e(', '.join(_asked))} &middot; " if _asked else "")
+                 + (f"no state law for {e(', '.join(_unchecked))} &middot; "
+                    if _unchecked else "")
+                 + f"Law map last reviewed {e(_REV)} &middot; not legal advice")
         parts.append(_sec("State privacy law",
                           f"<div class='vlaws'>{''.join(cards)}</div>",
                           _note, tip="state"))

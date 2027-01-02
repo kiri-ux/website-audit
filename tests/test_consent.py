@@ -1578,10 +1578,10 @@ def main():
     check("each row says who does the work",
           "Client does this" in _h3 or "CLIENT" in _h3.upper())
     check("each row carries a fix, not just a complaint",
-          _h3.count("<b>Fix:</b>") == 6, str(_h3.count("<b>Fix:</b>")))
+          _h3.count("class='vi-w'") == 6, str(_h3.count("class='vi-w'")))
     check("the technical detail is folded behind a disclosure",
-          _h3.count("Show the evidence") >= 4,
-          str(_h3.count("Show the evidence")))
+          _h3.count("class='vi-d'") >= 4,
+          str(_h3.count("class='vi-d'")))
     check("and it opens the page, above the evidence",
           _h3.index("What needs fixing") < _h3.index("Consent platform"))
     _clean = {**_scan3, "state_checks": [], "gpc_fires": [],
@@ -1594,7 +1594,7 @@ def main():
                         "client_name": "T"},
                        {"scan": _clean, "pages": [], "requested": {}})
     check("a clean scan says so rather than showing an empty box",
-          "Nothing outstanding from this scan" in _h4)
+          "Nothing to fix" in _h4)
 
     print("\nWHOSE CONTAINER, ON THE LINE THAT NAMES IT")
     # Ownership decides who does the work and was only visible after opening
@@ -1668,8 +1668,7 @@ def main():
                        {"scan": _scan3, "pages": [],
                         "requested": {"states": ["CA", "GA"]}})
     check("a state we have no checks for is named, not dropped",
-          "comprehensive law in our map for ga" in _h5.lower(),
-          _h5[_h5.index("Checked against"):][:200])
+          "no state law for ga" in _h5.lower())
 
     print("\nA CONTAINER PLUS A HARDCODED gtag('config') OUTSIDE IT")
     import inspect as _in2

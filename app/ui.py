@@ -787,7 +787,7 @@ SKIN = """
  --rail-bg:#0066B3;--shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px -4px rgba(16,24,40,.10),0 24px 48px -12px rgba(0,102,179,.10);
  --ease:cubic-bezier(.2,.8,.2,1)}
 body{font:14px/1.55 Poppins,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
- background:radial-gradient(1200px 500px at 10% -10%,rgba(0,102,179,.16),transparent 60%),linear-gradient(180deg,#eef3fb 0,#f4f5f7 420px) fixed}
+ background:radial-gradient(1200px 500px at 10% -10%,rgba(0,102,179,.16),transparent 60%),linear-gradient(180deg,#eef3fb 0,#f4f5f7 420px);background-repeat:no-repeat;background-color:#f4f5f7;min-height:100vh}
 code{font-size:12px;color:var(--muted)}
 a{color:var(--blue)}
 
@@ -985,7 +985,9 @@ a.curl:hover{color:var(--blue)}
 html.emb .rail,html.emb .bstamp{display:none}
 html.emb .topbar,html.emb .crumb,html.emb .wrap,html.emb .pgsub{margin-left:0}
 html.emb .topbar,html.emb .pgsub,html.emb .crumb:empty{display:none}
-html.emb .wrap{padding-top:8px}
+html.emb .wrap{padding:8px 24px 60px}
+html.emb,html.emb body{background:transparent!important}
+html.emb .wrap:not(:has(.hero2)){max-width:1320px;margin:0 auto}
 
 /* main page, 1/1: filters, one-bar scan, slim client rows */
 button:not(.alt):not(.del):not(.ghost):not(.tg):not([type=button]):hover,.btn:not(.ghost):hover{background:var(--navy)}
@@ -1580,7 +1582,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
 
         # The middle column: whatever most needs saying about this client.
         if a["status"] == "needs_capture":
-            mid = (f"<div class='blk'>{_MI['shield']}<span>The site blocked our server</span>"
+            mid = (f"<div class='blk'>{_MI['shield']}<span>This site blocks our scanner</span>"
                    f"<a class='btn sm' href='/audits/{a['id']}'>Finish in my browser</a></div>")
         elif kind == "run":
             opts = a.get("options") or {}
@@ -3119,8 +3121,8 @@ def audit_html(a):
         inner = (
             _pcss
             + _cp(a["id"], a["target_url"],
-                  "Finish the consent scan from your own Chrome.",
-                  heading="The site blocked our server",
+                  "Finish the scan from your Chrome.",
+                  heading="This site blocks our scanner",
                   extra_urls=_conv_urls_for(a)))
         refresh = None
     elif cur == "needs_capture":
@@ -3133,7 +3135,7 @@ def audit_html(a):
         inner = (
             f"<div class='card' id='vici-capture' "
             f"data-audit-id='{e(a['id'])}' data-target='{e(a['target_url'])}'>"
-            f"<b style='font-size:15px'>The site blocked our server</b>"
+            f"<b style='font-size:15px'>This site blocks our scanner</b>"
             f"<p class='sm' style='color:var(--ink2);margin:5px 0 0'>Finish the scan from your own Chrome.</p>"
             f"<p style='margin:12px 0 0'><button id='vici-capture-go' class='btn' type='button'>"
             f"Scan in my browser</button></p>"
