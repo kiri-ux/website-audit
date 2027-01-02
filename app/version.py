@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2027.01.02-151"
-BUILD_NOTES = ("Tiles fill the width, whole fix row opens, adtini loading lines.")
+BUILD = "2027.01.02-152"
+BUILD_NOTES = ("GTM fix note is a cheers card with Undo.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where
