@@ -176,6 +176,18 @@ _TILES = [(s_, r, c) for r, row in enumerate((
     "AZ2 NM3 KS4 AR5 TN6 NC7 SC8 DC9", "OK4 LA5 MS6 AL7 GA8", "HI0 TX4 FL9"))
     for s_, c in ((t[:2], int(t[2:])) for t in row.split())]
 
+def _urlchip(url):
+    """kiri 1/2: the pixel URL folds into a chip with its host. Full URL on hover, click copies it."""
+    import re
+    u = str(url or "")
+    host = re.sub(r"^[a-z]+://", "", u).split("/")[0].split("?")[0] or "code"
+    return (f"<button type='button' class='vcode' data-tip=\"{e(u[:300])}\" data-u=\"{e(u)}\" "
+            "onclick=\"event.stopPropagation();navigator.clipboard&&navigator.clipboard.writeText(this.dataset.u);"
+            "this.classList.add('ok');setTimeout(()=>this.classList.remove('ok'),1400)\">"
+            "<svg viewBox='0 0 24 24'><path d='m8 8-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12'/></svg>"
+            f"<span>{e(host)}</span><i>Copied!</i></button>")
+
+
 _STATE = {"bad": "Action needed", "ok": "All good", "na": "Nothing to check"}
 _FOLD_ICON = {
     "Cookie banner": ("M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-5-5zM8.5 11.5h.01M12 16h.01M15.5 13.5h.01", "#B7791F"),
@@ -335,8 +347,7 @@ def _trackers(items, page_col=False):
             + (f"<span class='vcount'>&times;{t['_n']}</span>"
                if t.get("_n", 1) > 1 else "") + " "
             + " ".join(bits)
-            + (f"<div class='vurl'>{e((t.get('url') or '')[:220])}</div>"
-               if t.get("url") else "")
+            + (_urlchip(t.get("url")) if t.get("url") else "")
             + "</div></li>")
     if not out:
         return ""
@@ -456,6 +467,13 @@ _PAGE_CSS = ("<style>"
              ".vsrc{font-size:10.5px;font-weight:700;letter-spacing:.06em;"
              "border:1.5px solid var(--blue);color:var(--blue);"
              "border-radius:4px;padding:1px 6px;white-space:nowrap}"
+             ".vcode{display:inline-flex;align-items:center;gap:6px;margin:5px 6px 0 0;padding:3px 10px 3px 8px;"
+             "border:1px dashed #C4CCD6;border-radius:999px;background:#F8FAFD;color:#5B6678;font:500 12px Poppins,sans-serif;"
+             "cursor:pointer;position:relative;transition:border-color .15s,color .15s,transform .15s}"
+             ".vcode:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-1px)}"
+             ".vcode svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}"
+             ".vcode i{display:none;font-style:normal;color:#1E8A4C;font-weight:600}"
+             ".vcode.ok{border-color:#1E8A4C;border-style:solid}.vcode.ok span{display:none}.vcode.ok i{display:inline}"
              ".vurl{color:var(--muted);font:11.5px ui-monospace,"
              "SFMono-Regular,Menlo,monospace;word-break:break-all;"
              "margin-top:3px}"
@@ -1602,8 +1620,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
             "style='cursor:pointer;color:var(--blue)'>What the browser "
             "recorded &mdash; one per host</summary>"
             "<div class='card' style='margin-top:6px'>"
-            + "".join(f"<div class='vurl'>{e(u)}</div>"
-                      for u in (scan.get("unmatched_sample") or []))
+            + "".join(_urlchip(u) for u in (scan.get("unmatched_sample") or []))
             + "</div></details>")
            if scan.get("unmatched_sample") else ""),
         "", tip="gtm", fold=True,
@@ -1848,8 +1865,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                 if px.get("severity_note"):
                     bits.append(f"<span class='vev'>{e(px['severity_note'])}"
                                 f"</span>")
-                url = (f"<div class='vurl'>{e(px['sample_url'][:180])}</div>"
-                       if px.get("sample_url") else "")
+                url = _urlchip(px["sample_url"]) if px.get("sample_url") else ""
                 lis.append(
                     f"<li><span class='vb vb--{kind}'>{e(stx)}</span>"
                     + (_t("configured") if px.get("configured") is True else "")
