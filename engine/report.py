@@ -30,6 +30,23 @@ SECTION_NAMES = {
     "HTML": "HTML & Code Quality", "EEAT": "E-E-A-T", "GEO": "AI Search (GEO)",
     "OFF": "Off-Page & Authority", "CONS": "Consent & Privacy",
 }
+# kiri 1/2: one icon per area on the full audit tiles (svg path data, 24px grid)
+AREA_ICON = {
+    "ANA": "M4 20V10M10 20V4M16 20v-7M22 20H2", "GSC": "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5",
+    "GA4": "M3 3v18h18M7 15l4-4 3 3 5-6", "TECH": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12h2M3 12h2M12 3v2M12 19v2M17 7l1.5-1.5M5.5 18.5 7 17M17 17l1.5 1.5M5.5 5.5 7 7",
+    "URL": "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1",
+    "SEC": "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4", "CANON": "M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5",
+    "PERF": "M13 2 3 14h9l-1 8 10-12h-9z", "ONP": "M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4",
+    "MOB": "M7 2h10v20H7zM11 18h2", "SCHEMA": "M8 3H5v18h3M16 3h3v18h-3",
+    "INTL": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+    "HTML": "m8 8-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12", "EEAT": "M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14 7 22l5-3 5 3-1.5-8",
+    "GEO": "M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM19 15l1 2 2 1-2 1-1 2-1-2-2-1 2-1z",
+    "OFF": "M7 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM10 14l4-5",
+    "CONS": "M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-5-5z",
+}
+# Fixes that take an afternoon, not a project (summarise.EFFORT: one server change / hours).
+QUICK = {"SEC", "CANON", "TECH", "HTML", "ANA"}
+
 ORDER = ["ANA", "GSC", "GA4", "TECH", "URL", "SEC", "CANON", "PERF", "ONP",
          "MOB", "SCHEMA", "INTL", "HTML", "EEAT", "GEO", "OFF", "CONS"]
 
@@ -180,7 +197,17 @@ CSS = """
 .rlegend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:#667084;margin:0 0 16px}
 .rlegend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
 .rareas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.rarea{border:1px solid #EEF1F5;border-radius:12px;padding:12px 14px}
+.rarea{display:block;border:1px solid #EEF1F5;border-top:3px solid var(--ac,#C4CCD6);border-radius:12px;padding:12px 14px;
+  color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
+a.rarea:hover{transform:translateY(-2px);box-shadow:0 8px 20px -8px rgba(16,24,40,.2);text-decoration:none}
+.rarea-t i,.rsec-i{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;
+  background:color-mix(in srgb,var(--ac,#98a2b3) 14%,#fff);color:var(--ac,#98a2b3)}
+.rarea-t i svg,.rsec-i svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rarea-t{align-items:center!important}
+.rsec.flash summary{background:#FFF6E0}
+.qwin{display:inline-block;margin-left:8px;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:#FFF1C9;color:#7A5200;vertical-align:1px}
+.odelta{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;vertical-align:2px}
+.odelta--up{background:#DDF3E6;color:#1E6B3F}.odelta--down{background:#FBE4E7;color:#A6192E}.odelta--same{background:#EEF1F5;color:#5B6678}
 .rarea-t{display:flex;align-items:baseline;gap:8px;font-size:13.5px;font-weight:500;color:#1d2939}
 .rarea-t b{margin-left:auto;font-size:18px;font-weight:600;color:var(--ac,#0b2545)}
 .rarea-m{height:6px;border-radius:3px;background:#EEF1F5;margin:8px 0 6px;overflow:hidden}
@@ -1306,10 +1333,11 @@ def render_html(meta, sc, findings, catalog, summary=None):
     _circ = 2 * _m.pi * 18
     _off = _circ * (1 - max(0.0, min(1.0, (_sc or 0) / 100.0)))
     _ring = (f"<svg viewBox='0 0 44 44'><circle cx='22' cy='22' r='18' fill='none' stroke='#EEF1F5' stroke-width='5'/>"
-             + (f"<circle cx='22' cy='22' r='18' fill='none' stroke='{_rc}' stroke-width='5' stroke-linecap='round' "
-                f"stroke-dasharray='{_circ:.1f}' stroke-dashoffset='{_off:.1f}' transform='rotate(-90 22 22)'/>"
+             + (f"<circle class='oring' cx='22' cy='22' r='18' fill='none' stroke='{_rc}' stroke-width='5' stroke-linecap='round' "
+                f"stroke-dasharray='{_circ:.1f}' stroke-dashoffset='{_off:.1f}' data-c='{_circ:.1f}' transform='rotate(-90 22 22)'/>"
                 if _sc is not None else "")
              + f"<text x='22' y='22' text-anchor='middle' dominant-baseline='central' "
+               f"class='onum' data-n='{_sc if _sc is not None else ''}' "
                f"style='font:600 13px Poppins,sans-serif;fill:#0b2545'>{_sc if _sc is not None else '-'}</text></svg>")
     _host = re.sub(r"^https?://(www\.)?", "", str(meta.get("url") or "")).rstrip("/")
     _meta = [f"<a href='{e(meta.get('url') or '')}' target='_blank' rel='noopener'>{e(_host)}</a>",
@@ -1325,8 +1353,16 @@ def render_html(meta, sc, findings, catalog, summary=None):
     def _cell(kind, icon, label, value, tip):
         return (f"<div class='oc oc--{kind}' data-tip='{e(tip)}'><i>{icon}</i>"
                 f"<div><small>{label}</small><b>{value}</b></div></div>")
+    _prev = meta.get("prev_score") or {}
+    _delta = ""
+    if _sc is not None and _prev.get("score") is not None:
+        _d = int(_sc) - int(_prev["score"])
+        _delta = (f"<span class='odelta odelta--{'up' if _d > 0 else 'down' if _d < 0 else 'same'}' "
+                  f"data-tip='Last run {e(_prev.get('when') or '')}: {_prev['score']}'>"
+                  + (f"{'+' if _d > 0 else ''}{_d}" if _d else "same") + "</span>")
     _cells = [
-        _cell(f"ring oc--{_band}", _ring, "Score", e("Not scored" if _sc is None else o["rating"]),
+        _cell(f"ring oc--{_band}", _ring, "Score",
+              e("Not scored" if _sc is None else o["rating"]) + _delta,
               "Average of the sections we could score"),
         _cell("ok" if st["Pass"] else "na", _svg(_I["check"], ""), "Passing", st["Pass"], "Checks this site passes"),
         _cell("bad" if _tofix else "ok", _svg(_I["x"], ""), "To fix", _tofix, "Failing or missing"),
@@ -1385,15 +1421,16 @@ def render_html(meta, sc, findings, catalog, summary=None):
 
     # SCORES BY AREA: severity mix on top, one tile per section.
     P.append(f"<section class='rcard'><h3><span class='ic'>{_svg(_I['bars'])}</span>Scores by area</h3>")
+    _HUE = {"Critical": "#C0392B", "High": "#E0772B", "Medium": "#E0A21B", "Low": "#A7B1BF"}
     P.append("<div class='rsevbar'>")
     for s_ in SEV_ORDER:
         if sev.get(s_):
-            P.append(f"<span style='width:{100 * sev[s_] / total_sev:.2f}%;background:{SEV_RAMP[s_]}' "
+            P.append(f"<span style='width:{100 * sev[s_] / total_sev:.2f}%;background:{_HUE.get(s_, '#A7B1BF')}' "
                      f"title='{s_}: {sev[s_]}'></span>")
     P.append("</div><div class='rlegend'>")
     for s_ in SEV_ORDER:
         if sev.get(s_):
-            P.append(f"<span><i style='background:{SEV_RAMP[s_]}'></i>{s_} <b>{sev[s_]}</b></span>")
+            P.append(f"<span><i style='background:{_HUE.get(s_, '#A7B1BF')}'></i>{s_} <b>{sev[s_]}</b></span>")
     P.append("</div><div class='rareas'>")
     for k in ORDER:
         v = sc["sections"].get(k)
@@ -1401,12 +1438,13 @@ def render_html(meta, sc, findings, catalog, summary=None):
             continue
         s_ = v["score"]
         cls = "na" if s_ is None else "good" if s_ >= 75 else "mid" if s_ >= 40 else "bad"
-        P.append(f"<div class='rarea rarea--{cls}'><div class='rarea-t'>{e(SECTION_NAMES[k])}"
+        P.append(f"<a class='rarea rarea--{cls}' href='#a-{k}' data-a='{k}'><div class='rarea-t'>"
+                 f"<i><svg viewBox='0 0 24 24'><path d='{AREA_ICON.get(k, 'M12 12h.01')}'/></svg></i>{e(SECTION_NAMES[k])}"
                  f"<b>{s_ if s_ is not None else '-'}</b></div>"
                  f"<div class='rarea-m'><i style='width:{s_ or 0}%'></i></div>"
                  f"<div class='rarea-s'>{e(v['rating'])} · {v.get('reviewed', v['checked'])}/"
                  f"{v.get('applies', v['total'])} checked"
-                 + (f" · {v['failing']} to fix" if v['failing'] else "") + "</div></div>")
+                 + (f" · {v['failing']} to fix" if v['failing'] else "") + "</div></a>")
     P.append("</div></section>")
 
     # PRIORITY ISSUES
@@ -1418,8 +1456,10 @@ def render_html(meta, sc, findings, catalog, summary=None):
         P.append(f"<section class='rcard'><h3><span class='ic'>{_svg(_I['warn'])}</span>Top fixes</h3><ul class='rfix'>")
         for cid, f in _top:
             m = catalog[cid]
+            _qw = ("<span class='qwin' data-tip='Quick win: a server or code change, hours not weeks'>"
+                   "⚡ Quick win</span>" if cid.split("-")[0] in QUICK else "")
             P.append(f"<li><span class='sev sev--{e(f['severity'])}'>{e(f['severity'])}</span>"
-                     f"<div><b>{e(m['checkpoint'])}{_lamp(cid, f['status'])}</b>"
+                     f"<div><b>{e(m['checkpoint'])}{_lamp(cid, f['status'])}{_qw}</b>"
                      f"<div class='ev'>{e(f['evidence'])}</div>"
                      + _value_block(f.get("value"))
                      + (f"<div class='rfix-do'>{e(f['recommendation'])}</div>" if f['recommendation'] else "")
@@ -1469,7 +1509,9 @@ def render_html(meta, sc, findings, catalog, summary=None):
         _s = v.get("score")
         _cls = "na" if _s is None else "good" if _s >= 75 else "mid" if _s >= 40 else "bad"
         _nf = sum(1 for _c, f in rows if f["status"] in ("Fail", "Not Implemented"))
-        P.append(f"<details class='rsec rarea--{_cls}'><summary><b>{SECTION_NAMES[k]}</b>"
+        P.append(f"<details class='rsec rarea--{_cls}' id='a-{k}'><summary>"
+                 f"<i class='rsec-i'><svg viewBox='0 0 24 24'><path d='{AREA_ICON.get(k, 'M12 12h.01')}'/></svg></i>"
+                 f"<b>{SECTION_NAMES[k]}</b>"
                  f"<span class='rsec-s'>{_s if _s is not None else '-'}</span>"
                  f"<span class='rsec-r'>{e(v.get('rating', ''))}</span>"
                  + (f"<span class='sev sev--Critical'>{_nf} to fix</span>" if _nf else "")
@@ -1504,5 +1546,18 @@ def render_html(meta, sc, findings, catalog, summary=None):
         P.append(f"<div style='margin-top:40px;padding-top:18px;"
                  f"border-top:1px solid var(--line);color:var(--muted);font-size:12px'>"
                  f"Generated by Vici Audit Engine · {e(meta['build'])}</div>")
+    # kiri 1/2 "make it pop": ring fills and the score counts up; an area tile
+    # opens its checks and scrolls to them.
+    P.append("""<script>(function(){
+var r=document.querySelector('.oring'),n=document.querySelector('.onum');
+if(r&&n&&n.dataset.n){var c=+r.dataset.c,to=+r.getAttribute('stroke-dashoffset'),t=+n.dataset.n,s=null;
+r.setAttribute('stroke-dashoffset',c);n.textContent='0';
+function f(ts){if(!s)s=ts;var p=Math.min(1,(ts-s)/1100),k=1-Math.pow(1-p,3);
+r.setAttribute('stroke-dashoffset',c+(to-c)*k);n.textContent=Math.round(t*k);if(p<1)requestAnimationFrame(f);}
+requestAnimationFrame(f);}
+document.querySelectorAll('a.rarea').forEach(function(a){a.onclick=function(ev){var d=document.getElementById('a-'+a.dataset.a);
+if(!d)return;ev.preventDefault();d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});
+d.classList.add('flash');setTimeout(function(){d.classList.remove('flash')},1200);}});
+})();</script>""")
     P.append("</div></body></html>")
     return "\n".join(P)
