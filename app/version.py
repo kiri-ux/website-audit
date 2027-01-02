@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2027.01.02-152"
-BUILD_NOTES = ("GTM fix note is a cheers card with Undo.")
+BUILD = "2027.01.02-153"
+BUILD_NOTES = ("Order-style tab bar, icon detail rows, Tag Manager checklist, state map, Live in GTM.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where

@@ -169,6 +169,39 @@ def _sev_kind(sev):
     return "neutral"
 
 
+# US tile map (12 columns): state, row, column
+_TILES = [(s_, r, c) for r, row in enumerate((
+    "AK0 ME11", "VT10 NH11", "WA1 ID2 MT3 ND4 MN5 IL6 WI7 MI8 NY9 RI10 MA11",
+    "OR1 NV2 WY3 SD4 IA5 IN6 OH7 PA8 NJ9 CT10", "CA1 UT2 CO3 NE4 MO5 KY6 WV7 VA8 MD9 DE10",
+    "AZ2 NM3 KS4 AR5 TN6 NC7 SC8 DC9", "OK4 LA5 MS6 AL7 GA8", "HI0 TX4 FL9"))
+    for s_, c in ((t[:2], int(t[2:])) for t in row.split())]
+
+_FOLD_ICON = {
+    "Cookie banner": ("M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-5-5zM8.5 11.5h.01M12 16h.01M15.5 13.5h.01", "#B7791F"),
+    "Tag Manager setup": ("M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01", "#0066B3"),
+    "Tracking before they say OK": ("M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "#C0392B"),
+    "Tracking after they say no": ("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8", "#A6192E"),
+    "Tracking that ignores their opt-out": ("M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM4 4l16 16", "#7B3FA0"),
+    "Tracking that waits for OK": ("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2", "#1E8A4C"),
+    "Pixels for what they bought": ("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01", "#0066B3"),
+    "Pages scanned": ("M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5", "#5B6678"),
+}
+
+
+def _checklist(rows):
+    """[label, chip, detail] rows as a checklist: a tick/cross circle, the label, its state, the detail under it."""
+    import re
+    out = []
+    for label, chip, detail in rows:
+        k = "ok" if "amark--ok" in chip else "bad" if "amark--no" in chip else "na"
+        mark = {"ok": "&#10003;", "bad": "&#10005;"}.get(k, "&ndash;")
+        det = "" if re.fullmatch(r"\s*(&mdash;|\u2014|-)?\s*", detail or "") else detail
+        out.append(f"<div class='vck'><i class='si si--{k}'>{mark}</i><div class='vck-x'>"
+                   f"<div class='vck-l'>{label}</div>" + (f"<div class='vck-d'>{det}</div>" if det else "")
+                   + f"</div>{chip}</div>")
+    return f"<div class='vcks'>{''.join(out)}</div>"
+
+
 def _sec(title, body, note="", tip=None, fold=False, count=""):
     """
     One section. Empty body means the section is not rendered at all.
@@ -202,13 +235,18 @@ def _sec(title, body, note="", tip=None, fold=False, count=""):
     # now, with the air on the OUTSIDE of it where it does the job headings
     # need air to do.
     if fold:
-        return (f"<details class='cfold'><summary>"
+        # kiri 1/2 "prettier/flashier": tinted icon circle like the tiles, hover on the whole row, round arrow
+        _ic, _col = _FOLD_ICON.get(title, ("M4 6h16M4 12h16M4 18h10", "#0066B3"))
+        _d = _DEFS.get(tip) if tip else ""
+        return (f"<details class='cfold'><summary style='--tc:{_col}'"
+                + (f" data-tip=\"{e(_d)}\"" if _d else "") + ">"
+                f"<i class='cfold-i'><svg viewBox='0 0 24 24'><path d='{_ic}'/></svg></i>"
                 f"<span class='cfold-t'>{e(title)}</span>"
                 # `count` is MARKUP, not text. It carries the container id
                 # and the ownership badge, and escaping it printed the badge's
                 # HTML across the summary line. Callers escape what they pass.
                 + (f"<span class='cfold-n'>{count}</span>" if count else "")
-                + (_t(tip) if tip else "")
+                + "<b class='cfold-x'><svg viewBox='0 0 24 24'><path d='M6 9l6 6 6-6'/></svg></b>"
                 + "</summary><div class='cfold-b'>"
                 + (f"<div class='csec-note'>{note}</div>" if note else "")
                 + body + "</div></details>")
@@ -490,7 +528,7 @@ _PAGE_CSS = ("<style>"
              # as a set you can take in at once. Three columns fit the whole
              # work order above the fold and give each sentence a comfortable
              # measure instead of a 200-character line.
-             ".gfx{margin-top:9px;padding:6px 14px;font-size:13px}"
+             ".gfx{margin-top:9px;padding:6px 14px;font-size:13px}.gfx.on{background:#E3F5EA!important;color:#1E6B3F!important;box-shadow:none;opacity:1}"
              ".gsay{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 16px;border-radius:16px;background:#fff;"
              "border:1px solid var(--line);box-shadow:0 1px 2px rgba(16,24,40,.05)}.gsay>div{flex:1;display:flex;flex-direction:column;gap:2px}"
              ".gsay b{color:var(--navy);font-size:14px}.gsay span{color:var(--muted);font-size:12.5px}"
@@ -598,7 +636,43 @@ _PAGE_CSS = ("<style>"
              "background:var(--bg-2);font-size:11.5px;color:var(--muted);"
              "line-height:1.5}"
              ".csec h2{font-size:15px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink)}"
-             ".cfold{border-radius:14px;border-color:var(--line);box-shadow:none}"
+             ".cfold{border-radius:16px;border-color:var(--line);box-shadow:0 1px 2px rgba(16,24,40,.05);background:#fff;transition:box-shadow .2s}"
+             ".cfold:hover{box-shadow:0 6px 18px -8px rgba(16,24,40,.18)}"
+             ".cfold > summary{gap:12px;padding:10px 12px 10px 12px!important}.cfold > summary::before{content:none!important}"
+             ".cfold > summary:hover{background:none!important}"
+             ".cfold-i{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;"
+             "background:color-mix(in srgb,var(--tc) 14%,#fff);color:var(--tc);transition:transform .2s}"
+             ".cfold-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}"
+             ".cfold > summary:hover .cfold-i{transform:rotate(-10deg) scale(1.1)}"
+             ".cfold[open] .cfold-i{background:var(--tc);color:#fff}"
+             ".cfold-n{background:#F1F2F4;color:var(--ink2)!important;border-radius:999px;padding:3px 10px;font-size:11.5px!important;text-transform:none!important;letter-spacing:0!important}"
+             ".cfold-x{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);color:var(--muted)}"
+             ".cfold-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}"
+             ".cfold[open] .cfold-x svg{transform:rotate(180deg)}"
+             ".cfold-b{padding:6px 16px 16px!important}"
+             ".vcks{display:flex;flex-direction:column}"
+             ".vck{display:flex;align-items:center;gap:12px;padding:11px 4px;border-top:1px solid var(--line-2)}.vck:first-child{border-top:0}"
+             ".vck .si{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;color:var(--muted);background:#EEF1F5}"
+             ".vck .si--ok{color:#1E7B46;background:#E7F4ED}.vck .si--bad{color:#A6192E;background:#F9E7E5}"
+             ".cfold-n:has(.vown){background:none;padding:0}"
+             ".vck-x{flex:1;min-width:0}.vck-l{font-weight:600;color:var(--ink)}"
+             ".vck-d{font-size:12.5px;color:var(--muted);margin-top:1px}"
+             # state map
+             ".vmapw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;margin-top:9px;align-items:start}"
+             "@media (max-width:980px){.vmapw{grid-template-columns:1fr}}"
+             ".vmap{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px 12px}"
+             ".vmap-g{display:grid;grid-template-columns:repeat(12,34px);grid-auto-rows:34px;gap:4px}"
+             ".vmap-g b{display:grid;place-items:center;border-radius:8px;font-size:10.5px;font-weight:600;background:#EEF1F5;color:#9AA5B4;transition:transform .15s}"
+             ".vmap-g b.law{background:#DCE6F2;color:#5B6678}"
+             ".vmap-g b.ok{background:#BFE8CF;color:#166b45;cursor:pointer}"
+             ".vmap-g b.warn{background:#F7DFA8;color:#7A4E00;cursor:pointer}"
+             ".vmap-g b.bad{background:#F2B3BD;color:#8A1224;cursor:pointer}"
+             ".vmap-g b.ask{box-shadow:inset 0 0 0 2px var(--navy)}"
+             ".vmap-g b[data-s]:hover{transform:scale(1.12)}"
+             ".vmap-g b.on{outline:2px solid var(--navy);outline-offset:1px}"
+             ".vmap-k{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:11.5px;color:var(--muted)}"
+             ".vmap-k span{display:inline-flex;align-items:center;gap:5px}.vmap-k i{width:10px;height:10px;border-radius:3px}"
+             ".vmap-c{display:flex;flex-direction:column;gap:10px}.vmap-c .vlaw[data-st]:not(.on){display:none}"
              ".cfold > summary,.cfold-t{text-transform:none!important;letter-spacing:0!important;font-size:14px!important;font-weight:600!important;color:var(--ink)}"
              ".vown{font-size:11px;letter-spacing:0;text-transform:none;border-radius:999px;padding:3px 10px}"
              ".vi-t{font-size:15px;font-weight:600}"
@@ -664,6 +738,7 @@ GFIX_JS = ("<script>addEventListener('DOMContentLoaded',function(){var c=documen
     "ask({type:'scanner:gtmrollback',container:s.c,version:s.p},function(r){"
     "r.errors?say('Put back failed',r.errors[0],1):say('Old version is back','Tracking stopped for '+gone.join(', ')+'.',1)})}}"
     "document.querySelectorAll('.gfx').forEach(function(b){if(P===window){b.remove();return;}"
+    "ask({type:'scanner:gtmlive',container:b.dataset.c},function(r){if(r.live){b.disabled=true;b.classList.add('on');b.textContent='\\u2713 Live in GTM';}});"
     "b.onclick=function(ev){ev.stopPropagation();b.disabled=true;b.textContent='Publishing\\u2026';"
     "ask({type:'scanner:gtmfix',container:b.dataset.c,has_banner:b.dataset.b==='1'},function(r){"
     "if(r.errors){b.disabled=false;b.textContent='Fix in GTM';say('GTM fix didn\\'t publish',r.errors[0],1);return;}"
@@ -1485,7 +1560,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                      and (scan.get("gtm") or {}).get("found"))
     parts.append(_sec(
         "Tag Manager setup",
-        _rows(["", "State", "Detail"], cfg_rows, ["30%", "16%", "54%"])
+        _checklist(cfg_rows)
         + f"<div class='card' style='margin-top:10px;display:flex;"
           f"align-items:center;flex-wrap:wrap;gap:6px 0'>"
           f"<span class='sm' style='color:var(--muted);margin-right:16px'>"
@@ -1832,7 +1907,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
             _by_state.setdefault(str(c.get("state") or "—"), []).append(c)
         _MARK = {"pass": ("m--ok", "\u2713"), "fail": ("m--no", "\u2717"),
                  "warn": ("m--w", "!"), "unknown": ("m--u", "?")}
-        cards = []
+        cards, _kinds = [], {}
         # US first — it is the baseline everything else sits on top of — then
         # the worst-off states, because a card that is all ticks is not the
         # one anybody needs to read first.
@@ -1841,6 +1916,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
             bad = sum(1 for r in rows
                       if str(r.get("status") or "").lower() == "fail")
             return (0 if k == "US" else 1, -bad, k)
+        _first = next((k for k in sorted(_by_state, key=_rank) if k != "US"), "")
         for stt in sorted(_by_state, key=_rank):
             rows = _by_state[stt]
             cfg = _SC.get(stt) or {}
@@ -1880,7 +1956,8 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                 if cfg.get("cite"):
                     _bits.append(e(cfg["cite"]))
                 _foot = f"<div class='vlaw-f'>{' '.join(_bits)}</div>"
-            cards.append(f"<div class='vlaw vlaw--{kind}'>"
+            _kinds[stt] = kind
+            cards.append(f"<div class='vlaw{' on' if stt == _first else ''} vlaw--{kind}'" + ("" if stt == "US" else f" data-st='{e(stt)}'") + ">"
                          f"<div class='vlaw-h'>{_head}</div>"
                          f"<ul>{''.join(lis)}</ul>{_foot}</div>")
         # A STATE WE DO NOT CHECK MUST BE SAID OUT LOUD, or a client in
@@ -1892,8 +1969,22 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                  + (f"no state law for {e(', '.join(_unchecked))} &middot; "
                     if _unchecked else "")
                  + f"Law map last reviewed {e(_REV)} &middot; not legal advice")
+        # kiri 1/2 "more visual? map?": a US tile map next to the cards. Click a state for its card.
+        _ask = set(_asked)
+        tiles = "".join(
+            f"<b style='grid-area:{r + 1}/{c + 1}' class='{_kinds.get(s_, 'law' if s_ in _SC else '')}"
+            f"{' ask' if s_ in _ask else ''}{' on' if s_ == _first else ''}'"
+            + (f" data-s='{s_}' data-tip='{e((_SC.get(s_) or {}).get('name') or s_)}'" if s_ in _kinds else "")
+            + f">{s_}</b>" for s_, r, c in _TILES)
+        _key = "".join(f"<span><i style='background:{b}'></i>{t}</span>" for b, t in (
+            ("#F2B3BD", "Failing"), ("#F7DFA8", "To check"), ("#BFE8CF", "Clear"), ("#DCE6F2", "Has a law, not targeted"), ("#EEF1F5", "No state law")))
         parts.append(_sec("State laws",
-                          f"<div class='vlaws'>{''.join(cards)}</div>",
+                          f"<div class='vmapw'><div class='vmap'><div class='vmap-g'>{tiles}</div>"
+                          f"<div class='vmap-k'>{_key}</div></div>"
+                          f"<div class='vmap-c'>{''.join(cards)}</div></div>"
+                          "<script>document.querySelectorAll('.vmap-g b[data-s]').forEach(function(t){t.onclick=function(){"
+                          "document.querySelectorAll('.vmap-g b.on,.vmap-c .vlaw.on').forEach(function(x){x.classList.remove('on')});"
+                          "t.classList.add('on');var c=document.querySelector(\".vmap-c .vlaw[data-st='\"+t.dataset.s+\"']\");if(c)c.classList.add('on');}})</script>",
                           _note, tip="state"))
     elif want.get("states"):
         parts.append(_sec(
