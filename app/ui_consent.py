@@ -202,7 +202,7 @@ def _checklist(rows):
     return f"<div class='vcks'>{''.join(out)}</div>"
 
 
-def _sec(title, body, note="", tip=None, fold=False, count=""):
+def _sec(title, body, note="", tip=None, fold=False, count="", hover=""):
     """
     One section. Empty body means the section is not rendered at all.
 
@@ -250,6 +250,10 @@ def _sec(title, body, note="", tip=None, fold=False, count=""):
                 + "</summary><div class='cfold-b'>"
                 + (f"<div class='csec-note'>{note}</div>" if note else "")
                 + body + "</div></details>")
+    if hover:  # kiri 1/2: extra lines go in the heading's hover, not under it
+        _d = " ".join(x for x in (_DEFS.get(tip) if tip else "", hover) if x)
+        return (f"<div class='csec'><h2>{e(title)}<i class='tip' tabindex='0' data-tip=\"{e(_d)}\">i</i></h2>"
+                + (f"<div class='csec-note'>{note}</div>" if note else "") + "</div>" + body)
     return (f"<div class='csec'><h2>{e(title)}"
             + (_t(tip) if tip else "") + "</h2>"
             + (f"<div class='csec-note'>{note}</div>" if note else "")
@@ -541,6 +545,11 @@ _PAGE_CSS = ("<style>"
              "@keyframes clkS{0%,40%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}"
              ".gsay.bad .gsi{background:#FDECEC;color:#b42318}.gsi b{font-size:17px;color:inherit}"
              ".gun{padding:6px 14px;font-size:13px}"
+             ".vfixed{margin-top:12px}.vfixed>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;"
+             "padding:10px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);font-weight:600;color:var(--navy)}"
+             ".vfixed>summary::-webkit-details-marker{display:none}.vfixed>summary span{margin-left:auto;background:#DDF3E6;color:#1E6B3F;"
+             "border-radius:999px;padding:2px 10px;font-size:12px}.vfixed .si{width:28px;height:28px;border-radius:50%;display:grid;"
+             "place-items:center;font-style:normal;font-size:13px}.vfixed[open]>summary{margin-bottom:9px}.vfixed .vi{opacity:.75}"
              ".vissues{margin-top:9px;background:#fff;border-radius:16px;"
              "box-shadow:var(--shadow);overflow:hidden;counter-reset:vi}"
              ".vi{cursor:pointer}.vi-dd{cursor:auto}"
@@ -667,6 +676,11 @@ _PAGE_CSS = ("<style>"
              ".vmap-g b.ok{background:#BFE8CF;color:#166b45;cursor:pointer}"
              ".vmap-g b.warn{background:#F7DFA8;color:#7A4E00;cursor:pointer}"
              ".vmap-g b.bad{background:#F2B3BD;color:#8A1224;cursor:pointer}"
+             ".vmap{position:relative}.vmap-us{position:absolute;right:18px;bottom:44px;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;background:#BFE8CF;color:#166b45}"
+             ".vmap-us.bad{background:#F2B3BD;color:#8A1224}.vmap-us.warn{background:#F7DFA8;color:#7A4E00}"
+             ".vfixed .si{background:#E7F4ED;color:#1E7B46}"
+             # the national rule failing rings every state
+             ".vmap.us-bad .vmap-g b{box-shadow:inset 0 0 0 2px #E4768A}.vmap.us-warn .vmap-g b{box-shadow:inset 0 0 0 2px #E5B54B}"
              ".vmap-g b.ask{box-shadow:inset 0 0 0 2px var(--navy)}"
              ".vmap-g b[data-s]:hover{transform:scale(1.12)}"
              ".vmap-g b.on{outline:2px solid var(--navy);outline-offset:1px}"
@@ -679,18 +693,19 @@ _PAGE_CSS = ("<style>"
              ".vi-w{color:var(--muted);margin-top:2px}"
              ".vi-dd .vi-s{margin:0 0 8px;color:var(--ink2)}"
              # header like the Categories title area
-             ".chd{display:flex;align-items:center;gap:10px;margin:4px 0 14px}"
-             ".chd-l{flex:1;min-width:0}"
-             ".chd-t{font:400 28px/1.2 Jost,Poppins,sans-serif;color:var(--navy)}"
-             ".chd-s{font-size:13px;color:var(--muted);margin-top:2px}"
-             ".chd-s a{color:var(--muted)}"
-             # check pills like the Categories tiles
-             ".stats{display:flex;flex-wrap:wrap;gap:12px;background:none;box-shadow:none;padding:0;border-radius:0;overflow:visible;margin:0 0 6px}"
-             ".stat{flex:1 1 200px;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line)!important;border-radius:14px;padding:10px 16px}"
-             ".stat .si{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:15px;color:var(--muted);background:#EEF1F5}"
+             # kiri 1/2: header like Pacing's Order Details: tab bar on top of one facts card
+             ".ohd{margin:0 0 16px}.ohd .ctabs{border-radius:16px 16px 0 0;margin:0}"
+             ".ocard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 18px;background:#fff;"
+             "border-radius:0 0 16px 16px;box-shadow:var(--shadow);padding:16px 20px 18px}"
+             ".ohd>.ocard:first-child{border-radius:16px}"
+             ".ocard small{display:block;color:var(--muted);font-size:13px;margin-bottom:2px}"
+             ".ocard b{display:block;font-size:16px;font-weight:600;color:var(--navy);overflow-wrap:anywhere}"
+             ".ocard b a{color:inherit}"
+             ".oic{width:15px;height:15px;margin:0 6px -2px 0;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}"
+             ".opill{display:inline-block!important;border-radius:999px;padding:3px 10px;font-size:13px!important;background:#EEF1F5;color:#5B6678!important}"
+             ".opill--ok{background:#DDF3E6;color:#1E6B3F!important}.opill--bad{background:#F9E7E5;color:#A6192E!important}"
+             "@media (max-width:820px){.ocard{grid-template-columns:repeat(2,minmax(0,1fr))}}"
              ".si--ok{color:#1E7B46;background:#E7F4ED}.si--bad{color:#A6192E;background:#F9E7E5}"
-             ".stat .n{font:300 24px/1.15 Jost,Poppins,sans-serif;color:var(--navy);letter-spacing:0}"
-             ".stat .k{font-size:12.5px;font-weight:600;color:var(--navy);margin-top:1px}"
              "</style>")
 
 
@@ -738,7 +753,12 @@ GFIX_JS = ("<script>addEventListener('DOMContentLoaded',function(){var c=documen
     "ask({type:'scanner:gtmrollback',container:s.c,version:s.p},function(r){"
     "r.errors?say('Put back failed',r.errors[0],1):say('Old version is back','Tracking stopped for '+gone.join(', ')+'.',1)})}}"
     "document.querySelectorAll('.gfx').forEach(function(b){if(P===window){b.remove();return;}"
-    "ask({type:'scanner:gtmlive',container:b.dataset.c},function(r){if(r.live){b.disabled=true;b.classList.add('on');b.textContent='\\u2713 Live in GTM';}});"
+    "ask({type:'scanner:gtmlive',container:b.dataset.c},function(r){if(!r.live)return;"
+    "var v=document.querySelector('.vissues'),g=[].slice.call(document.querySelectorAll('.vi--g'));b.remove();"
+    "var f=document.createElement('details');f.className='vfixed';"
+    "f.innerHTML='<summary><i class=\\'si si--ok\\'>\\u2713</i>Fixed in GTM<span>'+g.length+'</span></summary><div class=\\'vissues\\'></div>';"
+    "g.forEach(function(x){f.querySelector('.vissues').appendChild(x)});v.after(f);"
+    "if(!v.children.length)v.remove();});"
     "b.onclick=function(ev){ev.stopPropagation();b.disabled=true;b.textContent='Publishing\\u2026';"
     "ask({type:'scanner:gtmfix',container:b.dataset.c,has_banner:b.dataset.b==='1'},function(r){"
     "if(r.errors){b.disabled=false;b.textContent='Fix in GTM';say('GTM fix didn\\'t publish',r.errors[0],1);return;}"
@@ -760,18 +780,28 @@ def _amap(public_id):
         return ""
 
 
+def _fact(label, value, tip=""):
+    """One label-over-value fact, like Pacing's Order Details card."""
+    return f"<div{tip}><small>{label}</small><b>{value}</b></div>"
+
+
+_CHECK_ICON = {
+    "Banner tool": _FOLD_ICON["Cookie banner"][0],
+    "Banner shows up": "M3 5h18v14H3zM3 15h18M7 17.5h4",
+    "Tracking before OK": _FOLD_ICON["Tracking before they say OK"][0],
+    "Tracking after No": _FOLD_ICON["Tracking after they say no"][0],
+}
+
+
 def _tile(value, label, tip="", edge=None):
-    """A `.stat` tile that can carry markup and a hover definition."""
-    style = f" style='--edge:{edge}'" if edge else ""
-    mark, kind = {"var(--good)": ("&#10003;", "ok"),
-                  "var(--critical)": ("&#10005;", "bad")}.get(edge, ("&ndash;", "na"))
-    # The definition is the hover on the whole tile, no `i`.
+    """A check on the facts card: the label, then its answer as a green, red or grey pill. Hover is the definition."""
+    kind = {"var(--good)": "ok", "var(--critical)": "bad"}.get(edge, "na")
     import re
     m = re.search(r'data-tip="([^"]*)"', tip or "")
-    hover = f" data-tip=\"{m.group(1)}\"" if m else ""
-    return (f"<div class='stat'{style}{hover}><i class='si si--{kind}'>{mark}</i><div>"
-            f"<div class='n'>{value}</div>"
-            f"<div class='k'>{label}</div></div></div>")
+    ic = _CHECK_ICON.get(label)
+    icon = (f"<svg class='oic' viewBox='0 0 24 24'><path d='{ic}'/></svg>" if ic else "")
+    return _fact(icon + label, f"<span class='opill opill--{kind}'>{value}</span>",
+                 f" data-tip=\"{m.group(1)}\"" if m else "")
 
 
 def _conv_urls(audit):
@@ -914,11 +944,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     # ---------------------------------------------------------------- header
     src = scan.get("source") or ""
     scanned = scan.get("scanned_at")
-    head = [
-        f"<div class='chd'><div class='chd-l'>"
-        f"<div class='chd-t'>{e(client)}</div>"
-        f"<div class='chd-s'><a href='{e(url)}' target='_blank' rel='noopener'>"
-        f"{e(url.split('//')[-1].rstrip('/'))}</a>"]
+    head = []
     if basic:
         # A BASIC SCAN CANNOT PASS WHAT IT NEVER SAW, and the empty tables
         # below look exactly like clean ones.
@@ -928,13 +954,14 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
             "padding:8px 11px;margin-top:9px;line-height:1.5'>"
             "Ran without a browser. Empty lists below mean untested, "
             "not clean.</div>")
-    head.insert(1,
-                f" &middot; Scanned {e(scanned) if scanned else _fmt_when(audit.get('completed_at'))}"
-                f" &middot; {len(pages) or 1} "
-                f"{'page' if (len(pages) or 1) == 1 else 'pages'}"
-                + (" &middot; from your Chrome" if src == "extension"
-                   else (" &middot; no browser" if basic else ""))
-                + "</div></div></div>")
+    _npg = len(pages) or 1
+    facts = [
+        _fact("Client", e(client)),
+        _fact("Website", f"<a href='{e(url)}' target='_blank' rel='noopener'>{e(url.split('//')[-1].rstrip('/'))}</a>"),
+        _fact("Scanned", e(scanned) if scanned else _fmt_when(audit.get('completed_at'))),
+        _fact("Pages", f"{_npg}" + (" &middot; from your Chrome" if src == "extension"
+                                    else (" &middot; no browser" if basic else ""))),
+    ]
 
     # ------------------------------------------------------- the four answers
     #
@@ -975,7 +1002,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     def _untested():
         return "Not tested"
 
-    tiles = [
+    tiles = facts + [
         _tile(e(", ".join(c.get("name") or "?" for c in _cmps)[:34])
               if _cmps else "None",
               "Banner tool", _t("cmp"),
@@ -1001,9 +1028,9 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
               (_RED if _rej else _GREEN) if scan.get("reject_tested")
               else _GREY),
     ]
-    head.append("<div class='stats'>" + "".join(tiles) + "</div>")
-
-    parts = [_PAGE_CSS, tabs, "".join(head)]
+    _bar, _sib = (tabs.split("<div class='csibs'>", 1) + [""])[:2]
+    parts = [_PAGE_CSS, f"<div class='ohd'>{_bar}<div class='ocard'>{''.join(tiles)}</div></div>"
+             + (f"<div class='csibs'>{_sib}" if _sib else ""), "".join(head)]
 
     # ONLY OFFER A RE-RUN THAT COULD CHANGE THE ANSWER.
     #
@@ -1071,7 +1098,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     _fixbtn = [(f"<button class='btn gfx' type='button' data-c='{e(_gfix)}' data-b='{0 if _no_cmp else 1}'>"
                f"Fix in GTM</button>") if _gfix else ""]  # one button: one publish fixes every row it is on
 
-    def _issue(kind, title, plain, fix, owner, detail="", act=""):
+    def _issue(kind, title, plain, fix, owner, detail="", act="", g=False):
         """
         One problem, in four parts a non-specialist can act on.
 
@@ -1082,7 +1109,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
         `detail`  the technical evidence, folded away
         """
         _issues.append(
-            f"<div class='vi vi--{kind}'><div class='vi-h'>{owner}"
+            f"<div class='vi vi--{kind}{' vi--g' if g else ''}'><div class='vi-h'>{owner}"
             f"<div class='vi-x'>"
             f"<div class='vi-t'>{title}</div>"
             f"<div class='vi-w'>{fix}</div>{act}</div></div>"
@@ -1286,7 +1313,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                                    "container."),
                _owner,
                _trackers(_pre_real[:12], page_col=any(
-                   t.get("_page") for t in _pre_real)), _fixbtn.pop() if _fixbtn else "")
+                   t.get("_page") for t in _pre_real)), _fixbtn.pop() if _fixbtn else "", g=bool(_gfix))
     _gt_out = list((gtm or {}).get("gtag_outside") or [])
     if _gt_out:
         _n = len(_gt_out)
@@ -1324,7 +1351,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                 "then let the banner grant them."),
                _owner,
                "No <code>gtag('consent','default',...)</code> call was seen "
-               "in the dataLayer before the first tag fired.", _fixbtn.pop() if _fixbtn else "")
+               "in the dataLayer before the first tag fired.", _fixbtn.pop() if _fixbtn else "", g=bool(_gfix))
     _miss = [p.get("product") for p in (scan.get("products") or [])
              if not int(p.get("fired") or 0)]
     _miss += sorted(bought - {p.get("product") for p in (scan.get("products") or [])})
@@ -1965,10 +1992,10 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
         # "we forgot to look".
         _asked = [x for x in (want.get("states") or [])]
         _unchecked = [x for x in _asked if x not in _by_state]
-        _note = ((f"{e(', '.join(_asked))} &middot; " if _asked else "")
-                 + (f"no state law for {e(', '.join(_unchecked))} &middot; "
+        _note = ((f"{', '.join(_asked)} · " if _asked else "")
+                 + (f"no state law for {', '.join(_unchecked)} · "
                     if _unchecked else "")
-                 + f"Law map last reviewed {e(_REV)} &middot; not legal advice")
+                 + f"Law map last reviewed {_REV} · not legal advice")
         # kiri 1/2 "more visual? map?": a US tile map next to the cards. Click a state for its card.
         _ask = set(_asked)
         tiles = "".join(
@@ -1979,13 +2006,15 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
         _key = "".join(f"<span><i style='background:{b}'></i>{t}</span>" for b, t in (
             ("#F2B3BD", "Failing"), ("#F7DFA8", "To check"), ("#BFE8CF", "Clear"), ("#DCE6F2", "Has a law, not targeted"), ("#EEF1F5", "No state law")))
         parts.append(_sec("State laws",
-                          f"<div class='vmapw'><div class='vmap'><div class='vmap-g'>{tiles}</div>"
+                          f"<div class='vmapw'><div class='vmap{' us-' + _kinds['US'] if 'US' in _kinds else ''}'>"
+                          + (f"<b class='vmap-us {_kinds['US']}'>All US</b>" if "US" in _kinds else "")
+                          + f"<div class='vmap-g'>{tiles}</div>"
                           f"<div class='vmap-k'>{_key}</div></div>"
                           f"<div class='vmap-c'>{''.join(cards)}</div></div>"
                           "<script>document.querySelectorAll('.vmap-g b[data-s]').forEach(function(t){t.onclick=function(){"
                           "document.querySelectorAll('.vmap-g b.on,.vmap-c .vlaw.on').forEach(function(x){x.classList.remove('on')});"
                           "t.classList.add('on');var c=document.querySelector(\".vmap-c .vlaw[data-st='\"+t.dataset.s+\"']\");if(c)c.classList.add('on');}})</script>",
-                          _note, tip="state"))
+                          "", tip="state", hover=_note))
     elif want.get("states"):
         parts.append(_sec(
             "State laws",

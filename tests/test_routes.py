@@ -471,16 +471,10 @@ def main():
     check("carrying the chrome it needs when opened alone",
           "rpt-standalone" in _insp.getsource(_rh))
 
-    print("\nA TAB THAT DOWNLOADS SAYS SO")
-    check("the PDF tabs carry a download glyph", "ctab-dl" in _rp)
-    # Count the anchors, not the string — it appears in the stylesheet too.
-    _files = _rp.count("title='Opens a PDF'")
-    check("one glyph per file tab, none on the page tabs",
-          _rp.count("class='ctab-dl'") == _files,
-          f"{_rp.count(chr(39).join(['class=', 'ctab-dl', '']))} vs {_files}")
-    check("and there are two of them — Client PDF and Snapshot",
-          _files == 2, str(_files))
-    check("the file tabs still open in a new tab", "target='_blank'" in _rp)
+    print("\nPDF TABS OPEN ON THE PAGE (kiri 1/2)")
+    check("Client PDF opens the viewer page", "/view/pdf'" in _rp)
+    check("Snapshot opens the viewer page", "/view/snapshot'" in _rp)
+    check("and neither opens a new tab", "class='ctab" in _rp and "target='_blank'>Client PDF" not in _rp)
 
     print("=" * 68 + "\n")
     return 1 if FAILURES else 0
