@@ -31,7 +31,7 @@ from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Flowable,
                                 Frame, PageBreak, PageTemplate, Paragraph,
                                 Spacer, Table, TableStyle, KeepTogether)
 
-from .charts import (ScoreGauge, SectionBars, SegmentBar, MiniMeter, GradRule,
+from .charts import (ScoreGauge, SectionBars, AreaRadar, SegmentBar, MiniMeter, GradRule,
                      DefBadge, Lamp, severity_segments, coverage_segments)
 # The MODULE, never `from .fonts import BODY`. The names on it are rebound by
 # register(); a copy taken at import time is a copy of "Helvetica".
@@ -60,9 +60,9 @@ GOLD       = colors.HexColor("#F1B434")
 # Star glyphs are colored by what the band MEANS, not by "stars are gold":
 # one and two stars are the complaint, three is the lukewarm middle, and the
 # profile average is the number that is working.
-_STAR_BAD  = "#A6192E"
+_STAR_BAD  = "#8A2E7E"
 _STAR_MEH  = "#8A5A00"
-_STAR_GOOD = "#1E7A45"
+_STAR_GOOD = "#0066B3"
 
 
 def _inline(*flowables, gap=3):
@@ -202,7 +202,7 @@ def _star_band_blocks(listings, S, name_w=3.6, count_w=1.0):
             "returning bad reviews — there are more below the ones "
             "counted here.", S["small"]))
     return out
-CARDINAL   = colors.HexColor("#A6192E")
+CARDINAL   = colors.HexColor("#8A2E7E")
 TEAL       = colors.HexColor("#4FD4E0")
 
 INK        = colors.HexColor("#212121")   # brand Ink
@@ -220,9 +220,9 @@ ORD = {"Critical": colors.HexColor("#002D58"), "High": colors.HexColor("#0066B3"
 # to tell "this failed" from "this is severity 3" without reading the label.
 # Cardinal and Gold are the brand's own red and amber, so it still belongs to
 # the palette.
-STATUS = {"Pass": colors.HexColor("#1E7A45"), "Warning": GOLD,
+STATUS = {"Pass": VELOCITY, "Warning": GOLD,
           "Fail": CARDINAL,
-          "Not Implemented": colors.HexColor("#C2653A"),
+          "Not Implemented": colors.HexColor("#B0567F"),
           "Need Access": MUTED, "N/A": MUTED}
 
 SECTION_NAMES = {
@@ -678,20 +678,20 @@ class _Doc(BaseDocTemplate):
 # ---------------------------------------------------------------------------
 # kiri 1/2: same pill colors as the scanner pages.
 SEV_PILL = {
-    "Critical":    (colors.HexColor("#FBE4E7"), colors.HexColor("#A6192E")),
-    "High":        (colors.HexColor("#FDEBDD"), colors.HexColor("#B4511E")),
+    "Critical":    (colors.HexColor("#F3E4F1"), colors.HexColor("#8A2E7E")),
+    "High":        (colors.HexColor("#F6E8EF"), colors.HexColor("#944468")),
     "Medium":      (colors.HexColor("#FDF3DC"), colors.HexColor("#8A5A00")),
     "Low":         (colors.HexColor("#EEF1F5"), colors.HexColor("#5B6678")),
     "Opportunity": (colors.HexColor("#E9E9E9"), colors.HexColor("#4A5461")),
 }
-ORD_PHASE = [colors.HexColor("#C0392B"), colors.HexColor("#E0A21B"),
-             colors.HexColor("#1C4C7E")]
+ORD_PHASE = [colors.HexColor("#8A2E7E"), colors.HexColor("#D99A1E"),
+             colors.HexColor("#0066B3")]
 
 STATUS_PILL = {
-    "Pass":            (colors.HexColor("#E4F1E8"), colors.HexColor("#1E7A45")),
-    "Fail":            (colors.HexColor("#F7E4E7"), colors.HexColor("#A6192E")),
+    "Pass":            (colors.HexColor("#E6F0F7"), colors.HexColor("#0066B3")),
+    "Fail":            (colors.HexColor("#F3E4F1"), colors.HexColor("#8A2E7E")),
     "Warning":         (colors.HexColor("#FDF2DC"), colors.HexColor("#8A6209")),
-    "Not Implemented": (colors.HexColor("#F9E9E1"), colors.HexColor("#9C4A1E")),
+    "Not Implemented": (colors.HexColor("#F6E8EF"), colors.HexColor("#944468")),
     "Need Access":     (colors.HexColor("#E9E9E9"), colors.HexColor("#4A5461")),
     "Manual":          (colors.HexColor("#E6EAEE"), colors.HexColor("#002D58")),
     "Info":            (colors.HexColor("#E6F0F7"), colors.HexColor("#004E88")),
@@ -792,93 +792,61 @@ def _pill(label, palette, S, width=0.82 * inch):
 
 
 # ---- header card (kiri 1/2) -------------------------------------------------
-# The scanner's Order Details look on paper: a dark blue bar with the document
-# name and a gold line, then one white card with the client, one meta line and
-# four status cells with tinted circles.
-NAVY_BAR = colors.HexColor("#1C4C7E")
-_HC_KIND = {"ok": ("#DDF3E6", "#1E8A4C", "#1E6B3F"), "bad": ("#FBE4E7", "#C0392B", "#A6192E"),
-            "mid": ("#FDF3DC", "#A16207", "#8A5A00"), "na": ("#EEF1F5", "#7B8696", "#0b2545")}
-
-
+# kiri 1/2: the full audit's navy hero on paper - a gold eyebrow, the client in
+# light Jost, the numbers split by gold hairlines, and the score in a gold ring.
 class HeaderCard(Flowable):
     def __init__(self, title, client, meta_line, score, rating, cells, width=6.6 * inch):
         super().__init__()
         self.title, self.client, self.meta_line = title, client, meta_line
         self.score, self.rating, self.cells, self.w = score, rating, cells, width
-        self.bar_h, self.top_h, self.cell_h = 26, 50, 48
-        self.height = self.bar_h + self.top_h + self.cell_h
+        self.height = 118
 
     def wrap(self, aw, ah):
         return self.w, self.height
 
-    def _glyph(self, c, kind, x, y, r, col):
-        c.setStrokeColor(colors.HexColor(col)); c.setLineWidth(1.6); c.setLineCap(1); c.setLineJoin(1)
-        if kind == "check":
-            p = c.beginPath(); p.moveTo(x - r * .45, y); p.lineTo(x - r * .1, y - r * .35); p.lineTo(x + r * .5, y + r * .35)
-            c.drawPath(p, stroke=1, fill=0)
-        elif kind == "x":
-            c.line(x - r * .35, y - r * .35, x + r * .35, y + r * .35); c.line(x - r * .35, y + r * .35, x + r * .35, y - r * .35)
-        elif kind == "eye":
-            c.ellipse(x - r * .55, y - r * .3, x + r * .55, y + r * .3, stroke=1, fill=0); c.circle(x, y, r * .14, stroke=1, fill=0)
-        else:  # page
-            c.rect(x - r * .32, y - r * .42, r * .64, r * .84, stroke=1, fill=0)
-            c.line(x - r * .15, y + r * .12, x + r * .15, y + r * .12); c.line(x - r * .15, y - r * .1, x + r * .15, y - r * .1)
-
     def draw(self):
-        c, w = self.canv, self.w
-        H = self.height
+        c, w, H = self.canv, self.w, self.height
         c.saveState()
-        # card body
-        c.setFillColor(colors.white); c.setStrokeColor(LINE); c.setLineWidth(.6)
-        c.roundRect(0, 0, w, H - 4, 10, stroke=1, fill=1)
-        # bar
-        c.setFillColor(NAVY_BAR)
-        c.roundRect(0, H - self.bar_h, w, self.bar_h, 10, stroke=0, fill=1)
-        c.rect(0, H - self.bar_h, w, self.bar_h / 2, stroke=0, fill=1)
-        c.setFillColor(colors.white); c.setFont(_fonts.BOLD, 9.5)
-        c.drawCentredString(w / 2, H - self.bar_h + 9.5, self.title)
-        tw = c.stringWidth(self.title, _fonts.BOLD, 9.5)
-        c.setFillColor(GOLD); c.rect(w / 2 - tw / 2 - 14, H - self.bar_h, tw + 28, 2.2, stroke=0, fill=1)
-        # top row
-        y0 = self.cell_h
-        c.setFillColor(colors.HexColor("#F5F8FC")); c.rect(.3, y0, w - .6, self.top_h, stroke=0, fill=1)
-        c.setFillColor(colors.HexColor("#0b2545")); c.setFont(_fonts.HEAD_BOLD, 19)
-        c.drawString(16, y0 + 24, self.client[:60])
-        c.setFillColor(colors.HexColor("#5B6678")); c.setFont(_fonts.BODY, 8)
-        c.drawString(16, y0 + 10, self.meta_line[:140])
-        c.setStrokeColor(LINE); c.setLineWidth(.6); c.line(0, y0, w, y0)
-        # cells
-        n = len(self.cells) + 1
-        cw = w / n
-        for i in range(n):
-            x = i * cw
+        clip = c.beginPath(); clip.roundRect(0, 0, w, H, 12)
+        c.clipPath(clip, stroke=0, fill=0)
+        c.linearGradient(0, H, w, -H * .4, (ATLAS, colors.HexColor("#003C74"), VELOCITY), (0, .6, 1), extend=True)
+        # soft glows: stacked faint discs (PDF shadings ignore alpha)
+        for gx, gy, gr, col, a in ((w, -20, 170, (.47, .16, .43), .05), (w * .93, H + 10, 130, (.95, .71, .2), .022)):
+            c.setFillColor(colors.Color(*col)); c.setFillAlpha(a)
+            for k in range(24):
+                c.circle(gx, gy, gr * (1 - k / 24), stroke=0, fill=1)
+            c.setFillAlpha(1)
+        c.restoreState()
+        c.saveState()
+        x = 22
+        c.setFillColor(GOLD); c.setFont(_fonts.BODY, 6.8)
+        c.drawString(x, H - 24, "   ".join(" ".join(word) for word in self.title.upper().split()))
+        c.setFillColor(colors.white); c.setFont(_fonts.HEAD, 22)
+        c.drawString(x, H - 50, self.client[:48])
+        c.setFillColor(colors.HexColor("#A9BAD0")); c.setFont(_fonts.BODY, 7.6)
+        c.drawString(x, H - 64, self.meta_line[:120])
+        nx = x
+        for i, (label, value, _k, _ic) in enumerate(self.cells):
             if i:
-                c.setStrokeColor(LINE); c.line(x, 8, x, self.cell_h - 8)
-            cx, cy, r = x + 26, self.cell_h / 2, 13
-            if i == 0:
-                sc = self.score
-                band = "na" if sc is None else "ok" if sc >= 75 else "mid" if sc >= 40 else "bad"
-                bg, fg, tx = _HC_KIND[band]
-                c.setStrokeColor(colors.HexColor("#EEF1F5")); c.setLineWidth(3.2); c.circle(cx, cy, r, stroke=1, fill=0)
-                if sc is not None:
-                    c.setStrokeColor(colors.HexColor(fg)); c.setLineCap(1)
-                    p = c.beginPath(); p.arc(cx - r, cy - r, cx + r, cy + r, 90, -360 * max(0, min(100, sc)) / 100)
-                    c.drawPath(p, stroke=1, fill=0)
-                c.setFillColor(colors.HexColor("#0b2545")); c.setFont(_fonts.BOLD, 9)
-                c.drawCentredString(cx, cy - 3.2, "-" if sc is None else str(sc))
-                label, value = "Score", self.rating or "Not scored"
-            else:
-                label, value, kind, icon = self.cells[i - 1]
-                bg, fg, tx = _HC_KIND[kind]
-                c.setFillColor(colors.HexColor(bg)); c.circle(cx, cy, r, stroke=0, fill=1)
-                self._glyph(c, icon, cx, cy, r, fg)
-            c.setFillColor(colors.HexColor("#7B8696")); c.setFont(_fonts.BODY, 7.2)
-            c.drawString(x + 46, cy + 4, label)
-            fs, room = 11.5, cw - 52
-            while fs > 7 and c.stringWidth(str(value), _fonts.BOLD, fs) > room:
-                fs -= .5
-            c.setFillColor(colors.HexColor(tx)); c.setFont(_fonts.BOLD, fs)
-            c.drawString(x + 46, cy - 9, str(value))
+                c.setStrokeColor(colors.Color(.95, .71, .2, .45)); c.setLineWidth(.6)
+                c.line(nx, 14, nx, 44); nx += 14
+            c.setFillColor(colors.white); c.setFont(_fonts.HEAD, 19)
+            c.drawString(nx, 26, str(value))
+            c.setFillColor(colors.HexColor("#A9BAD0")); c.setFont(_fonts.BODY, 5.8)
+            lab = " ".join(label.upper())
+            c.drawString(nx, 15, lab)
+            nx += max(c.stringWidth(str(value), _fonts.HEAD, 19), c.stringWidth(lab, _fonts.BODY, 5.8)) + 16
+        cx, cy, r = w - 64, H / 2 + 8, 34
+        c.setLineWidth(3.2); c.setStrokeColor(colors.Color(1, 1, 1, .14)); c.circle(cx, cy, r, stroke=1, fill=0)
+        sc = self.score
+        if sc is not None:
+            c.setStrokeColor(GOLD)
+            p = c.beginPath(); p.arc(cx - r, cy - r, cx + r, cy + r, 90, -360 * max(0, min(100, sc)) / 100)
+            c.drawPath(p, stroke=1, fill=0)
+        c.setFillColor(colors.white); c.setFont(_fonts.HEAD, 24)
+        c.drawCentredString(cx, cy - 8, "-" if sc is None else str(sc))
+        c.setFillColor(GOLD); c.setFont(_fonts.BODY, 6)
+        c.drawCentredString(cx, cy - r - 13, " ".join((self.rating or "Not scored").upper()))
         c.restoreState()
 
 
@@ -892,9 +860,10 @@ def _header_card(title, meta, scores, findings):
                                           f"{pages} page{'' if pages == 1 else 's'}",
                                           f"{meta.get('coverage')} checks" if meta.get("coverage") else "") if x)
     tofix = st.get("Fail", 0) + st.get("Not Implemented", 0)
-    cells = [("Passing", st.get("Pass", 0), "ok" if st.get("Pass") else "na", "check"),
-             ("To fix", tofix, "bad" if tofix else "ok", "x"),
-             ("Worth a look", st.get("Warning", 0), "mid" if st.get("Warning") else "na", "eye")]
+    crit = sum(1 for f in findings.values() if f.get("severity") == "Critical"
+               and f.get("status") in ("Fail", "Not Implemented", "Warning"))
+    cells = [("Passing", st.get("Pass", 0), "", ""), ("To fix", tofix, "", ""),
+             ("Critical", crit, "", ""), ("Need access", st.get("Need Access", 0), "", "")]
     return HeaderCard(title, str(meta.get("client") or ""), line,
                       o.get("score"), _dashes(str(o.get("rating") or "")) if o.get("score") is not None else "Not scored",
                       cells)
@@ -1475,8 +1444,8 @@ def _ai_examples(v, S, brand=""):
     if not wins and not miss:
         return []
 
-    GOOD = (colors.HexColor("#E4F1E8"), colors.HexColor("#1E7A45"))
-    BAD = (colors.HexColor("#F7E4E7"), colors.HexColor("#A6192E"))
+    GOOD = (colors.HexColor("#E6F0F7"), colors.HexColor("#0066B3"))
+    BAD = (colors.HexColor("#F3E4F1"), colors.HexColor("#8A2E7E"))
 
     # The heading, the definition and the FIRST card are one block. As three
     # loose flowables the break landed between the definition of "linked to
@@ -1734,16 +1703,16 @@ def _reputation(meta, S):
     # computed and thrown away here.
     organic = ((rep.get("serp") or {}).get("organic") or [])[:10]
     if organic:
-        _OWN = (colors.HexColor("#E4F1E8"), colors.HexColor("#1E7A45"))
+        _OWN = (colors.HexColor("#E6F0F7"), colors.HexColor("#0066B3"))
         _THIRD = (colors.HexColor("#EEF2F6"), colors.HexColor("#4A5461"))
         # A tactic is a recommendation, so it is colored by what it asks of
         # us: green where the result is already working, amber where it needs
         # pushing down, red where it should not be there at all.
         _TACT = {
-            "owned \u2014 boost": (colors.HexColor("#E4F1E8"), colors.HexColor("#1E7A45")),
-            "positive \u2014 leave": (colors.HexColor("#E4F1E8"), colors.HexColor("#1E7A45")),
+            "owned \u2014 boost": (colors.HexColor("#E6F0F7"), colors.HexColor("#0066B3")),
+            "positive \u2014 leave": (colors.HexColor("#E6F0F7"), colors.HexColor("#0066B3")),
             "suppression": (colors.HexColor("#FDF3E2"), colors.HexColor("#8A5A00")),
-            "site removal": (colors.HexColor("#F7E4E7"), colors.HexColor("#A6192E")),
+            "site removal": (colors.HexColor("#F3E4F1"), colors.HexColor("#8A2E7E")),
         }
         rows = [[Paragraph("<b>#</b>", S["cellsm"]),
                  Paragraph("<b>Result</b>", S["cellsm"]),
@@ -1842,7 +1811,7 @@ def _reputation(meta, S):
                    for g in _panels for x in (g.get("negative") or [])}
         _negset |= {str(x).strip().lower()
                     for x in (sm.get("pasf_negative") or [])}
-        _BAD = (colors.HexColor("#FBEAEC"), colors.HexColor("#A6192E"))
+        _BAD = (colors.HexColor("#F3E4F1"), colors.HexColor("#8A2E7E"))
         _OK = (colors.HexColor("#F7F8FA"), colors.HexColor("#3A4552"))
 
         # STYLED THE WAY THE QUOTE BUILDER STYLES IT.
@@ -2132,7 +2101,7 @@ def _ai_sources(v, S, rep=None):
              Paragraph("<b>Cited</b>", S["cellsm"]),
              Paragraph("<b>Your way in</b>", S["cellsm"]),
              Paragraph("<b>You on it?</b>", S["cellsm"])]]
-    _OWN = (colors.HexColor("#E4F1E8"), colors.HexColor("#1E7A45"))
+    _OWN = (colors.HexColor("#E6F0F7"), colors.HexColor("#0066B3"))
     _DIR = (colors.HexColor("#FDF3E2"), colors.HexColor("#8A5A00"))
     _OTH = (colors.HexColor("#EEF2F6"), colors.HexColor("#4A5461"))
     _NOM = (colors.HexColor("#EEF0FA"), colors.HexColor("#3B4A8A"))
@@ -2272,7 +2241,7 @@ def _ai_gate(findings, S):
                 "This is usually a security plugin or a firewall setting "
                 "rather than a decision anybody made, and it is a one-line "
                 "change to fix.")
-        tone = colors.HexColor("#A6192E")
+        tone = CARDINAL
     else:
         # WAS: "nothing above is explained by access. That matters because it
         # is the cheapest possible cause and it has been ruled out." A double
@@ -2280,7 +2249,7 @@ def _ai_gate(findings, S):
         # needs one fact: they are allowed in.
         body = ("We found a robots.txt file on your site, and it allows the "
                 "AI tools to crawl the site.")
-        tone = colors.HexColor("#1E7A45")
+        tone = VELOCITY
     return [Spacer(1, 12),
             KeepTogether([Paragraph("Can the AI tools read your site?",
                                     S["h3"]),
@@ -2607,7 +2576,7 @@ def _strength(text, S, width=6.55 * inch):
         # of the line this change removed.
         _bst = ParagraphStyle("passbadge", parent=S["cellsm"],
                               fontName=_fonts.BOLD, fontSize=8.5, leading=11,
-                              alignment=2, textColor=colors.HexColor("#1E7A45"))
+                              alignment=2, textColor=VELOCITY)
         _bw = 0.62 * inch
         t = Table([[inner, Paragraph(badge, _bst)]],
                   colWidths=[width - _bw, _bw])
@@ -2619,7 +2588,6 @@ def _strength(text, S, width=6.55 * inch):
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F2F7F4")),
         ("ROUNDEDCORNERS", [10, 10, 10, 10]),
-        ("LINEBEFORE", (0, 0), (0, -1), 2.5, colors.HexColor("#1E7A45")),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 13),
         ("RIGHTPADDING", (0, 0), (-1, -1), 14),
@@ -3013,7 +2981,6 @@ def _opportunity_box(text, S):
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FEFAF1")),
         ("ROUNDEDCORNERS", [10, 10, 10, 10]),
-        ("LINEBEFORE", (0, 0), (0, -1), 3, GOLD),
         ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#F0E4CA")),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 14),
@@ -3066,8 +3033,9 @@ def _roadmap_blocks(roadmap, S):
         # one-line rationale and the work itself. The chip and the count do
         # the visual work a wall of bullets could not.
         head = Table([[
-            _pill(f"Phase {i}", {f"Phase {i}": (ORD_PHASE[min(i, 3) - 1],
-                                                colors.white)}, S, 0.62 * inch),
+            # kiri 1/2: 01 / 02 / 03 in thin Jost, like the full audit's plan.
+            Paragraph(f"<font name='{_fonts.HEAD}' size='20' color='{ORD_PHASE[min(i, 3) - 1].hexval().replace('0x', '#')}'>"
+                      f"{i:02d}</font>", ParagraphStyle("phn", parent=S["body"], leading=20)),
             Paragraph(f"<b>{title}</b>", S["body"]),
             Paragraph(f"<font color='#52514e'>{len(actions)} item"
                       f"{'s' if len(actions) != 1 else ''}</font>", S["cellsm"]),
@@ -3219,9 +3187,8 @@ def build_snapshot(meta: dict, scores: dict, findings: dict, catalog: dict,
                       "checkpoint-by-checkpoint detail behind each one.",
                       S["small"]),
             Spacer(1, 8),
-            SectionBars([(SHORT_NAMES.get(k, SECTION_NAMES[k]), v.get("score"),
-                          v.get("rating")) for k, v in _ranked],
-                        width=6.55 * inch)]))
+            AreaRadar([(SHORT_NAMES.get(k, SECTION_NAMES[k]), v.get("score"),
+                        v.get("rating")) for k, v in _ranked], width=6.55 * inch)]))
         story.append(Spacer(1, 14))
 
     # ---- the five things -------------------------------------------------
@@ -3679,8 +3646,8 @@ def build_pdf(meta: dict, scores: dict, findings: dict, catalog: dict,
         Paragraph("Ordered by severity, with the areas to fix first at the "
                   "top.", S["small"]),
         Spacer(1, 8),
-        SectionBars([(SHORT_NAMES.get(k, SECTION_NAMES[k]), v.get("score"),
-                      v.get("rating")) for k, v in ranked], width=6.55 * inch),
+        AreaRadar([(SHORT_NAMES.get(k, SECTION_NAMES[k]), v.get("score"),
+                    v.get("rating")) for k, v in ranked], width=6.55 * inch),
     ]))
     story.append(Spacer(1, 16))
 
@@ -4141,7 +4108,6 @@ def _banner(title, body, color, S):
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), SURFACE),
         ("BOX", (0, 0), (-1, -1), 0.5, LINE),
-        ("LINEBEFORE", (0, 0), (0, -1), 3, color),
         ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10),
         ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
     ]))
