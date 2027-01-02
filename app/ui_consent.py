@@ -681,6 +681,7 @@ _PAGE_CSS = ("<style>"
              ".vfixed .si{background:#E7F4ED;color:#1E7B46}"
              # the national rule failing rings every state
              ".vmap.us-bad .vmap-g b{box-shadow:inset 0 0 0 2px #E4768A}.vmap.us-warn .vmap-g b{box-shadow:inset 0 0 0 2px #E5B54B}"
+             ".vmap-g b.soon{background:#fff;box-shadow:inset 0 0 0 1.5px #9AA5B4;border:0;color:#5B6678}"
              ".vmap-g b.ask{box-shadow:inset 0 0 0 2px var(--navy)}"
              ".vmap-g b[data-s]:hover{transform:scale(1.12)}"
              ".vmap-g b.on{outline:2px solid var(--navy);outline-offset:1px}"
@@ -1928,7 +1929,8 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     st = scan.get("state_checks") or []
     if st:
         from engine.consent.state_checks import (STATE_CHECKS as _SC,
-                                                 LAST_REVIEWED as _REV)
+                                                 LAST_REVIEWED as _REV,
+                                                 UPCOMING as _UP)
         _by_state = {}
         for c in st:
             _by_state.setdefault(str(c.get("state") or "—"), []).append(c)
@@ -1999,12 +2001,13 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
         # kiri 1/2 "more visual? map?": a US tile map next to the cards. Click a state for its card.
         _ask = set(_asked)
         tiles = "".join(
-            f"<b style='grid-area:{r + 1}/{c + 1}' class='{_kinds.get(s_, 'law' if s_ in _SC else '')}"
+            f"<b style='grid-area:{r + 1}/{c + 1}' class='{_kinds.get(s_, 'law' if s_ in _SC else 'soon' if s_ in _UP else '')}"
             f"{' ask' if s_ in _ask else ''}{' on' if s_ == _first else ''}'"
-            + (f" data-s='{s_}' data-tip='{e((_SC.get(s_) or {}).get('name') or s_)}'" if s_ in _kinds else "")
+            + (f" data-s='{s_}' data-tip='{e((_SC.get(s_) or {}).get('name') or s_)}'" if s_ in _kinds
+               else f" data-tip='{e(_UP[s_])}'" if s_ in _UP else "")
             + f">{s_}</b>" for s_, r, c in _TILES)
         _key = "".join(f"<span><i style='background:{b}'></i>{t}</span>" for b, t in (
-            ("#F2B3BD", "Failing"), ("#F7DFA8", "To check"), ("#BFE8CF", "Clear"), ("#DCE6F2", "Has a law, not targeted"), ("#EEF1F5", "No state law")))
+            ("#F2B3BD", "Failing"), ("#F7DFA8", "To check"), ("#BFE8CF", "Clear"), ("#DCE6F2", "Has a law, not targeted"), ("#fff;border:1.5px dashed #9AA5B4", "Law coming"), ("#EEF1F5", "No state law")))
         parts.append(_sec("State laws",
                           f"<div class='vmapw'><div class='vmap{' us-' + _kinds['US'] if 'US' in _kinds else ''}'>"
                           + (f"<b class='vmap-us {_kinds['US']}'>All US</b>" if "US" in _kinds else "")

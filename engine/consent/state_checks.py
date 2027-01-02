@@ -32,7 +32,14 @@ REVIEW PROCESS:
 # (under-16 opt-in), 1798.121 (limit sensitive PI), 1798.135(a)(3)
 # (single combined link) and 1798.135(b)(1) (honoring an opt-out
 # preference signal is an ALTERNATIVE to posting the links).
-LAST_REVIEWED = "2026-08-27"
+# 2027-01-02 (kiri asked for a refresh): MD and MN opt-out signal dates settled
+# (MN AG: in effect 2025-07-31; MD processing duties from 2026-04-01). Added
+# Oklahoma and Louisiana (both in effect 2027-01-01). Delaware's HB 380
+# amendments (2027-01-01) lower its threshold to 10,000 consumers. CA AB 566
+# (2027-01-01) makes browsers ship a one-click opt-out signal, so more visitors
+# will send GPC. Alabama (2027-05-01) and Vermont (2028-01-01) are signed but not
+# in force: UPCOMING, shown on the map, not checked.
+LAST_REVIEWED = "2027-01-02"
 REVIEW_INTERVAL_DAYS = 120
 
 # Opt-out link phrases recognized on-page (lowercased substring match).
@@ -103,7 +110,9 @@ STATE_CHECKS = {
            "notice_at_collection": True,
            "notice_cite": "Cal. Civ. Code 1798.100(a); CCPA Regs 7012",
            "notes": "Active enforcement incl. 2025-26 CA/CO/CT sweep. 2026 "
-                    "regs add opt-out status display expectations."},
+                    "regs add opt-out status display expectations. AB 566 "
+                    "(2027-01-01): browsers must offer a one-click opt-out "
+                    "signal, so expect far more GPC traffic."},
     "CO": {"name": "Colorado", "law": "Colorado Privacy Act",
            "gpc": True, "gpc_effective": "2024-07-01",
            "optout_link": True,
@@ -131,7 +140,9 @@ STATE_CHECKS = {
     "DE": {"name": "Delaware", "law": "Delaware Personal Data Privacy Act",
            "gpc": True, "gpc_effective": "2026-01-01",
            "optout_link": True,
-           "cite": "6 Del. C. ch. 12D (DPDPA)"},
+           "cite": "6 Del. C. ch. 12D (DPDPA); HB 380 (eff. 2027-01-01)",
+           "notes": "HB 380 lowers the threshold to 10,000 consumers and "
+                    "widens sensitive data."},
     "NH": {"name": "New Hampshire", "law": "NH Privacy Act (SB 255)",
            "gpc": True, "gpc_effective": "2026-01-01",
            "optout_link": True,
@@ -147,20 +158,16 @@ STATE_CHECKS = {
            "optout_link": True,
            "cite": "Neb. Rev. Stat. 87-1101 et seq. (NDPA)"},
     "MD": {"name": "Maryland", "law": "MD Online Data Privacy Act",
-           "gpc": True, "gpc_effective": "2026 (sources conflict: in effect "
-                                         "vs. 2026-07)",
-           "verify": True,
+           "gpc": True, "gpc_effective": "2026-04-01 (law 2025-10-01, "
+                                         "processing duties 2026-04-01)",
            "optout_link": True,
            "cite": "Md. Code, Com. Law 14-46 (MODPA)",
-           "notes": "Strictest substantive rules (sensitive-data sale ban). "
-                    "Confirm UOOM effective date with counsel."},
+           "notes": "Strictest substantive rules (sensitive-data sale ban)."},
     "MN": {"name": "Minnesota", "law": "MN Consumer Data Privacy Act",
-           "gpc": True, "gpc_effective": "2026 (sources conflict: in effect "
-                                         "vs. 2026-07)",
-           "verify": True,
+           "gpc": True, "gpc_effective": "2025-07-31",
            "optout_link": True,
-           "cite": "Minn. Stat. 325O (MCDPA)",
-           "notes": "Confirm UOOM effective date with counsel."},
+           "cite": "Minn. Stat. 325O (MCDPA); MN AG release 2025-07-28",
+           "notes": "AG enforcement announced Dec 2026."},
     # States with comprehensive laws but NO universal opt-out signal
     # mandate at last review - opt-out method/notice checks only.
     "VA": {"name": "Virginia", "law": "VCDPA", "gpc": False,
@@ -178,6 +185,19 @@ STATE_CHECKS = {
     "RI": {"name": "Rhode Island", "law": "RIDTPPA (eff. 2026-01, no cure "
                                           "period)", "gpc": False,
            "optout_link": True, "cite": "R.I. Gen. Laws 6-48.1"},
+    # 2027-01-01. Sources conflict on whether Louisiana requires honoring
+    # browser opt-out signals (one reads SB 386 as "browser or device
+    # settings", another says no) - checked as required, flagged to verify.
+    "LA": {"name": "Louisiana", "law": "Louisiana Data Privacy Act (SB 386)",
+           "gpc": True, "gpc_effective": "2027-01-01 (sources conflict)",
+           "verify": True, "optout_link": True, "cite": "La. SB 386 (2026)",
+           "notes": "Can apply on revenue alone (over $25M). 30-day cure "
+                    "period ends 2027-07-31."},
+    "OK": {"name": "Oklahoma", "law": "Oklahoma Consumer Data Privacy Act "
+                                      "(SB 546)", "gpc": False,
+           "optout_link": True, "cite": "Okla. SB 546 (2025)",
+           "notes": "100,000 consumers, or 25,000 with over half of revenue "
+                    "from data sales. Permanent 30-day cure period."},
     "FL": {"name": "Florida", "law": "FDBR (narrow applicability)",
            "gpc": False, "optout_link": True,
            "cite": "Fla. Stat. 501.701 et seq.",
@@ -185,3 +205,10 @@ STATE_CHECKS = {
 }
 
 STATE_CODES = list(STATE_CHECKS.keys())
+
+# Signed but not in force yet: shown on the map, never checked.
+UPCOMING = {
+    "AL": "Alabama Personal Data Protection Act (HB 351) starts 2027-05-01, "
+          "with an opt-out signal requirement",
+    "VT": "Vermont's privacy law starts 2028-01-01",
+}
