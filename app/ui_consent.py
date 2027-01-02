@@ -176,6 +176,7 @@ _TILES = [(s_, r, c) for r, row in enumerate((
     "AZ2 NM3 KS4 AR5 TN6 NC7 SC8 DC9", "OK4 LA5 MS6 AL7 GA8", "HI0 TX4 FL9"))
     for s_, c in ((t[:2], int(t[2:])) for t in row.split())]
 
+_STATE = {"bad": "Action needed", "ok": "All good", "na": "Nothing to check"}
 _FOLD_ICON = {
     "Cookie banner": ("M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-5-5zM8.5 11.5h.01M12 16h.01M15.5 13.5h.01", "#B7791F"),
     "Tag Manager setup": ("M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01", "#0066B3"),
@@ -202,7 +203,7 @@ def _checklist(rows):
     return f"<div class='vcks'>{''.join(out)}</div>"
 
 
-def _sec(title, body, note="", tip=None, fold=False, count="", hover=""):
+def _sec(title, body, note="", tip=None, fold=False, count="", hover="", state=""):
     """
     One section. Empty body means the section is not rendered at all.
 
@@ -246,6 +247,9 @@ def _sec(title, body, note="", tip=None, fold=False, count="", hover=""):
                 # and the ownership badge, and escaping it printed the badge's
                 # HTML across the summary line. Callers escape what they pass.
                 + (f"<span class='cfold-n'>{count}</span>" if count else "")
+                # kiri 1/2: every check says plainly whether anything needs doing
+                + (f"<span class='cst cst--{state.split('|')[0]}'>"
+                   f"{state.split('|')[1] if '|' in state else _STATE[state]}</span>" if state else "")
                 + "<b class='cfold-x'><svg viewBox='0 0 24 24'><path d='M6 9l6 6 6-6'/></svg></b>"
                 + "</summary><div class='cfold-b'>"
                 + (f"<div class='csec-note'>{note}</div>" if note else "")
@@ -696,6 +700,8 @@ _PAGE_CSS = ("<style>"
              ".vi-dd .vi-s{margin:0 0 8px;color:var(--ink2)}"
              # header like the Categories title area
              # kiri 1/2: header like Pacing's Order Details: tab bar on top of one facts card
+             ".cst{flex:none;font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 10px;margin-left:6px}"
+             ".cst--bad{background:#FBE4E7;color:#A6192E}.cst--ok{background:#DDF3E6;color:#1E6B3F}.cst--na{background:#EEF1F5;color:#5B6678}"
              + HEAD_CSS +
              ".si--ok{color:#1E7B46;background:#E7F4ED}.si--bad{color:#A6192E;background:#F9E7E5}"
              "</style>")
@@ -1368,7 +1374,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                      f"data-v='{e(json.dumps(_fired))}'></i>" + GFIX_JS)
     if _issues:
         parts.append(_sec(
-            "What needs fixing",
+            f"To fix ({len(_issues)})",
             f"<div class='vissues'>{''.join(_issues)}</div>"
             # kiri 1/2: anywhere on a row opens it, not just the arrow
             "<script>document.querySelectorAll('.vi').forEach(function(r){r.onclick=function(ev){"
@@ -1376,11 +1382,11 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
             "if(d)d.open=!d.open;}})</script>"))
     else:
         parts.append(_sec(
-            "What needs fixing",
+            "To fix",
             "<div class='vi-none'><b>Nothing to fix.</b></div>"))
 
     # ------------------------------------------------------- CMP + container
-    parts.append("<div class='csec'><h2>The details</h2></div>")
+    parts.append("<div class='csec'><h2>Everything we checked</h2></div>")
     cmp_rows = []
     for c in (scan.get("cmps") or []):
         ev = c.get("evidence") or []
@@ -1399,19 +1405,13 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                                        f"GTM event{_t('gtm_event')}",
                                        "Matched on"], cmp_rows,
                                       ["26%", "26%", "48%"]),
-            "The evidence column is what it matched on, so a wrong "
-            "identification is checkable rather than taken on trust.",
-            tip="cmp", fold=True,
+            "", tip="cmp", fold=True, state="ok",
             count=e(", ".join(c.get("name") or "?" for c in _cmps))))
     else:
         parts.append(_sec(
             "Cookie banner",
-            "<div class='card'><b>No recognized consent platform.</b>"
-            "<div class='sm' style='color:var(--ink2);margin-top:6px'>"
-            "Either there is none, or the banner is custom-built and carries "
-            "no signature the scanner knows. Worth thirty seconds in a "
-            "browser before it goes in a deck.</div></div>",
-            fold=True, count="none found"))
+            "<div class='card'><b>No consent banner found.</b></div>",
+            fold=True, state="bad" if not basic else "na"))
 
     cm = scan.get("consent_mode_default")
     defaults = scan.get("consent_defaults") or {}
@@ -1699,9 +1699,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
         parts.append(_sec(
             "Tag Manager setup",
             "".join(_ccards) + _cm_note,
-            "The published configuration, read through the Tag Manager API — "
-            "what is set up, as against what the page was observed doing.",
-            tip="gtm", fold=True,
+            "", tip="gtm", fold=True,
             count=f"{_tags_total} tag{'s' if _tags_total != 1 else ''}"))
 
     # ----------------------------------------------------------- the trackers
@@ -1728,14 +1726,12 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
         # is an answer, and nobody has to open it to get one.
         return _sec(title, body, note, tip=tip, fold=True,
                     count=(f"{len(items)} tag{'s' if len(items) != 1 else ''}"
-                           if tested else idle))
+                           if items else ""),
+                    state="bad" if items else "ok" if tested else "na|" + idle.capitalize())
 
     parts.append(fired(
         "Tracking before they say OK", pre, not basic,
-        "Read the badge, not the row count — an expected cookieless ping sits "
-        "in the same list as a real ungated fire.",
-        "Not tested: this scan ran without a browser, so nothing was watched "
-        "as the page loaded.", tip="pre_consent"))
+        "", "Not tested: this scan ran without a browser.", tip="pre_consent"))
 
     reject_why = ("Not tested: this scan ran without a browser."
                   if basic else
@@ -1746,8 +1742,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     _rej_block = fired(
         "Tracking after they say no", scan.get("post_reject") or [],
         scan.get("reject_tested"),
-        "Tags that still fire after a visitor clicks Reject.",
-        reject_why, tip="reject",
+        "", reject_why, tip="reject",
         idle="no banner" if not basic and not (scan.get("cmps") or []) else "not tested")
 
     gpc_states = _gpc_states(want.get("states") or scan.get("states") or [])
@@ -1757,15 +1752,14 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                f"require Global Privacy Control to be honored."
                if not gpc_states else
                f"Not tested, although {e(', '.join(gpc_states))} "
-               f"{'requires' if len(gpc_states) == 1 else 'require'} it. "
-               f"That is ours to fix, not the client's.")
+               f"{'requires' if len(gpc_states) == 1 else 'require'} it.")
     # SIDE BY SIDE. Both are short lists about what a refusal did or did not
     # stop, and each was taking a full-width block of a wide screen to say
     # four things — so the two halves of one question sat a screen apart.
     _gpc_block = fired(
         "Tracking that ignores their opt-out", scan.get("gpc_fires") or [],
         scan.get("gpc_tested"),
-        "Tags that fire for visitors whose browser sends an opt-out (GPC).", gpc_why, tip="gpc")
+        "", gpc_why, tip="gpc")
     parts.append(f"<div class='vgrid'><div>{_rej_block}</div>"
                  f"<div>{_gpc_block}</div></div>")
 
@@ -1799,10 +1793,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                    f"{_after_n[v]}</span>" if _after_n[v] > 1 else "")
                 + "</span>" for v in after)
             + "</div></div>",
-            f"{len(after)} vendor{'s' if len(after) != 1 else ''} waited for a "
-            f"choice, which is the behavior being asked for. The count is how "
-            f"many scanned pages each was seen on.",
-            fold=True,
+            "", fold=True, state="ok",
             count=f"{len(after)} vendor{'s' if len(after) != 1 else ''}"))
 
     # ------------------------------------------------------------- products
@@ -1891,9 +1882,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
         parts.append(_sec(
             "Pixels for what they bought",
             "".join(cards),
-            "Starts from what was bought, so a pixel they pay for that never "
-            "fires is visible — a scan that only reports what it found cannot "
-            "show you that.", tip="product", fold=True,
+            "", tip="product", fold=True, state="bad" if _miss else "ok",
             count=f"{len(cards)} product{'s' if len(cards) != 1 else ''}"))
 
     # ---------------------------------------------------------- state laws
@@ -2059,18 +2048,14 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
         parts.append(_sec(
             "Pages scanned",
             "".join(cards),
-            "A conversion page is where conversion pixels actually fire, so "
-            "it is the page most likely to carry an ungated one. Open one to "
-            "see what fired on it.",
-            fold=True, count=f"{len(pages)} pages"))
+            "", fold=True, count=f"{len(pages)} pages"))
 
     # ------------------------------------------------------------ opt-out
     if scan.get("optout_link"):
         parts.append(_sec(
             "Opt-out link",
             f"<div class='card'>Matched: <b>{e(scan['optout_link'])}</b></div>",
-            "Presence only — whether the link actually works is a human "
-            "check.", tip="optout"))
+            "", tip="optout"))
 
     return _shell(f"Consent — {client}", "".join(parts),
                   heading="Consent scan", crumbs=crumbs,
