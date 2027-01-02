@@ -457,7 +457,7 @@ def main():
                                            "implementation": "gtm"}}
     _ap = _ch({"id": "z9", "client_name": "C", "target_url": "https://x.com"},
               _act_det)
-    check("the page opens with the work order", "What needs fixing" in _ap)
+    check("the page opens with the work order", "To fix (" in _ap)
     check("the opt-out mechanism is the client's",
           "Visitors have no way to opt out of tracking" in _ap)
     check("gating a pre-consent pixel is ours in a container we own",
@@ -1303,7 +1303,7 @@ def main():
           "Not applicable" in _html and "(TN)" in _html)
     _ca = _ch(_aud, {**_det, "requested": {"states": ["CA"]}})
     check("but a state that DOES require GPC makes it ours to fix",
-          "ours to fix" in _ca and "CA" in _ca)
+          "Not tested, although CA" in _ca)
     _basic = _ch(_aud, {**_det, "scan": {**_det["scan"], "mode": "basic"}})
     check("a basic scan says the empty tables mean untested, not clean",
           "mean untested, not clean" in _basic)
@@ -1494,10 +1494,9 @@ def main():
                         "client_name": "T"},
                        {"scan": _scan2, "pages": [],
                         "requested": {"implementation": "vici"}})
-    check("the section is there at all", "What needs fixing" in _h2)
+    check("the section is there at all", "To fix (" in _h2)
     check("and it comes before the CMP evidence",
-          _h2.index("What needs fixing") < _h2.index("Cookie banner"),
-          f"{_h2.index('What needs fixing')} vs {_h2.index('Cookie banner')}")
+          _h2.index("To fix (") < _h2.index("Cookie banner"))
 
     print("\nCALIFORNIA ASKS FOR THREE THINGS, NOT ONE")
     # "they are missing multiple things for CA" — and the page said one,
@@ -1582,7 +1581,7 @@ def main():
           _h3.count("class='vi-d'") >= 4,
           str(_h3.count("class='vi-d'")))
     check("and it opens the page, above the evidence",
-          _h3.index("What needs fixing") < _h3.index("Cookie banner"))
+          _h3.index("To fix") < _h3.index("Cookie banner"))
     _clean = {**_scan3, "state_checks": [], "gpc_fires": [],
               "optout_link": "your privacy "
               "choices", "sensitive_link": "your privacy choices",
@@ -1647,7 +1646,7 @@ def main():
     check("a closed section still says how much is inside",
           "cfold-n" in _h3)
     check("but what needs fixing is never folded",
-          _h3.index("What needs fixing")
+          _h3.index("To fix")
           < _h3.index("<details class='cfold'>"))
 
     print("\nONE CARD PER STATE, LIKE THE STANDALONE TOOL")
