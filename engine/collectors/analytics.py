@@ -1133,21 +1133,62 @@ def gtm_ids_on_page(site_url: str, timeout: int = 12) -> list:
     return ids
 
 
-_AMAP = None
+_AMAP = {"rows": None, "at": 0.0, "busy": False}
+ACCOUNT_MAP_SHEET = "15Ta6xSDxiZT__r5JTmx2wRc7bqQ3pXxKHv_F1BsMnBo"
+
+
+def _map_rows(rows) -> dict:
+    """Account Map Containers tab -> {public id: account}."""
+    if not rows:
+        return {}
+    hdr = [str(h).strip().lower() for h in rows[0]]
+    if "public id" not in hdr or "account name" not in hdr:
+        return {}
+    i, j = hdr.index("public id"), hdr.index("account name")
+    out = {}
+    for r in rows[1:]:
+        pid = str(r[i] if i < len(r) else "").strip().upper()
+        if pid.startswith("GTM-") and pid not in out:
+            out[pid] = str(r[j] if j < len(r) else "").strip()
+    return out
+
+
+def _map_refresh():
+    """Same sheet reader the launcher uses (SHEET_SCRIPT_URL / SHEET_SCRIPT_TOKEN)."""
+    try:
+        import urllib.parse
+        q = urllib.parse.urlencode({"token": os.environ["SHEET_SCRIPT_TOKEN"],
+                                    "sheet": ACCOUNT_MAP_SHEET, "tabs": "Containers"})
+        req = urllib.request.Request(os.environ["SHEET_SCRIPT_URL"] + "?" + q,
+                                     headers={"User-Agent": "site-scanner"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            rows = _map_rows(json.load(r).get("Containers") or [])
+        if len(rows) > 1000:  # a short read keeps the last good map
+            _AMAP.update(rows=rows, at=time.time())
+            print(f"[gtm map] {len(rows)} containers from the Account Map", flush=True)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[gtm map] {type(exc).__name__}: {exc}", flush=True)
+    finally:
+        _AMAP["busy"] = False
 
 
 def account_map(public_id: str) -> str:
     """The GTM account holding this container on the Account Map, or ''.
-    engine/gtm_containers.json is the launcher's copy: [public id, [domains], account]."""
-    global _AMAP
-    if _AMAP is None:
+    Read from the sheet once a day when SHEET_SCRIPT_URL / SHEET_SCRIPT_TOKEN
+    are set; engine/gtm_containers.json (the launcher's snapshot) until then."""
+    if _AMAP["rows"] is None:
         try:
             with open(os.path.join(os.path.dirname(os.path.dirname(__file__)),
                                    "gtm_containers.json")) as f:
-                _AMAP = {r[0]: r[2] for r in json.load(f)}
+                _AMAP["rows"] = {r[0]: r[2] for r in json.load(f)}
         except Exception:  # noqa: BLE001
-            _AMAP = {}
-    return _AMAP.get(str(public_id or "").upper(), "")
+            _AMAP["rows"] = {}
+    if (time.time() - _AMAP["at"] > 86400 and not _AMAP["busy"]
+            and os.getenv("SHEET_SCRIPT_URL") and os.getenv("SHEET_SCRIPT_TOKEN")):
+        import threading
+        _AMAP.update(busy=True, at=time.time() - 86400 + 3600)
+        threading.Thread(target=_map_refresh, daemon=True).start()
+    return _AMAP["rows"].get(str(public_id or "").upper(), "")
 
 
 def _gtm_probe(site_url: str, idx: dict, client_name: str = "") -> dict:
@@ -1203,9 +1244,7 @@ def _gtm_probe(site_url: str, idx: dict, client_name: str = "") -> dict:
                            "Nothing is needed from the client.")}
     if not installed:
         return {"ok": False, "partial": True, "installed": [],
-                "detail": ("No GTM container loads on this page. That is a "
-                           "finding rather than an access problem — ANA-01 "
-                           "reports it.")}
+                "detail": "No GTM on this page (ANA-01)."}
 
     for cid in installed:
         for r in mine:
