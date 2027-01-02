@@ -180,14 +180,10 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink2)}
 .pfilter:focus{outline:2px solid var(--blue);outline-offset:1px}
 
 /* ---- report tabs ---- */
-.ctabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 4px;
- flex-wrap:wrap}
-.ctab{padding:8px 15px;font-size:13.5px;font-weight:500;color:var(--ink2);
- border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;
- position:relative;top:1px}
-.ctab:hover{text-decoration:none;color:var(--blue);background:var(--surface)}
-.ctab.on{background:#fff;border-color:var(--line);color:var(--ink);
- font-weight:600}
+.ctabs{display:inline-flex;gap:2px;flex-wrap:wrap;background:#E9EDF2;border-radius:99px;padding:4px;margin:0 0 12px}
+.ctab{padding:6px 15px;font-size:13px;font-weight:500;color:var(--muted);border-radius:99px}
+.ctab:hover{text-decoration:none;color:var(--navy)}
+.ctab.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(16,24,40,.14)}
 .ctab--file{display:inline-flex;align-items:center;gap:6px}
 .ctab-dl{opacity:.5;flex:none}
 .ctab--file:hover .ctab-dl{opacity:1}
@@ -885,9 +881,6 @@ th{background:#F7F9FC;color:var(--muted);font-size:11px;font-weight:600;letter-s
 td{border-color:var(--line-2)}
 tr:hover td{background:#F6F9FE}
 
-/* tabs on a client */
-.ctabs .ctab:not(.x){border-radius:999px!important;font-weight:500}
-.ctab.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(16,24,40,.08)}
 
 /* new-audit card: order picker, run bar, tucked-away details */
 .scanform{padding:22px 26px}
