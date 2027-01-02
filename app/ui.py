@@ -1066,30 +1066,23 @@ button:not(.alt):not(.del):not(.ghost):not(.tg):not([type=button]):hover,.btn:no
 .combo .olist a b{font-weight:500}
 #gscsel,#ga4sel,#gtmsel{display:none}
 
-/* 1/2: tech look. Dark hero like the launcher's cocktail mode, Lighthouse-style mini rings */
-.hero2{position:relative;margin:0 0 18px;padding:18px;border-radius:20px;overflow:visible;
- background:radial-gradient(520px 300px at 92% -10%,rgba(241,180,52,.38),transparent 70%),
-  radial-gradient(700px 480px at 110% 60%,rgba(120,40,110,.75),transparent 72%),
-  radial-gradient(600px 420px at -5% 110%,rgba(0,102,179,.65),transparent 70%),#002D58;
- box-shadow:0 18px 40px -18px rgba(0,45,88,.55)}
-.hero2:before{content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;opacity:.5;
- background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
- background-size:28px 28px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
-.hero2>*{position:relative}
-.hero2 .tiers{margin:0 0 14px}
-.hero2 .tier{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);box-shadow:none;color:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.hero2 .tier b{color:#fff;font:500 28px/1.2 Jost,Poppins,sans-serif;letter-spacing:-.01em}
-.hero2 .tier>svg{stroke:#fff;opacity:.18}
-.hero2 .tier:hover{background:rgba(255,255,255,.11)}
-.hero2 .tier:hover>svg{stroke:var(--gold);opacity:.7}
-.hero2 .tier.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 24px -6px rgba(241,180,52,.6)}
+/* 1/2: tiles match the Categories page: white pill, tinted icon circle, light number */
+.hero2{margin:0 0 16px}
+.hero2 .tiers{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 14px}
+.hero2 .tier{flex:1 1 200px;display:flex;align-items:center;gap:12px;padding:10px 18px 10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:none;overflow:visible;color:var(--navy);font-weight:600;font-size:13px}
+.hero2 .tier>svg{position:static;order:0;flex:none;width:36px;height:36px;padding:8px;box-sizing:border-box;border-radius:50%;background:color-mix(in srgb,var(--tc) 13%,#fff);stroke:var(--tc);stroke-width:1.8;opacity:1;transform:none}
+.hero2 .tier b{order:1;display:inline;font:300 28px/1 Jost,Poppins,sans-serif;color:var(--navy)}
+.hero2 .tier span{order:2}
+.hero2 .tier:hover{border-color:#C9D3DF;box-shadow:none}
+.hero2 .tier:hover>svg{opacity:1;transform:none;stroke:var(--tc)}
+.hero2 .tier.on{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.hero2 .tier.on>svg{background:var(--navy);stroke:#fff}
 .hero2 .scanform{background:transparent;box-shadow:none;padding:0;margin:0}
 .hero2 .scanform:hover{box-shadow:none}
-.hero2 .opick{height:54px;background:#fff;color:var(--blue);box-shadow:0 8px 28px -8px rgba(0,0,0,.45),0 0 0 4px rgba(255,255,255,.08)}
-.hero2 .opick input{font-size:15px}
+.hero2 .opick{height:48px;background:#fff;color:var(--blue);border:1px solid var(--line);box-shadow:none}
 .hero2 .scanform.open .opick{margin-bottom:12px}
-.hero2 .scanrest{background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 12px 32px -12px rgba(0,0,0,.4)}
-.hero2 .olist{top:60px}
+.hero2 .scanrest{background:#fff;border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.hero2 .olist{top:54px}
 .minis{display:flex;gap:12px;align-items:center}
 .mini{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);cursor:default}
 .mini i{font-style:normal}

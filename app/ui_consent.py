@@ -488,25 +488,24 @@ _PAGE_CSS = ("<style>"
              # as a set you can take in at once. Three columns fit the whole
              # work order above the fold and give each sentence a comfortable
              # measure instead of a 200-character line.
-             ".vissues{display:grid;gap:10px;margin-top:9px;align-items:start;"
-             "grid-template-columns:repeat(3,minmax(0,1fr))}"
-             "@media (max-width:1080px){.vissues{"
-             "grid-template-columns:repeat(2,minmax(0,1fr))}}"
-             "@media (max-width:720px){.vissues{grid-template-columns:1fr}}"
-             ".vi{border:1px solid var(--line);border-left:4px solid "
-             "var(--line-2);border-radius:9px;background:#fff;padding:0;"
-             "display:flex;flex-direction:column;height:100%}"
-             ".vi--bad{border-left-color:var(--critical)}"
-             ".vi--warn{border-left-color:var(--gold)}"
-             ".vi--info{border-left-color:var(--blue)}"
+             ".vissues{margin-top:9px;background:#fff;border-radius:16px;"
+             "box-shadow:var(--shadow);overflow:hidden;counter-reset:vi}"
+             ".vi{position:relative;padding:0 0 0 58px;border-top:1px solid var(--line-2);"
+             "counter-increment:vi;--vc:var(--blue)}"
+             ".vi:first-child{border-top:0}"
+             ".vi::before{content:counter(vi);position:absolute;left:18px;top:15px;"
+             "width:26px;height:26px;border-radius:50%;display:flex;align-items:center;"
+             "justify-content:center;font:600 12.5px Poppins,sans-serif;color:var(--vc);"
+             "background:color-mix(in srgb,var(--vc) 13%,#fff)}"
+             ".vi--bad{--vc:var(--critical)}"
+             ".vi--warn{--vc:#B7791F}"
              # The owner badge sat to the RIGHT of the text, which works on a
              # full-width row and strands it in a card. It goes above the
              # title now: who owns this is the first thing to know about an
              # item, and it is the only part of the card that is the same
              # shape every time, so it reads as a column when they line up.
-             ".vi-h{display:flex;flex-direction:column;align-items:flex-start;"
-             "gap:0;padding:11px 14px;flex:1 1 auto}"
-             ".vi-h .vown{margin-bottom:7px}"
+             ".vi-h{display:flex;align-items:flex-start;gap:14px;padding:14px 18px 4px 0}"
+             ".vi-h .vown{order:2;flex:none;margin-top:2px}"
              ".vi-x{min-width:0;width:100%}"
              ".vi-t{font-size:14.5px;font-weight:700;line-height:1.35;"
              "color:var(--ink);text-wrap:balance}"
@@ -515,7 +514,7 @@ _PAGE_CSS = ("<style>"
              ".vi-w{font-size:13px;line-height:1.55;margin-top:6px;"
              "color:var(--ink)}"
              ".vi-w b{font-weight:700}"
-             ".vi-d{margin:0 14px 11px;font-size:12.5px;flex:none}"
+             ".vi-d{margin:0 18px 12px 0;font-size:12.5px}"
              ".vi-d > summary{cursor:pointer;color:var(--blue);"
              "font-weight:600;list-style:none;padding:2px 0}"
              ".vi-d > summary::-webkit-details-marker{display:none}"
@@ -575,15 +574,27 @@ _PAGE_CSS = ("<style>"
              "background:var(--bg-2);font-size:11.5px;color:var(--muted);"
              "line-height:1.5}"
              ".csec h2{font-size:15px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink)}"
-             ".cfold{border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.05)}"
+             ".cfold{border-radius:14px;border-color:var(--line);box-shadow:none}"
              ".cfold > summary,.cfold-t{text-transform:none!important;letter-spacing:0!important;font-size:14px!important;font-weight:600!important;color:var(--ink)}"
-             ".vi{border-radius:12px}"
-             ".vown{font-size:10.5px;letter-spacing:.02em;text-transform:none;border-radius:999px;padding:2px 9px}"
-             ".vi-t{font-size:15px}"
-             ".vi-w{color:var(--ink2);padding-left:18px;position:relative}"
-             ".vi-w::before{content:'\\2192';position:absolute;left:0;color:var(--blue);font-weight:700}"
-             ".vi-dd .vi-s{margin:0 0 8px}"
-             ".stat .n{font-family:Jost,Poppins,sans-serif;font-weight:600}"
+             ".vown{font-size:11px;letter-spacing:0;text-transform:none;border-radius:999px;padding:3px 10px}"
+             ".vi-t{font-size:15px;font-weight:600}"
+             ".vi-w{color:var(--muted);margin-top:2px}"
+             ".vi-dd .vi-s{margin:0 0 8px;color:var(--ink2)}"
+             # header like the Categories title area
+             ".chd{display:flex;align-items:center;gap:10px;margin:4px 0 14px}"
+             ".chd-l{flex:1;min-width:0}"
+             ".chd-t{font:400 28px/1.2 Jost,Poppins,sans-serif;color:var(--navy)}"
+             ".chd-s{font-size:13px;color:var(--muted);margin-top:2px}"
+             ".chd-s a{color:var(--muted)}"
+             ".chd-v{font-weight:600;font-size:13px;padding:6px 14px;border-radius:999px;background:var(--soft);color:var(--blue)}"
+             ".chd-v--bad{background:#F9E7E5;color:#A6192E}.chd-v--ok{background:#E7F4ED;color:#1E7B46}.chd-v--hold{background:#FBF1D9;color:#8A5D05}"
+             # check pills like the Categories tiles
+             ".stats{display:flex;flex-wrap:wrap;gap:12px;background:none;box-shadow:none;padding:0;border-radius:0;overflow:visible;margin:0 0 6px}"
+             ".stat{flex:1 1 200px;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line)!important;border-radius:14px;padding:10px 16px}"
+             ".stat .si{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:15px;color:var(--muted);background:#EEF1F5}"
+             ".si--ok{color:#1E7B46;background:#E7F4ED}.si--bad{color:#A6192E;background:#F9E7E5}"
+             ".stat .n{font:300 24px/1.15 Jost,Poppins,sans-serif;color:var(--navy);letter-spacing:0}"
+             ".stat .k{font-size:12.5px;font-weight:600;color:var(--navy);margin-top:1px}"
              "</style>")
 
 
@@ -613,9 +624,11 @@ def _listy(items):
 def _tile(value, label, tip="", edge=None):
     """A `.stat` tile that can carry markup and a hover definition."""
     style = f" style='--edge:{edge}'" if edge else ""
-    dot = f"<b style='background:{edge}'></b>" if edge else ""
-    return (f"<div class='stat'{style}><div class='n'>{value}</div>"
-            f"<div class='k'>{dot}{label}{tip}</div></div>")
+    mark, kind = {"var(--good)": ("&#10003;", "ok"),
+                  "var(--critical)": ("&#10005;", "bad")}.get(edge, ("&ndash;", "na"))
+    return (f"<div class='stat'{style}><i class='si si--{kind}'>{mark}</i><div>"
+            f"<div class='n'>{value}</div>"
+            f"<div class='k'>{label}{tip}</div></div></div>")
 
 
 def _conv_urls(audit):
@@ -762,14 +775,13 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
         vkind = "ok"
     src = scan.get("source") or ""
     scanned = scan.get("scanned_at")
+    verdict = {"no_cmp": "No cookie banner", "bad": "Needs work",
+               "ok": "Looks good"}.get(scan.get("verdict"), verdict.capitalize())
     head = [
-        f"<div class='card'>"
-        f"<div style='display:flex;gap:9px;align-items:baseline;"
-        f"flex-wrap:wrap'>"
-        f"<b style='font-size:18px'>{e(client)}</b>"
-        f"<span class='sm' style='color:var(--ink2)'>{e(url)}</span>"
-        f"{_chip(verdict, vkind)}{_t('verdict')}"
-        f"</div>"]
+        f"<div class='chd'><div class='chd-l'>"
+        f"<div class='chd-t'>{e(client)}</div>"
+        f"<div class='chd-s'><a href='{e(url)}' target='_blank' rel='noopener'>"
+        f"{e(url.split('//')[-1].rstrip('/'))}</a>"]
     if basic:
         # A BASIC SCAN CANNOT PASS WHAT IT NEVER SAW, and the empty tables
         # below look exactly like clean ones.
@@ -777,17 +789,16 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
             "<div class='sm' style='color:#8a5d05;background:#fdf6ec;"
             "border-left:3px solid var(--gold);border-radius:8px;"
             "padding:8px 11px;margin-top:9px;line-height:1.5'>"
-            "This ran without a browser, so nothing below about banners, "
-            "Consent Mode or what fired before consent was tested. The empty "
-            "tables mean untested, not clean.</div>")
-    head.append(f"<div class='sm' style='color:var(--muted);margin-top:7px;"
-                f"font-size:12.5px'>"
-                f"Scanned {e(scanned) if scanned else _fmt_when(audit.get('completed_at'))}"
+            "Ran without a browser. Empty lists below mean untested, "
+            "not clean.</div>")
+    head.insert(1,
+                f" &middot; Scanned {e(scanned) if scanned else _fmt_when(audit.get('completed_at'))}"
                 f" &middot; {len(pages) or 1} "
                 f"{'page' if (len(pages) or 1) == 1 else 'pages'}"
                 + (" &middot; from your Chrome" if src == "extension"
                    else (" &middot; no browser" if basic else ""))
-                + f"</div></div>")
+                + f"</div></div><span class='chd-v chd-v--{vkind}'>{e(verdict)}</span>"
+                f"{_t('verdict')}</div>")
 
     # ------------------------------------------------------- the four answers
     #
@@ -826,21 +837,21 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     _GREY = "var(--line-2)"
 
     def _untested():
-        return "<span style='font-size:19px;color:var(--muted)'>not tested</span>"
+        return "Not tested"
 
     tiles = [
         _tile(e(", ".join(c.get("name") or "?" for c in _cmps)[:34])
-              if _cmps else "<span style='color:var(--serious)'>none found</span>",
-              "consent platform", _t("cmp"),
+              if _cmps else "None",
+              "Banner tool", _t("cmp"),
               _GREEN if _cmps else _RED),
-        _tile("yes" if scan.get("banner_visible") is True else
-              ("no" if scan.get("banner_visible") is False else _untested()),
-              "banner on load",
+        _tile("Yes" if scan.get("banner_visible") is True else
+              ("No" if scan.get("banner_visible") is False else _untested()),
+              "Banner shows up",
               _t("banner"),
               _GREEN if scan.get("banner_visible") is True else
               (_RED if scan.get("banner_visible") is False else _GREY)),
         _tile(_untested() if basic else e(len(_pre_real)),
-              "fired before consent", _t("pre_consent"),
+              "Tracking before OK", _t("pre_consent"),
               _GREY if basic else (_RED if _pre_real else _GREEN)),
         # NO BANNER IS NOT "NOT TESTED".
         #
@@ -849,9 +860,8 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
         # close, which is how the re-run panel ended up being offered on a
         # scan that had nothing left to find. Name the reason instead.
         _tile(e(len(_rej)) if scan.get("reject_tested")
-              else ("<span style='font-size:19px;color:var(--muted)'>"
-                    "no reject button</span>" if _no_cmp else _untested()),
-              "fired after Reject", _t("reject"),
+              else ("No button" if _no_cmp else _untested()),
+              "Tracking after No", _t("reject"),
               (_RED if _rej else _GREEN) if scan.get("reject_tested")
               else _GREY),
     ]
@@ -914,8 +924,8 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     bought = {str(x) for x in (want.get("products") or [])}
     _impl = str(want.get("implementation") or "").lower()
     _ours = ("vici" in _impl or _impl == "gtm")
-    VICI = "<span class='vown vown--vici'>Vici does this</span>"
-    CLIENT = "<span class='vown vown--client'>Client does this</span>"
+    VICI = "<span class='vown vown--vici'>Vici</span>"
+    CLIENT = "<span class='vown vown--client'>Client</span>"
     _owner = VICI if _ours else CLIENT
     _issues = []
 
@@ -1193,6 +1203,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
             "<div class='vi-none'><b>Nothing to fix.</b></div>"))
 
     # ------------------------------------------------------- CMP + container
+    parts.append("<div class='csec'><h2>The details</h2></div>")
     cmp_rows = []
     for c in (scan.get("cmps") or []):
         ev = c.get("evidence") or []
@@ -1207,7 +1218,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                f"and {len(ev) - 6} more</div>" if len(ev) > 6 else "")])
     if cmp_rows:
         parts.append(_sec(
-            "Consent platform", _rows([f"CMP{_t('cmp')}",
+            "Cookie banner", _rows([f"CMP{_t('cmp')}",
                                        f"GTM event{_t('gtm_event')}",
                                        "Matched on"], cmp_rows,
                                       ["26%", "26%", "48%"]),
@@ -1217,7 +1228,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
             count=e(", ".join(c.get("name") or "?" for c in _cmps))))
     else:
         parts.append(_sec(
-            "Consent platform",
+            "Cookie banner",
             "<div class='card'><b>No recognized consent platform.</b>"
             "<div class='sm' style='color:var(--ink2);margin-top:6px'>"
             "Either there is none, or the banner is custom-built and carries "
@@ -1385,7 +1396,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     _mismatch = bool(_seen and not _classified
                      and (scan.get("gtm") or {}).get("found"))
     parts.append(_sec(
-        "Container and configuration",
+        "Tag Manager setup",
         _rows(["", "State", "Detail"], cfg_rows, ["30%", "16%", "54%"])
         + f"<div class='card' style='margin-top:10px;display:flex;"
           f"align-items:center;flex-wrap:wrap;gap:6px 0'>"
@@ -1505,7 +1516,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                     f"have no per-tag consent check, so the defaults do not "
                     f"gate them.</div>")
         parts.append(_sec(
-            "Container configuration",
+            "Tag Manager setup",
             "".join(_ccards) + _cm_note,
             "The published configuration, read through the Tag Manager API — "
             "what is set up, as against what the page was observed doing.",
@@ -1541,7 +1552,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                            if tested else "not tested"))
 
     parts.append(fired(
-        "Fired before consent", pre, not basic,
+        "Tracking before they say OK", pre, not basic,
         "Read the badge, not the row count — an expected cookieless ping sits "
         "in the same list as a real ungated fire.",
         "Not tested: this scan ran without a browser, so nothing was watched "
@@ -1555,7 +1566,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                   "Not tested: a consent platform was found but the scan "
                   "could not locate a Reject control on its banner.")
     _rej_block = fired(
-        "Fired after Reject", scan.get("post_reject") or [],
+        "Tracking after they say no", scan.get("post_reject") or [],
         scan.get("reject_tested"),
         "A reject button that changes nothing is worse than none — it "
         "documents the intent to honor a choice that was not honored.",
@@ -1574,7 +1585,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     # stop, and each was taking a full-width block of a wide screen to say
     # four things — so the two halves of one question sat a screen apart.
     _gpc_block = fired(
-        "Fired despite Global Privacy Control", scan.get("gpc_fires") or [],
+        "Tracking that ignores their opt-out", scan.get("gpc_fires") or [],
         scan.get("gpc_tested"),
         "Twelve states require GPC to be honored as an opt-out, and no "
         "banner click is involved.", gpc_why, tip="gpc")
@@ -1602,7 +1613,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
         # sections that carry a problem, and this is the section where nothing
         # is wrong.
         parts.append(_sec(
-            "Fired only after consent",
+            "Tracking that waits for OK",
             "<div class='card'><div style='display:flex;gap:8px;"
             "flex-wrap:wrap'>"
             + "".join(
@@ -1701,7 +1712,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                 f"matching it is in the page source or the published "
                 f"container.</div></li></ul></div>")
         parts.append(_sec(
-            "Product pixels",
+            "Pixels for what they bought",
             "".join(cards),
             "Starts from what was bought, so a pixel they pay for that never "
             "fires is visible — a scan that only reports what it found cannot "
@@ -1793,12 +1804,12 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                  + (f"no state law for {e(', '.join(_unchecked))} &middot; "
                     if _unchecked else "")
                  + f"Law map last reviewed {e(_REV)} &middot; not legal advice")
-        parts.append(_sec("State privacy law",
+        parts.append(_sec("State laws",
                           f"<div class='vlaws'>{''.join(cards)}</div>",
                           _note, tip="state"))
     elif want.get("states"):
         parts.append(_sec(
-            "State privacy law",
+            "State laws",
             f"<div class='card'>No per-state results were recorded for "
             f"{e(', '.join(want['states']))}.</div>"))
 
