@@ -644,15 +644,11 @@ def main():
                 if w["text"].startswith(prefix):
                     return round(w["x0"], 1)
             return None
-        head_x = _x("Comprehensive")     # a heading paragraph
-        cell_x = _x("Prepared")          # a full-measure table's first cell
-        client_x = _x("Alignment")       # the h2
-        check("the cover table starts where the headings start",
-              head_x is not None and cell_x is not None
-              and abs(head_x - cell_x) < 1.5, f"{head_x} vs {cell_x}")
-        check("and so does the client name",
-              client_x is not None and abs(client_x - cell_x) < 1.5,
-              f"{client_x} vs {cell_x}")
+        head_x = _x("Issues")            # a heading paragraph under the cover card
+        client_x = _x("Alignment")       # client name, inside the header card
+        check("the cover card starts where the headings start",
+              head_x is not None and client_x is not None
+              and abs((client_x - 16) - head_x) < 1.5, f"{head_x} vs {client_x}")
     except ImportError:
         print("  SKIP  pdfplumber not installed")
 

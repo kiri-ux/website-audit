@@ -675,15 +675,16 @@ class _Doc(BaseDocTemplate):
 # text, the two light steps take dark text, and the ordinal reading survives
 # because the BACKGROUND still runs dark to light.
 # ---------------------------------------------------------------------------
+# kiri 1/2: same pill colors as the scanner pages.
 SEV_PILL = {
-    "Critical":    (colors.HexColor("#002D58"), colors.white),
-    "High":        (colors.HexColor("#0066B3"), colors.white),
-    "Medium":      (colors.HexColor("#E6F0F7"), colors.HexColor("#004E88")),
-    "Low":         (colors.HexColor("#F2F7FB"), colors.HexColor("#0066B3")),
+    "Critical":    (colors.HexColor("#FBE4E7"), colors.HexColor("#A6192E")),
+    "High":        (colors.HexColor("#FDEBDD"), colors.HexColor("#B4511E")),
+    "Medium":      (colors.HexColor("#FDF3DC"), colors.HexColor("#8A5A00")),
+    "Low":         (colors.HexColor("#EEF1F5"), colors.HexColor("#5B6678")),
     "Opportunity": (colors.HexColor("#E9E9E9"), colors.HexColor("#4A5461")),
 }
-ORD_PHASE = [colors.HexColor("#002D58"), colors.HexColor("#0066B3"),
-             colors.HexColor("#4D94CB")]
+ORD_PHASE = [colors.HexColor("#C0392B"), colors.HexColor("#E0A21B"),
+             colors.HexColor("#1C4C7E")]
 
 STATUS_PILL = {
     "Pass":            (colors.HexColor("#E4F1E8"), colors.HexColor("#1E7A45")),
@@ -787,6 +788,115 @@ def _pill(label, palette, S, width=0.82 * inch):
     # under every finding heading looked nudged out of line with it.
     t.hAlign = "LEFT"
     return t
+
+
+# ---- header card (kiri 1/2) -------------------------------------------------
+# The scanner's Order Details look on paper: a dark blue bar with the document
+# name and a gold line, then one white card with the client, one meta line and
+# four status cells with tinted circles.
+NAVY_BAR = colors.HexColor("#1C4C7E")
+_HC_KIND = {"ok": ("#DDF3E6", "#1E8A4C", "#1E6B3F"), "bad": ("#FBE4E7", "#C0392B", "#A6192E"),
+            "mid": ("#FDF3DC", "#A16207", "#8A5A00"), "na": ("#EEF1F5", "#7B8696", "#0b2545")}
+
+
+class HeaderCard(Flowable):
+    def __init__(self, title, client, meta_line, score, rating, cells, width=6.6 * inch):
+        super().__init__()
+        self.title, self.client, self.meta_line = title, client, meta_line
+        self.score, self.rating, self.cells, self.w = score, rating, cells, width
+        self.bar_h, self.top_h, self.cell_h = 26, 50, 48
+        self.height = self.bar_h + self.top_h + self.cell_h
+
+    def wrap(self, aw, ah):
+        return self.w, self.height
+
+    def _glyph(self, c, kind, x, y, r, col):
+        c.setStrokeColor(colors.HexColor(col)); c.setLineWidth(1.6); c.setLineCap(1); c.setLineJoin(1)
+        if kind == "check":
+            p = c.beginPath(); p.moveTo(x - r * .45, y); p.lineTo(x - r * .1, y - r * .35); p.lineTo(x + r * .5, y + r * .35)
+            c.drawPath(p, stroke=1, fill=0)
+        elif kind == "x":
+            c.line(x - r * .35, y - r * .35, x + r * .35, y + r * .35); c.line(x - r * .35, y + r * .35, x + r * .35, y - r * .35)
+        elif kind == "eye":
+            c.ellipse(x - r * .55, y - r * .3, x + r * .55, y + r * .3, stroke=1, fill=0); c.circle(x, y, r * .14, stroke=1, fill=0)
+        else:  # page
+            c.rect(x - r * .32, y - r * .42, r * .64, r * .84, stroke=1, fill=0)
+            c.line(x - r * .15, y + r * .12, x + r * .15, y + r * .12); c.line(x - r * .15, y - r * .1, x + r * .15, y - r * .1)
+
+    def draw(self):
+        c, w = self.canv, self.w
+        H = self.height
+        c.saveState()
+        # card body
+        c.setFillColor(colors.white); c.setStrokeColor(LINE); c.setLineWidth(.6)
+        c.roundRect(0, 0, w, H - 4, 10, stroke=1, fill=1)
+        # bar
+        c.setFillColor(NAVY_BAR)
+        c.roundRect(0, H - self.bar_h, w, self.bar_h, 10, stroke=0, fill=1)
+        c.rect(0, H - self.bar_h, w, self.bar_h / 2, stroke=0, fill=1)
+        c.setFillColor(colors.white); c.setFont(_fonts.BOLD, 9.5)
+        c.drawCentredString(w / 2, H - self.bar_h + 9.5, self.title)
+        tw = c.stringWidth(self.title, _fonts.BOLD, 9.5)
+        c.setFillColor(GOLD); c.rect(w / 2 - tw / 2 - 14, H - self.bar_h, tw + 28, 2.2, stroke=0, fill=1)
+        # top row
+        y0 = self.cell_h
+        c.setFillColor(colors.HexColor("#F5F8FC")); c.rect(.3, y0, w - .6, self.top_h, stroke=0, fill=1)
+        c.setFillColor(colors.HexColor("#0b2545")); c.setFont(_fonts.HEAD_BOLD, 19)
+        c.drawString(16, y0 + 24, self.client[:60])
+        c.setFillColor(colors.HexColor("#5B6678")); c.setFont(_fonts.BODY, 8)
+        c.drawString(16, y0 + 10, self.meta_line[:140])
+        c.setStrokeColor(LINE); c.setLineWidth(.6); c.line(0, y0, w, y0)
+        # cells
+        n = len(self.cells) + 1
+        cw = w / n
+        for i in range(n):
+            x = i * cw
+            if i:
+                c.setStrokeColor(LINE); c.line(x, 8, x, self.cell_h - 8)
+            cx, cy, r = x + 26, self.cell_h / 2, 13
+            if i == 0:
+                sc = self.score
+                band = "na" if sc is None else "ok" if sc >= 75 else "mid" if sc >= 40 else "bad"
+                bg, fg, tx = _HC_KIND[band]
+                c.setStrokeColor(colors.HexColor("#EEF1F5")); c.setLineWidth(3.2); c.circle(cx, cy, r, stroke=1, fill=0)
+                if sc is not None:
+                    c.setStrokeColor(colors.HexColor(fg)); c.setLineCap(1)
+                    p = c.beginPath(); p.arc(cx - r, cy - r, cx + r, cy + r, 90, -360 * max(0, min(100, sc)) / 100)
+                    c.drawPath(p, stroke=1, fill=0)
+                c.setFillColor(colors.HexColor("#0b2545")); c.setFont(_fonts.BOLD, 9)
+                c.drawCentredString(cx, cy - 3.2, "-" if sc is None else str(sc))
+                label, value = "Score", self.rating or "Not scored"
+            else:
+                label, value, kind, icon = self.cells[i - 1]
+                bg, fg, tx = _HC_KIND[kind]
+                c.setFillColor(colors.HexColor(bg)); c.circle(cx, cy, r, stroke=0, fill=1)
+                self._glyph(c, icon, cx, cy, r, fg)
+            c.setFillColor(colors.HexColor("#7B8696")); c.setFont(_fonts.BODY, 7.2)
+            c.drawString(x + 46, cy + 4, label)
+            fs, room = 11.5, cw - 52
+            while fs > 7 and c.stringWidth(str(value), _fonts.BOLD, fs) > room:
+                fs -= .5
+            c.setFillColor(colors.HexColor(tx)); c.setFont(_fonts.BOLD, fs)
+            c.drawString(x + 46, cy - 9, str(value))
+        c.restoreState()
+
+
+def _header_card(title, meta, scores, findings):
+    from collections import Counter as _C
+    st = _C(f.get("status") for f in findings.values())
+    o = scores.get("overall", {}) or {}
+    host = re.sub(r"^https?://(www\.)?", "", str(meta.get("url") or "")).rstrip("/")
+    pages = meta.get("pages_crawled") or 0
+    line = "   \u2022   ".join(x for x in (host, _us_date(meta.get("generated")),
+                                          f"{pages} page{'' if pages == 1 else 's'}",
+                                          f"{meta.get('coverage')} checks" if meta.get("coverage") else "") if x)
+    tofix = st.get("Fail", 0) + st.get("Not Implemented", 0)
+    cells = [("Passing", st.get("Pass", 0), "ok" if st.get("Pass") else "na", "check"),
+             ("To fix", tofix, "bad" if tofix else "ok", "x"),
+             ("Worth a look", st.get("Warning", 0), "mid" if st.get("Warning") else "na", "eye")]
+    return HeaderCard(title, str(meta.get("client") or ""), line,
+                      o.get("score"), _dashes(str(o.get("rating") or "")) if o.get("score") is not None else "Not scored",
+                      cells)
 
 
 def _kv_table(rows, w1=1.7, w2=4.9):
@@ -3054,21 +3164,7 @@ def build_snapshot(meta: dict, scores: dict, findings: dict, catalog: dict,
             story.append(Spacer(1, 10))
         except Exception:  # noqa: BLE001
             pass
-    story.append(Paragraph("SEO &amp; AI Search Snapshot", S["h1"]))
-    story.append(GradRule(width=6.6 * inch, height=4.0, space_after=2,
-                          space_before=8))
-    story.append(Paragraph(_p(meta.get("client", "")), S["h2"]))
-    story.append(Spacer(1, 6))
-    story.append(_kv_table([
-        [Paragraph("<b>Website</b>", S["cell"]),
-         Paragraph(_p(meta.get("url")), S["cell"])],
-        [Paragraph("<b>Audit date</b>", S["cell"]),
-         Paragraph(_us_date(meta.get("generated")), S["cell"])],
-        [Paragraph("<b>Pages analyzed</b>", S["cell"]),
-         Paragraph(_p(meta.get("pages_crawled")), S["cell"])],
-        [Paragraph("<b>Checks evaluated</b>", S["cell"]),
-         Paragraph(_p(meta.get("coverage")), S["cell"])],
-    ]))
+    story.append(_header_card("SEO & AI Search Snapshot", meta, scores, findings))
     story.append(Spacer(1, 6))
     # THE SITE ITSELF, ON THE FIRST PAGE.
     #
@@ -3085,24 +3181,6 @@ def build_snapshot(meta: dict, scores: dict, findings: dict, catalog: dict,
     _sev = _severity_counts(findings)
     _open = sum(_sev.values())
     _urgent = _sev.get("Critical", 0) + _sev.get("High", 0)
-    _hero = Table([[
-        ScoreGauge(o.get("score"), _p(o.get("rating", "Not Assessed"))),
-        Paragraph(
-            f"<font size=15 color='#0b0b0b'><b>{_open}</b></font>"
-            f"<font size=8.5 color='#52514e'> open issues, of which </font>"
-            f"<font size=15 color='#0b0b0b'><b>{_urgent}</b></font>"
-            f"<font size=8.5 color='#52514e'> are Critical or High and should "
-            f"be resolved within 30 days.</font>", S["small"])]],
-        colWidths=[2.0 * inch, 4.6 * inch])
-    _hero.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 0),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-        ("TOPPADDING", (0, 0), (-1, -1), 0),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
-    story.append(_hero)
-    story.append(Spacer(1, 12))
-
     # ---- the summary, minus the strengths grid ---------------------------
     #
     # The overview and the headline are the two paragraphs that carry the
@@ -3315,27 +3393,8 @@ def build_pdf(meta: dict, scores: dict, findings: dict, catalog: dict,
             story.append(Spacer(1, 10))
         except Exception:
             pass
-    story.append(Paragraph("Comprehensive SEO &amp; AI Search Audit",
-                           S["h1"]))
-    # The cover's rule is the widest one in the document and the only one that
-    # runs the full measure. Every later section gets a short version of the
-    # same mark, so the reader learns it here.
-    story.append(GradRule(width=6.6 * inch, height=4.0, space_after=2,
-                          space_before=8))
-    story.append(Paragraph(_p(meta.get("client", "")), S["h2"]))
-    story.append(Spacer(1, 4))
+    story.append(_header_card("SEO & AI Search Audit", meta, scores, findings))
     analyst = meta.get("analyst") or {}
-    story.append(_kv_table([
-        [Paragraph("<b>Prepared by</b>", S["cell"]),
-         Paragraph(_p(analyst.get("firm") or "Vici"), S["cell"])],
-        [Paragraph("<b>Website</b>", S["cell"]), Paragraph(_p(meta.get("url")), S["cell"])],
-        [Paragraph("<b>Audit date</b>", S["cell"]),
-         Paragraph(_us_date(meta.get("generated")), S["cell"])],
-        [Paragraph("<b>Pages analyzed</b>", S["cell"]),
-         Paragraph(_p(meta.get("pages_crawled")), S["cell"])],
-        [Paragraph("<b>Checks evaluated</b>", S["cell"]),
-         Paragraph(_p(meta.get("coverage")), S["cell"])],
-    ]))
     story.append(Spacer(1, 14))
 
     # ---- what we understand about the business ---------------------------
@@ -3410,115 +3469,6 @@ def build_pdf(meta: dict, scores: dict, findings: dict, catalog: dict,
     cov = _coverage_counts(findings, catalog)
     open_issues = sum(sev_counts.values())
     urgent = sev_counts.get("Critical", 0) + sev_counts.get("High", 0)
-
-    hero = Table([[
-        ScoreGauge(o.get("score"), _p(o.get("rating", "Not Assessed"))),
-        Paragraph(
-            # The score needs no caption. "The average of the areas we could
-            # score" explains a mechanism nobody asked about, in a voice that
-            # apologises for the number — and it sat directly above the two
-            # figures that actually matter.
-            ("<b>No overall score.</b> We couldn't assess enough areas to give "
-             "you a number worth quoting. The areas below still stand on their "
-             "own.<br/><br/>"
-             if o.get("score") is None else "")
-            + f"<font size=15 color='#0b0b0b'><b>{open_issues}</b></font>"
-              f"<font size=8.5 color='#52514e'> open issues, of which </font>"
-              f"<font size=15 color='#0b0b0b'><b>{urgent}</b></font>"
-              f"<font size=8.5 color='#52514e'> are Critical or High and should "
-              f"be resolved within 30 days.</font>"
-              # WAS: "We measured 269 of 322 checks directly." A client reads
-              # that as a report that did not finish. The 53 it does not
-              # mention are checks Google exposes through no API, plus the
-              # ones that do not apply to this site — neither is a gap in the
-              # work, and neither is explainable in half a sentence beside a
-              # score. The Audit Coverage bar below says it properly, with a
-              # legend that separates the two.
-              ,
-            S["small"])]],
-        colWidths=[2.0 * inch, 4.6 * inch])
-    hero.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("BACKGROUND", (0, 0), (-1, -1), SURFACE),
-        ("BOX", (0, 0), (-1, -1), 0.5, LINE),
-        ("LEFTPADDING", (0, 0), (-1, -1), 12), ("RIGHTPADDING", (0, 0), (-1, -1), 12),
-        ("TOPPADDING", (0, 0), (-1, -1), 12), ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
-    ]))
-    # A flush gradient cap on the panel. Untapered and full-measure, so it
-    # reads as the panel's own top edge rather than as a rule floating above
-    # it — the tapered version left a visible gap at the right-hand corner.
-    story.append(GradRule(width=6.6 * inch, height=3.0, taper=False))
-    story.append(hero)
-    story.append(Spacer(1, 12))
-
-    # ---- at a glance ----------------------------------------------------
-    # The tile strip from the operator dashboard, which reads faster than any
-    # of the charts under it: five whole numbers, no ratios to decode, the
-    # shape of the whole audit in one line. It answers "how did we do" before
-    # the reader has to interpret a bar.
-    from collections import Counter as _C
-    _st = _C(f.get("status") for f in findings.values())
-    # "Need your access" came off this strip. It is an internal fact — a count
-    # of what WE could not read — and putting it beside Passing and Failing
-    # invited the client to read it as a fifth score. The rows it counts still
-    # say so individually, where the reader can see which check and why.
-    tiles = [(_st.get("Pass", 0), "Passing"),
-             (_st.get("Fail", 0) + _st.get("Not Implemented", 0), "Failing"),
-             (_st.get("Warning", 0), "Worth a look"),
-             (meta.get("pages_crawled") or 0, "Pages reviewed")]
-    # A style of its own. Setting the size with an inline <font> tag leaves the
-    # PARAGRAPH's leading at the 11pt the cell style carries, so 19pt digits
-    # overflowed their row and the labels printed on top of the numbers.
-    big = ParagraphStyle("glance", parent=S["cell"], fontSize=19, leading=21)
-    # Separate rounded cards, one per number, the way the dashboard draws them.
-    # The first attempt was one long box with hairlines between the tiles, on
-    # the theory that five borders spend more ink on chrome than on numbers.
-    # Next to the dashboard it just looked like a table that had lost its
-    # header — the rounded card is what makes a figure read as a tile.
-    def _tile(v, l):
-        t = Table([[Paragraph(f"<b>{v}</b>", big)],
-                   [Paragraph(f"<font size=7.5 color='#52514e'>{l}</font>",
-                              S["cell"])]],
-                  # 8pt of top padding plus 21pt of leading needs 0.41in; at
-                  # 0.30 the label row drew straight through the digits.
-                  rowHeights=[0.42 * inch, 0.20 * inch])
-        t.setStyle(TableStyle([
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("BACKGROUND", (0, 0), (-1, -1), SURFACE),
-            ("ROUNDEDCORNERS", [5, 5, 5, 5]),
-            ("BOX", (0, 0), (-1, -1), 0.5, LINE),
-            ("LEFTPADDING", (0, 0), (-1, -1), 9),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, 0), 8),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 0),
-            ("TOPPADDING", (0, 1), (-1, 1), 0),
-            ("BOTTOMPADDING", (0, 1), (-1, 1), 8),
-        ]))
-        return t
-
-    # Widths in INCHES until the final multiply. Mixing the two — a gap already
-    # converted to points, then multiplied by inch again — produced columns
-    # wider than the frame and a negative available width inside a cell, which
-    # reportlab reports as a TypeError from deep inside its own error handler.
-    gap_in = 0.07
-    w_in = (6.55 - gap_in * (len(tiles) - 1)) / len(tiles)
-    cells, widths = [], []
-    for i, (v, l) in enumerate(tiles):
-        if i:
-            cells.append("")
-            widths.append(gap_in * inch)
-        cells.append(_tile(v, l))
-        widths.append(w_in * inch)
-    glance = Table([cells], colWidths=widths)
-    glance.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 0),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-        ("TOPPADDING", (0, 0), (-1, -1), 0),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
-    ]))
-    story.append(glance)
-    story.append(Spacer(1, 14))
 
     # ---- severity distribution + coverage, side by side -----------------
     left = [Paragraph("Issues by Severity", S["h3"]),
