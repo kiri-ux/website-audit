@@ -395,17 +395,38 @@ def get_audit(audit_id, partner_id=None) -> dict | None:
         return dict(zip(cols, r))
 
 
-def list_audits(partner_id=None, limit=100) -> list:
-    sql = "SELECT * FROM audits"
-    args = []
+# Every column but `extras`, which holds screenshots and report material and can
+# run to megabytes a row. Lists never read it; get_audit does. Read once from the
+# table itself, so columns added by MIGRATIONS come along.
+_LIST_COLS = None
+
+
+def _list_cols(cur) -> str:
+    global _LIST_COLS
+    if _LIST_COLS is None:
+        cur.execute("SELECT * FROM audits LIMIT 0")
+        _LIST_COLS = ",".join(d[0] for d in cur.description if d[0] != "extras")
+    return _LIST_COLS
+
+
+def list_audits(partner_id=None, limit=100, url=None) -> list:
+    """Newest first, without `extras`. `url` keeps only runs of that site."""
+    sql = "SELECT {cols} FROM audits"
+    args, where = [], []
     if partner_id:
-        sql += " WHERE partner_id=?"
+        where.append("partner_id=?")
         args.append(partner_id)
+    if url:
+        u = str(url).rstrip("/").lower()
+        where.append("LOWER(target_url) IN (?,?)")
+        args += [u, u + "/"]
+    if where:
+        sql += " WHERE " + " AND ".join(where)
     sql += " ORDER BY created_at DESC LIMIT ?"
     args.append(limit)
     with conn() as c:
         cur = c.cursor()
-        cur.execute(_q(sql), tuple(args))
+        cur.execute(_q(sql.format(cols=_list_cols(cur))), tuple(args))
         cols = [d[0] for d in cur.description]
         return [dict(zip(cols, r)) for r in cur.fetchall()]
 

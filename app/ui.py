@@ -810,6 +810,8 @@ a{color:var(--blue)}
 .topbar{position:static;height:auto;background:transparent!important;border:0!important;box-shadow:none!important;
  padding:26px 34px 2px;margin-left:var(--rail)}
 .topbar:after,.topbar .burger{display:none}
+/* kiri 1/2: Jost for every header */
+h1,h2,h3,h4,h5,.otop-n,.cfold-t,.rcard>h3{font-family:Jost,Poppins,sans-serif!important}
 .topbar h1{font:400 30px/1.1 Jost,Poppins,sans-serif;color:var(--navy);letter-spacing:-.02em}
 .topbar h1 .spark{display:none}
 .pgsub{display:none}
@@ -1160,7 +1162,7 @@ def _shell(title, body, refresh=None, heading=None, crumbs=None, tab=None,
             f"{HEAD}"
             "<script>if(window.top!==window.self)document.documentElement.className+=' emb'</script>"
             "<link rel='preconnect' href='https://fonts.googleapis.com'>"
-            "<link href='https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap' rel='stylesheet'>"
+            "<link href='https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Poppins:wght@400;500;600;700&display=swap' rel='stylesheet'>"
             f"<title>{e(title)}</title><style>{CSS}</style>"
             # AFTER the shell's, so a page that brings its own stylesheet wins
             # for its own content. The chrome — rail, topbar, breadcrumb,

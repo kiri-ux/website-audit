@@ -133,7 +133,9 @@ def render_console(meta, sc, findings, catalog):
 # The consent page imports this too.
 HEAD_CSS = (
     ".ohd{margin:0 0 18px}.ohd .ctabs{border-radius:16px 16px 0 0;margin:0}"
-    ".ocard{background:#fff;border-radius:0 0 16px 16px;box-shadow:var(--shadow,0 1px 2px rgba(16,24,40,.05),0 8px 24px -8px rgba(16,24,40,.12));overflow:hidden}"
+    # overflow stays visible so the Other runs menu is not clipped (kiri 1/2)
+    ".ocard{background:#fff;border-radius:0 0 16px 16px;box-shadow:var(--shadow,0 1px 2px rgba(16,24,40,.05),0 8px 24px -8px rgba(16,24,40,.12))}"
+    ".ochk{border-radius:0 0 16px 16px;overflow:hidden}.ohd>.ocard:first-child .otop{border-radius:16px 16px 0 0}"
     ".ohd>.ocard:first-child{border-radius:16px}"
     ".otop .ract{float:right;margin:2px 0 0 12px}"
     ".otop{padding:18px 22px 16px;background:linear-gradient(180deg,#F5F8FC,#fff)}"
@@ -311,6 +313,7 @@ body{margin:0;background:var(--plane);color:var(--ink);
 header{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:30px}
 h1{font-size:25px;margin:0 0 6px;letter-spacing:-.02em}
 .sub{color:var(--ink2);font-size:14px}
+h1,h2,h3,h4,h5{font-family:Jost,Poppins,sans-serif}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);
  margin:40px 0 14px;font-weight:600}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
