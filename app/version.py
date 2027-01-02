@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2027.01.02-141"
-BUILD_NOTES = ("One search box per Google property, Account Map refreshes daily.")
+BUILD = "2027.01.02-142"
+BUILD_NOTES = ("Tech look: dark hero, mini score rings, errors and warnings, trend line.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where

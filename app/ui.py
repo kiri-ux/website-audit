@@ -1063,6 +1063,49 @@ button:not(.alt):not(.del):not(.ghost):not(.tg):not([type=button]):hover,.btn:no
 .combo .olist a.on{background:var(--soft)}
 .combo .olist a b{font-weight:500}
 #gscsel,#ga4sel,#gtmsel{display:none}
+
+/* 1/2: tech look. Dark hero like the launcher's cocktail mode, Lighthouse-style mini rings */
+.hero2{position:relative;margin:0 0 18px;padding:18px;border-radius:20px;overflow:visible;
+ background:radial-gradient(520px 300px at 92% -10%,rgba(241,180,52,.38),transparent 70%),
+  radial-gradient(700px 480px at 110% 60%,rgba(120,40,110,.75),transparent 72%),
+  radial-gradient(600px 420px at -5% 110%,rgba(0,102,179,.65),transparent 70%),#002D58;
+ box-shadow:0 18px 40px -18px rgba(0,45,88,.55)}
+.hero2:before{content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;opacity:.5;
+ background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+ background-size:28px 28px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.hero2>*{position:relative}
+.hero2 .tiers{margin:0 0 14px}
+.hero2 .tier{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);box-shadow:none;color:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hero2 .tier b{color:#fff;font:500 28px/1.2 Jost,Poppins,sans-serif;letter-spacing:-.01em}
+.hero2 .tier>svg{stroke:#fff;opacity:.18}
+.hero2 .tier:hover{background:rgba(255,255,255,.11)}
+.hero2 .tier:hover>svg{stroke:var(--gold);opacity:.7}
+.hero2 .tier.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 24px -6px rgba(241,180,52,.6)}
+.hero2 .scanform{background:transparent;box-shadow:none;padding:0;margin:0}
+.hero2 .scanform:hover{box-shadow:none}
+.hero2 .opick{height:54px;background:#fff;color:var(--blue);box-shadow:0 8px 28px -8px rgba(0,0,0,.45),0 0 0 4px rgba(255,255,255,.08)}
+.hero2 .opick input{font-size:15px}
+.hero2 .scanform.open .opick{margin-bottom:12px}
+.hero2 .scanrest{background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 12px 32px -12px rgba(0,0,0,.4)}
+.hero2 .olist{top:60px}
+.minis{display:flex;gap:12px;align-items:center}
+.mini{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);cursor:default}
+.mini i{font-style:normal}
+.mini .ring text{font:600 9px Poppins,sans-serif;fill:var(--navy)}
+.mini[data-band=good]{--seq:#1E7B46}.mini[data-band=mid]{--seq:#F1B434}.mini[data-band=bad]{--seq:#A6192E}
+.mtop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.cmid .cfix{margin-top:6px}
+.cnt{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;cursor:default}
+.cnt:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.cnt.cerr{background:#F4E3E6;color:#A6192E}.cnt.cwarn{background:#FCEED2;color:#8A5A00}
+.spark{color:var(--blue);flex:none;cursor:default}
+.live{display:flex;flex-direction:column;gap:6px;max-width:360px}
+.live span{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.lbar{height:6px;border-radius:999px;background:var(--fill);overflow:hidden;position:relative}
+.lbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#0066B3,#4D9AE8,#0066B3);background-size:200% 100%;animation:lbar 1.6s linear infinite}
+.lbar.indet i{width:30%!important;animation:lbarx 1.4s ease-in-out infinite}
+@keyframes lbar{to{background-position:-200% 0}}
+@keyframes lbarx{0%{margin-left:-30%}100%{margin-left:100%}}
 """
 
 
@@ -1411,14 +1454,54 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
     except Exception:  # noqa: BLE001
         _cat, _top_issues = {}, None
 
-    def _topfix(a):
+    def _insights(a):
+        """(top fix, errors, warnings) for a finished run. Errors are failing
+        Critical/High checks, warnings the other failing ones."""
         if not _top_issues or a["status"] != "ready":
+            return "", 0, 0
+        try:
+            f = db.get_findings(a["id"])
+            t = _top_issues(f, _cat, 1)
+        except Exception:  # noqa: BLE001
+            return "", 0, 0
+        bad = [x for c, x in f.items() if c in _cat and x["status"] in ("Fail", "Not Implemented", "Warning")]
+        errs = sum(1 for x in bad if x["severity"] in ("Critical", "High"))
+        return ((_cat.get(t[0][0]) or {}).get("checkpoint", "") if t else "",
+                errs, len(bad) - errs)
+
+    # Four scores in the Lighthouse style, averaged from the report's sections.
+    _CATS = (("SEO", ("TECH", "URL", "CANON", "ONP", "MOB", "SCHEMA", "HTML", "INTL", "SEC")),
+             ("AI search", ("GEO", "EEAT")), ("Speed", ("PERF",)), ("Consent", ("CONS",)))
+
+    def _cats(a):
+        if a["status"] != "ready":
             return ""
         try:
-            t = _top_issues(db.get_findings(a["id"]), _cat, 1)
+            secs = db.get_scores(a["id"])["sections"]
         except Exception:  # noqa: BLE001
             return ""
-        return (_cat.get(t[0][0]) or {}).get("checkpoint", "") if t else ""
+        out = []
+        for name, codes in _CATS:
+            v = [secs[c]["score"] for c in codes if c in secs and secs[c]["score"] is not None]
+            sc = round(sum(v) / len(v)) if v else None
+            out.append(f"<span class='mini' data-band='{_band(sc)}' data-tip='{name}: {sc if sc is not None else 'not scored'}'>"
+                       f"{_ring(sc, 26, 3)}<i>{name}</i></span>")
+        return "<div class='minis'>" + "".join(out) + "</div>"
+
+    def _spark(g):
+        pts = [h["overall_score"] for h in reversed(g["history"]) if h.get("overall_score") is not None]
+        if g["latest"]["overall_score"] is not None:
+            pts.append(g["latest"]["overall_score"])
+        if len(pts) < 2:
+            return ""
+        pts = pts[-8:]
+        w, hgt = 44, 16
+        lo, hi = min(pts), max(pts)
+        rng = max(hi - lo, 10)
+        xy = " ".join(f"{round(i * w / (len(pts) - 1), 1)},{round(hgt - 2 - ((v - lo) / rng) * (hgt - 4), 1)}"
+                      for i, v in enumerate(pts))
+        return (f"<svg class='spark' width='{w}' height='{hgt}' viewBox='0 0 {w} {hgt}' data-tip='Last {len(pts)} scores'>"
+                f"<polyline points='{xy}' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/></svg>")
 
     _RUNNING = ("queued", "crawling", "checking", "scoring")
 
@@ -1499,14 +1582,30 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
         if a["status"] == "needs_capture":
             mid = (f"<div class='blk'>{_MI['shield']}<span>The site blocked our server</span>"
                    f"<a class='btn sm' href='/audits/{a['id']}'>Finish in my browser</a></div>")
+        elif kind == "run":
+            opts = a.get("options") or {}
+            for _ in range(2):
+                if isinstance(opts, str):
+                    try:
+                        opts = _json.loads(opts)
+                    except Exception:  # noqa: BLE001
+                        opts = {}
+            tgt = int(opts.get("max_pages") or 0) if isinstance(opts, dict) else 0
+            pct, why = _progress_pct(a["status"], a.get("progress") or "",
+                                     a.get("pages_crawled") or 0, tgt, _conly_run(a))
+            mid = (f"<div class='live'><div class='lbar{' indet' if pct is None else ''}'>"
+                   f"<i style='width:{pct or 30}%'></i></div>"
+                   f"<span>{spin}{e(why or a['status'].replace('_', ' '))}</span></div>")
         elif kind != "ok":
             label = ("stalled" if dead else e(a["status"].replace("_", " ")))
             mid = (f"<span class='chip {'stop' if dead else STATUS_PILL.get(a['status'], '')}'>"
                    f"{spin}{label}</span>")
         else:
-            fix = _topfix(a)
-            mid = (f"<div class='cfix' data-tip='Top fix'>{IC_FIX}<span>{e(fix)}</span></div>"
-                   if fix else "")
+            fix, errs, warns = _insights(a)
+            counts = ((f"<span class='cnt cerr' data-tip='Errors'>{errs}</span>" if errs else "")
+                      + (f"<span class='cnt cwarn' data-tip='Warnings'>{warns}</span>" if warns else ""))
+            mid = (f"<div class='mtop'>{_cats(a)}{counts}</div>"
+                   + (f"<div class='cfix' data-tip='Top fix'>{IC_FIX}<span>{e(fix)}</span></div>" if fix else ""))
 
         ringtip = " · ".join(x for x in (
             f"{a['coverage']} checks passed" if a.get("coverage") else "",
@@ -1522,7 +1621,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
             f"<div class='ctop'><a class='cname' href='/audits/{a['id']}'>{e(g['client'])}</a>"
             + (f"<span class='rate' data-band='{band}'>{e(a['overall_rating'])}</span>"
                if a.get('overall_rating') and score is not None else "")
-            + delta
+            + delta + _spark(g)
             + f"</div>"
             f"<a class='curl' href='{e(a['target_url'])}' target='_blank' rel='noopener'>{e(_host(a['target_url']))}</a>"
             f"</div>"
@@ -1710,6 +1809,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
     # only this one. A second copy here is the same fact twice, above the
     # first number anyone came to read.
     body = f"""
+    <div class='hero2'>
     {stats}
 
     <div class='card scanform' id='scanform'>
@@ -1931,6 +2031,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
 
       </details>
     </div></div>
+    </div>
 
     {listing}
 
