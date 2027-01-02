@@ -535,7 +535,7 @@ def main():
           "Vici owned" in _gp and "Client owned" not in _gp)
     check("and says how many tags it read", "29 tags read via API" in _gp)
     check("the container configuration section appears",
-          "Container configuration" in _gp)
+          "Tag Manager setup" in _gp)
     check("a tag with no consent check is called not gated",
           "not gated" in _gp.lower())
     check("and Consent Mode is not allowed to imply it covers everything",
@@ -827,7 +827,7 @@ def main():
     check("no CMP means no re-run is offered for the Reject test",
           "vici-consent" not in _nocmp)
     check("and the tile says why rather than saying not tested",
-          "no reject button" in _nocmp)
+          "No button" in _nocmp)
 
     # THE TILE AND THE TABLE MUST COUNT THE SAME ROWS.
     _two_pages = _ch({"id": "zz9", "client_name": "C", "target_url": "https://x.com"},
@@ -848,9 +848,9 @@ def main():
                       "requested": {}})
     import re as _re
     _tilenum = _re.search(r"<div class='n'>(\d+)</div>\s*<div class='k'>"
-                          r"[^<]*<b[^>]*></b>fired before consent", _two_pages)
+                          r"Tracking before OK", _two_pages)
     _tilenum = _tilenum or _re.search(
-        r"<div class='n'>(\d+)</div>(?:(?!</div>).)*?fired before consent",
+        r"<div class='n'>(\d+)</div>(?:(?!</div>).)*?Tracking before OK",
         _two_pages, _re.S)
     _rowcount = _two_pages.count("facebook.com/tr")
     check("the headline count is the number of rows printed under it",
@@ -941,7 +941,7 @@ def main():
         # The page renders from the stored record, end to end.
         _pg = _ch(_db.get_audit(aid), _rec)
         check("and the stored record renders as a page",
-              "Consent platform" in _pg and "OneTrust" in _pg)
+              "Cookie banner" in _pg and "OneTrust" in _pg)
     finally:
         srv.should_exit = True
         t.join(timeout=5)
@@ -1497,8 +1497,8 @@ def main():
                         "requested": {"implementation": "vici"}})
     check("the section is there at all", "What needs fixing" in _h2)
     check("and it comes before the CMP evidence",
-          _h2.index("What needs fixing") < _h2.index("Consent platform"),
-          f"{_h2.index('What needs fixing')} vs {_h2.index('Consent platform')}")
+          _h2.index("What needs fixing") < _h2.index("Cookie banner"),
+          f"{_h2.index('What needs fixing')} vs {_h2.index('Cookie banner')}")
 
     print("\nCALIFORNIA ASKS FOR THREE THINGS, NOT ONE")
     # "they are missing multiple things for CA" — and the page said one,
@@ -1583,7 +1583,7 @@ def main():
           _h3.count("class='vi-d'") >= 4,
           str(_h3.count("class='vi-d'")))
     check("and it opens the page, above the evidence",
-          _h3.index("What needs fixing") < _h3.index("Consent platform"))
+          _h3.index("What needs fixing") < _h3.index("Cookie banner"))
     _clean = {**_scan3, "state_checks": [], "gpc_fires": [],
               "optout_link": "your privacy "
               "choices", "sensitive_link": "your privacy choices",
@@ -1609,10 +1609,10 @@ def main():
                        {"scan": _gt, "pages": [],
                         "requested": {"states": ["CA"]}})
     import re as _re9
-    _sum = _re9.search(r"<span class='cfold-t'>Container and configuration"
+    _sum = _re9.search(r"<span class='cfold-t'>Tag Manager setup"
                        r"</span><span class='cfold-n'>(.*?)</span></span>",
                        _h9) or _re9.search(
-                           r"Container and configuration</span>"
+                           r"Tag Manager setup</span>"
                            r"<span class='cfold-n'>(.*?)</span>", _h9)
     check("the collapsed line carries the container id",
           _sum and "GTM-NXQ32Q5" in _sum.group(1))
@@ -1631,7 +1631,7 @@ def main():
                         {"scan": _vg, "pages": [],
                          "requested": {"states": ["CA"]}})
     check("a container our login can read reads as ours",
-          "vown--vici" in _h10.split("Container and configuration")[1][:400])
+          "vown--vici" in _h10.split("Tag Manager setup")[1][:400])
     _noc = {**_scan3, "state_checks": [], "gtm": {}}
     state_checks_for(_noc, ["CA"])
     check("and a scan with no container does not crash on the badge",
@@ -2023,20 +2023,14 @@ def main():
                                       "fired": 0, "pixels": []}]},
                "pages": [], "requested": {"products": ["Mobile", "PMax"]}}))
 
-    print("\nTHREE CARDS TO A ROW, IN BOTH PANELS")
-    # Full-width rows put one short sentence across 1900 pixels and pushed
-    # the fifth item off the bottom of the screen, so five problems read as a
-    # scroll rather than as a set you can take in at once.
-    check("the work order is a three-column grid",
-          ".vissues{display:grid" in _h6
-          and "repeat(3,minmax(0,1fr))" in _h6.split(".vissues{")[1][:200])
-    check("so is the state-law panel",
+    print("\nONE NUMBERED LIST, ONE CARD")
+    # kiri 1/2: the fixes read as one numbered list in a single card, like
+    # the launcher's Categories table, instead of a grid of separate cards.
+    check("the work order is one card of numbered rows",
+          ".vissues{" in _h6 and "counter-reset:vi" in _h6.split(".vissues{")[1][:200]
+          and "counter(vi)" in _h6)
+    check("the state-law panel keeps its three columns",
           "repeat(3,minmax(0,1fr))" in _h6.split(".vlaws{")[1][:200])
-    check("both step down rather than squeezing on a narrow screen",
-          _h6.count("max-width:1080px") >= 2
-          and _h6.count("max-width:720px") >= 2)
-    check("cards in a row share a height, so the rails line up",
-          ".vi{" in _h6 and "height:100%" in _h6.split(".vi{")[1][:220])
     check("the owner badge is above the title, not stranded to its right",
           _h6.index("<div class='vi-h'>") < _h6.index("vown vown--client")
           < _h6.index("<div class='vi-t'>"))
