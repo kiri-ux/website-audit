@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2027.01.02-156"
-BUILD_NOTES = ("Consent header card redone, other runs in a dropdown.")
+BUILD = "2027.01.02-157"
+BUILD_NOTES = ("Full audit page redesigned: header card, summary, next steps, scores by area, top fixes, folded checks.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where
