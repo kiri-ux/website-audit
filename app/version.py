@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2027.01.02-160"
-BUILD_NOTES = ("Pixel URLs fold into a host chip: hover shows it, click copies.")
+BUILD = "2027.01.02-161"
+BUILD_NOTES = ("Client PDF and snapshot in the new look: header card, scanner pill colors, band-colored area bars.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where

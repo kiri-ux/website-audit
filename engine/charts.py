@@ -375,7 +375,9 @@ class SectionBars(Flowable):
             clip = c.beginPath()
             clip.roundRect(bar_x, y, bar_w, bar_h, radius)
             c.clipPath(clip, stroke=0, fill=0)
-            _grad_rect(c, bar_x, y, fill_w, bar_h)
+            # kiri 1/2: colored by band, like the area tiles on the scanner page.
+            c.setFillColor(colors.HexColor("#1E8A4C" if sc >= 75 else "#E0A21B" if sc >= 40 else "#C0392B"))
+            c.rect(bar_x, y, fill_w, bar_h, stroke=0, fill=1)
             c.restoreState()
 
             # Fit the value to its own column. "70  Needs Improvement" is more
@@ -565,8 +567,13 @@ class Lamp(Flowable):
 
 def severity_segments(counts: dict) -> list:
     """[(label, n, color)] in ordinal order, worst first."""
-    return [(k, int(counts.get(k, 0) or 0), ORD[k])
+    # kiri 1/2: same colors as the severity pills on the scanner pages.
+    return [(k, int(counts.get(k, 0) or 0), SEV_HUE[k])
             for k in ("Critical", "High", "Medium", "Low")]
+
+
+SEV_HUE = {"Critical": colors.HexColor("#C0392B"), "High": colors.HexColor("#E0772B"),
+           "Medium": colors.HexColor("#E0A21B"), "Low": colors.HexColor("#A7B1BF")}
 
 
 def coverage_segments(measured: int, client: int, ours: int, na: int) -> list:
