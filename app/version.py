@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2027.01.02-148"
-BUILD_NOTES = ("Fix arrows match the main page, no duplicate banner pill, tile hovers on the whole tile.")
+BUILD = "2027.01.02-149"
+BUILD_NOTES = ("Fix in GTM on Vici-owned consent fixes.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where

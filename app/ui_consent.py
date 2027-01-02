@@ -28,6 +28,8 @@ things.
 """
 from __future__ import annotations
 
+import json
+
 from .ui import _shell, e, _fmt_when, _ext_version
 from engine.report import extension_link as _ext_link
 
@@ -488,6 +490,8 @@ _PAGE_CSS = ("<style>"
              # as a set you can take in at once. Three columns fit the whole
              # work order above the fold and give each sentence a comfortable
              # measure instead of a 200-character line.
+             ".gfx{margin-top:9px;padding:6px 14px;font-size:13px}.gsay{margin:0 0 12px;padding:10px 16px;border-radius:12px;"
+             "background:#E7F6EE;color:#166b45;font-weight:500}.gsay.bad{background:#FDECEC;color:#b42318}"
              ".vissues{margin-top:9px;background:#fff;border-radius:16px;"
              "box-shadow:var(--shadow);overflow:hidden;counter-reset:vi}"
              ".vi{position:relative;padding:0 0 0 58px;border-top:1px solid var(--line-2);"
@@ -625,6 +629,32 @@ def _listy(items):
     if len(xs) == 1:
         return xs[0]
     return ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+GFIX_JS = ("<script>addEventListener('DOMContentLoaded',function(){var c=document.getElementById('gchk'),K='gtmfix',P=window.parent;"
+    "function say(t,bad){var n=document.querySelector('.gsay');if(!n){n=document.createElement('div');"
+    "var v=document.querySelector('.vissues');v?v.before(n):document.querySelector('.wrap').prepend(n);}n.className='gsay'+(bad?' bad':'');n.textContent=t;}"
+    "function ask(m,cb){addEventListener('message',function h(e){if(e.data&&e.data.type===m.type){"
+    "removeEventListener('message',h);cb(e.data.result||{});}});P.postMessage(m,'*');}"
+    "var s;try{s=JSON.parse(localStorage.getItem(K)||'null')}catch(_){}"
+    "if(s&&c&&s.u===c.dataset.u&&s.at!==c.dataset.at){localStorage.removeItem(K);"
+    "var now=JSON.parse(c.dataset.v),gone=s.v.filter(function(x){return now.indexOf(x)<0});"
+    "if(!gone.length)say('GTM fix is live. Tracking still fires.');"
+    "else{say('Tracking stopped for '+gone.join(', ')+'. Putting the old version back\u2026',1);"
+    "ask({type:'scanner:gtmrollback',container:s.c,version:s.p},function(r){"
+    "say(r.errors?'Put back failed: '+r.errors[0]:'Old version is back. Tracking stopped for '+gone.join(', ')+'.',1)})}}"
+    "document.querySelectorAll('.gfx').forEach(function(b){if(P===window){b.remove();return;}"
+    "b.onclick=function(){b.disabled=true;b.textContent='Publishing\u2026';"
+    "ask({type:'scanner:gtmfix',container:b.dataset.c,has_banner:b.dataset.b==='1'},function(r){"
+    "if(r.errors){b.disabled=false;b.textContent='Fix in GTM';say(r.errors[0],1);return;}"
+    "if(r.already){b.textContent='Already set';return;}"
+    "if(r.rolled_back){b.textContent='Put back';say('Pixels went missing, so the old version is back.',1);return;}"
+    "b.textContent='Live';localStorage.setItem(K,JSON.stringify({u:c.dataset.u,at:c.dataset.at,v:JSON.parse(c.dataset.v),c:b.dataset.c,p:r.previous}));"
+    "var x=document.querySelector('.xnote'),go=x&&x.closest('.card').querySelector('button');"
+    "if(go&&go.offsetParent){say('Live. Re-scanning to check tracking\u2026');go.click();return;}"
+    "fetch(location.pathname.replace(/\\/consent.*$/,'')+'/rerun',{method:'POST'}).then(function(x){"
+    "say('Live. Re-scanning to check tracking, open this page again when it\\'s done.');location.href=x.url;})"
+    "})}})});</script>")
 
 
 def _amap(public_id):
@@ -941,8 +971,13 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     CLIENT = "<span class='vown vown--client'>Client</span>"
     _owner = VICI if _ours else CLIENT
     _issues = []
+    # FIX IN GTM (kiri 1/2): the launcher publishes Consent Mode defaults + holds ad pixels in a container on the
+    # Account Map. Only shown inside the launcher, which holds the GTM login.
+    _gfix = next((i for i in ((scan.get("gtm") or {}).get("container_ids") or []) if _amap(i)), "")
+    _fixbtn = [(f"<button class='btn gfx' type='button' data-c='{e(_gfix)}' data-b='{0 if _no_cmp else 1}'>"
+               f"Fix in GTM</button>") if _gfix else ""]  # one button: one publish fixes every row it is on
 
-    def _issue(kind, title, plain, fix, owner, detail=""):
+    def _issue(kind, title, plain, fix, owner, detail="", act=""):
         """
         One problem, in four parts a non-specialist can act on.
 
@@ -956,7 +991,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
             f"<div class='vi vi--{kind}'><div class='vi-h'>{owner}"
             f"<div class='vi-x'>"
             f"<div class='vi-t'>{title}</div>"
-            f"<div class='vi-w'>{fix}</div></div></div>"
+            f"<div class='vi-w'>{fix}</div>{act}</div></div>"
             f"<details class='vi-d'><summary data-tip='More' aria-label='More'>"
             f"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' "
             f"stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"
@@ -1154,7 +1189,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                                    "container."),
                _owner,
                _trackers(_pre_real[:12], page_col=any(
-                   t.get("_page") for t in _pre_real)))
+                   t.get("_page") for t in _pre_real)), _fixbtn.pop() if _fixbtn else "")
     _gt_out = list((gtm or {}).get("gtag_outside") or [])
     if _gt_out:
         _n = len(_gt_out)
@@ -1191,7 +1226,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                "then let the banner grant them.",
                _owner,
                "No <code>gtag('consent','default',...)</code> call was seen "
-               "in the dataLayer before the first tag fired.")
+               "in the dataLayer before the first tag fired.", _fixbtn.pop() if _fixbtn else "")
     _miss = [p.get("product") for p in (scan.get("products") or [])
              if not int(p.get("fired") or 0)]
     _miss += sorted(bought - {p.get("product") for p in (scan.get("products") or [])})
@@ -1209,6 +1244,12 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                _owner,
                "Checked every page in the scan for each product's known "
                "pixel signatures; none matched.")
+    # Safety net 2: after a Fix in GTM, the next scan of this site is compared with the one before it.
+    _fired = sorted({str(h.get("vendor") if isinstance(h, dict) else h)
+                     for h in (scan.get("pre_consent") or []) + (scan.get("post_consent") or [])})
+    if _gfix:
+        parts.append(f"<i id='gchk' hidden data-u='{e(url)}' data-at='{e(scan.get('scanned_at') or '')}' "
+                     f"data-v='{e(json.dumps(_fired))}'></i>" + GFIX_JS)
     if _issues:
         parts.append(_sec(
             "What needs fixing",
