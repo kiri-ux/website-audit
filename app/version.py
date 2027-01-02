@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2027.01.02-146"
-BUILD_NOTES = ("Tabs match the Pacing menu; a round arrow opens each fix.")
+BUILD = "2027.01.02-147"
+BUILD_NOTES = ("Container owner comes from the Account Map.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where

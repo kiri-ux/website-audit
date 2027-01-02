@@ -628,6 +628,15 @@ def _listy(items):
     return ", ".join(xs[:-1]) + " and " + xs[-1]
 
 
+def _amap(public_id):
+    """The Account Map's GTM account for a container, or ''."""
+    try:
+        from engine.collectors.analytics import account_map
+        return account_map(str(public_id or "").upper())
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def _tile(value, label, tip="", edge=None):
     """A `.stat` tile that can carry markup and a hover definition."""
     style = f" style='--edge:{edge}'" if edge else ""
@@ -930,7 +939,8 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     gtm = scan.get("gtm") or {}
     bought = {str(x) for x in (want.get("products") or [])}
     _impl = str(want.get("implementation") or "").lower()
-    _ours = ("vici" in _impl or _impl == "gtm")
+    _ours = ("vici" in _impl or _impl == "gtm"
+             or any(_amap(i) for i in ((scan.get("gtm") or {}).get("container_ids") or [])))
     VICI = "<span class='vown vown--vici'>Vici</span>"
     CLIENT = "<span class='vown vown--client'>Client</span>"
     _owner = VICI if _ours else CLIENT
@@ -1265,10 +1275,14 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
         # at rather than presenting a guess as a reading.
         _vici = set(gtm.get("vici_owned") or [])
         _impl = str(want.get("implementation") or "").lower()
+        _mapped = next((m for m in (_amap(i) for i in ids) if m), "")
         if _vici:
             _own = ("<span class='vown vown--vici' title='One of our Google "
                     "logins can read this container through the Tag Manager "
                     "API'>Vici owned</span>")
+        elif _mapped:
+            _own = ("<span class='vown vown--vici' title='On the Account Map: "
+                    + e(_mapped) + "'>Vici owned</span>")
         elif gtm.get("audits") and any(
                 (a_ or {}).get("status") == "error"
                 for a_ in (gtm.get("audits") or {}).values()):
