@@ -291,6 +291,75 @@ class ScoreGauge(Flowable):
         c.restoreState()
 
 
+# kiri 1/2: the full audit's colors - plum for low, gold for middling, blue for good.
+PLUM, BLUE, NAVY = colors.HexColor("#8A2E7E"), colors.HexColor("#0066B3"), colors.HexColor("#002D58")
+
+
+def band_color(sc):
+    return MUTED if sc is None else PLUM if sc < 40 else colors.HexColor("#F1B434") if sc < 75 else BLUE
+
+
+class AreaRadar(Flowable):
+    """The full audit's area radar on paper, with the ranked bars beside it."""
+
+    def __init__(self, rows, width=6.55 * inch, size=2.7 * inch):
+        super().__init__()
+        self.rows, self.width, self.size = rows, width, size
+        self.scored = [r for r in rows if r[1] is not None]
+        self.bars = SectionBars(rows, width=width - size - 0.45 * inch, label_w=1.25 * inch, value_w=0.95 * inch)
+        self.height = max(size, self.bars.height) if len(self.scored) >= 3 else self.bars.height
+
+    def wrap(self, aw, ah):
+        self.width = min(self.width, aw)
+        return self.width, self.height
+
+    def draw(self):
+        import math
+        c = self.canv
+        if len(self.scored) < 3:
+            self.bars.width = self.width
+            self.bars.drawOn(c, 0, 0)
+            return
+        pts = sorted(self.scored, key=lambda r: r[1])
+        n, R = len(pts), self.size * 0.30
+        cx, cy = self.size / 2, self.height - self.size / 2
+
+        def pt(i, v):
+            a = math.pi / 2 - 2 * math.pi * i / n
+            return cx + R * v / 100 * math.cos(a), cy + R * v / 100 * math.sin(a)
+        c.saveState()
+        c.setLineWidth(0.5)
+        for g in (25, 50, 75, 100):
+            c.setStrokeColor(colors.HexColor("#E6E9EF"))
+            p = c.beginPath(); p.moveTo(*pt(0, g))
+            for i in range(1, n):
+                p.lineTo(*pt(i, g))
+            p.close(); c.drawPath(p, stroke=1, fill=0)
+        c.setStrokeColor(colors.HexColor("#EEF1F5"))
+        for i in range(n):
+            c.line(cx, cy, *pt(i, 100))
+        p = c.beginPath(); p.moveTo(*pt(0, pts[0][1]))
+        for i in range(1, n):
+            p.lineTo(*pt(i, pts[i][1]))
+        p.close()
+        c.setFillColor(colors.Color(0, 0.4, 0.7, alpha=0.16)); c.setStrokeColor(NAVY); c.setLineWidth(1)
+        c.drawPath(p, stroke=1, fill=1)
+        for i, (label, sc, _r) in enumerate(pts):
+            x, y = pt(i, sc)
+            c.setFillColor(band_color(sc)); c.setStrokeColor(colors.white); c.setLineWidth(1.2)
+            c.circle(x, y, 3, stroke=1, fill=1)
+            lx, ly = pt(i, 122)
+            txt, size = _fit(c, label, F, 6, self.size * 0.30)
+            c.setFont(F, size); c.setFillColor(INK2)
+            tw = c.stringWidth(txt, F, size) + c.stringWidth(f" {sc}", FB, size)
+            x0 = lx - tw / 2 if abs(lx - cx) < 8 else (lx if lx > cx else lx - tw)
+            c.drawString(x0, ly - 2, txt)
+            c.setFont(FB, size); c.setFillColor(band_color(sc))
+            c.drawString(x0 + c.stringWidth(txt, F, size), ly - 2, f" {sc}")
+        c.restoreState()
+        self.bars.drawOn(c, self.size + 0.45 * inch, self.height - self.bars.height)
+
+
 class SectionBars(Flowable):
     """
     Every audit area in one ranked view, worst first.
@@ -376,7 +445,7 @@ class SectionBars(Flowable):
             clip.roundRect(bar_x, y, bar_w, bar_h, radius)
             c.clipPath(clip, stroke=0, fill=0)
             # kiri 1/2: colored by band, like the area tiles on the scanner page.
-            c.setFillColor(colors.HexColor("#1E8A4C" if sc >= 75 else "#E0A21B" if sc >= 40 else "#C0392B"))
+            c.setFillColor(band_color(sc))
             c.rect(bar_x, y, fill_w, bar_h, stroke=0, fill=1)
             c.restoreState()
 
@@ -572,8 +641,8 @@ def severity_segments(counts: dict) -> list:
             for k in ("Critical", "High", "Medium", "Low")]
 
 
-SEV_HUE = {"Critical": colors.HexColor("#C0392B"), "High": colors.HexColor("#E0772B"),
-           "Medium": colors.HexColor("#E0A21B"), "Low": colors.HexColor("#A7B1BF")}
+SEV_HUE = {"Critical": colors.HexColor("#8A2E7E"), "High": colors.HexColor("#B0567F"),
+           "Medium": colors.HexColor("#F1B434"), "Low": colors.HexColor("#A9B6C8")}
 
 
 def coverage_segments(measured: int, client: int, ours: int, na: int) -> list:

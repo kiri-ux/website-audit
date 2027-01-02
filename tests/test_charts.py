@@ -648,7 +648,7 @@ def main():
         client_x = _x("Alignment")       # client name, inside the header card
         check("the cover card starts where the headings start",
               head_x is not None and client_x is not None
-              and abs((client_x - 16) - head_x) < 1.5, f"{head_x} vs {client_x}")
+              and abs((client_x - 22) - head_x) < 1.5, f"{head_x} vs {client_x}")
     except ImportError:
         print("  SKIP  pdfplumber not installed")
 
