@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2027.01.02-142"
-BUILD_NOTES = ("Tech look: dark hero, mini score rings, errors and warnings, trend line.")
+BUILD = "2027.01.02-143"
+BUILD_NOTES = ("Plainer consent page, progress bar for browser scans, no frame in the launcher.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where
