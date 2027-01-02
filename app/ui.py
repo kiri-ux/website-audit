@@ -180,10 +180,12 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink2)}
 .pfilter:focus{outline:2px solid var(--blue);outline-offset:1px}
 
 /* ---- report tabs ---- */
-.ctabs{display:inline-flex;gap:2px;flex-wrap:wrap;background:#E9EDF2;border-radius:99px;padding:4px;margin:0 0 12px}
-.ctab{padding:6px 15px;font-size:13px;font-weight:500;color:var(--muted);border-radius:99px}
-.ctab:hover{text-decoration:none;color:var(--navy)}
-.ctab.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(16,24,40,.14)}
+/* kiri 1/2: the Order Details tab bar from Pacing (adtini-pacing look.css .pagetabs) */
+.ctabs{display:flex;background:#1C4C7E;border-radius:16px;overflow:hidden;margin:0 0 14px}
+.ctab{flex:1 1 0;text-align:center;padding:11px 12px 9px;font-size:13px;font-weight:500;color:#fff;border-bottom:3px solid transparent}
+.ctab:hover{text-decoration:none;color:#fff;background:rgba(255,255,255,.14)}
+.ctab.on{border-bottom-color:#F1B434;font-weight:600}
+.ctab--file{justify-content:center}
 .ctab--file{display:inline-flex;align-items:center;gap:6px}
 .ctab-dl{opacity:.5;flex:none}
 .ctab--file:hover .ctab-dl{opacity:1}
