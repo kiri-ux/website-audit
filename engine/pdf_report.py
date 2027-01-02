@@ -565,7 +565,7 @@ def _keep_headings_with_content(story, S):
 def _styles():
     # HEADLINES AND BODY ARE DIFFERENT FACES.
     #
-    # Agdasima for headlines, GT Walsheim Pro for body copy — the brand book's
+    # Jost for headlines (kiri 1/2), GT Walsheim Pro for body copy — the brand book's
     # own pairing. `register()` falls back per family, so a document can end up
     # with brand headlines over Roboto body copy if only one set of files is
     # installed, which is a good deal better than losing both.
@@ -586,11 +586,12 @@ def _styles():
         # Agdasima is CONDENSED, so the same point size reads smaller and sets
         # far more text per line. Headings get a couple of points back to
         # hold the same optical weight against the body face.
-        "h1": mk("h1", fontName=HEAD_BOLD, fontSize=23, leading=26,
+        # kiri 1/2: Jost now, which is not condensed, so the sizes came back down.
+        "h1": mk("h1", fontName=HEAD_BOLD, fontSize=20, leading=24,
                  spaceAfter=4),
-        "h2": mk("h2", fontName=HEAD_BOLD, fontSize=14.5, leading=18,
+        "h2": mk("h2", fontName=HEAD_BOLD, fontSize=13.5, leading=17,
                  spaceBefore=16, spaceAfter=7),
-        "h3": mk("h3", fontName=HEAD_BOLD, fontSize=11.5, leading=15,
+        "h3": mk("h3", fontName=HEAD_BOLD, fontSize=10.5, leading=14,
                  spaceBefore=10, spaceAfter=4),
         "body": mk("body", spaceAfter=6),
         "small": mk("small", fontSize=8.5, leading=11.5, textColor=INK2),

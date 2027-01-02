@@ -866,6 +866,45 @@ def prune_client(client_key: str, x_api_key: str | None = Header(None)):
 # REGISTERED BEFORE THE .pdf ROUTE, for the same reason that one is
 # registered before /audits/{id}: FastAPI matches in declaration order, and
 # "{audit_id}.pdf" would happily swallow "abc123.snapshot.pdf".
+# kiri 1/2 "slow to click into the tabs": the PDFs were rebuilt on every view.
+# Built once per run and build, kept for the last few runs opened.
+_PDF_CACHE: dict = {}
+
+
+def _pdf_bytes(a: dict, kind: str, polish: bool = False) -> bytes:
+    from .version import BUILD as _B
+    key = (a["id"], kind, a.get("completed_at"), _B, polish)
+    hit = _PDF_CACHE.get(key)
+    if hit:
+        return hit
+    findings, scores, cat = (db.get_findings(a["id"]), db.get_scores(a["id"]), db.catalog())
+    meta = _report_meta(a)
+    summary = build_summary(findings, scores, cat, meta)
+    if polish:
+        summary = polish_with_llm(summary, meta)
+    fn = build_snapshot if kind == "snapshot" else build_pdf
+    pdf = fn(meta, scores, findings, cat, summary, logo_path=os.getenv("REPORT_LOGO_PATH") or None)
+    if len(_PDF_CACHE) >= 24:
+        _PDF_CACHE.pop(next(iter(_PDF_CACHE)))
+    _PDF_CACHE[key] = pdf
+    return pdf
+
+
+def _warm_pdfs(a: dict):
+    """Build both PDFs in the background while someone reads the audit page."""
+    import threading
+
+    def go():
+        import time as _t
+        _t.sleep(2)  # after the page itself has been served and drawn
+        for k in ("pdf", "snapshot"):
+            try:
+                _pdf_bytes(a, k)
+            except Exception:  # noqa: BLE001
+                pass
+    threading.Thread(target=go, daemon=True).start()
+
+
 @app.get("/audits/{audit_id}.snapshot.pdf")
 def audit_snapshot(audit_id: str, dl: bool = False, x_api_key: str | None = Header(None)):
     """
@@ -883,12 +922,7 @@ def audit_snapshot(audit_id: str, dl: bool = False, x_api_key: str | None = Head
         raise HTTPException(404, "audit not found")
     if a["status"] not in ("ready",):
         raise HTTPException(409, f"audit is {a['status']}, not ready")
-    findings, scores, cat = (db.get_findings(audit_id), db.get_scores(audit_id),
-                             db.catalog())
-    meta = _report_meta(a)
-    summary = build_summary(findings, scores, cat, meta)
-    pdf = build_snapshot(meta, scores, findings, cat, summary,
-                         logo_path=os.getenv("REPORT_LOGO_PATH") or None)
+    pdf = _pdf_bytes(a, "snapshot")
     import re as _re
     import time as _t
     safe = _re.sub(r'[\\/:*?"<>|]+', "-", (a["client_name"] or "Audit")).strip()
@@ -912,14 +946,7 @@ def audit_pdf(audit_id: str, polish: bool = False, dl: bool = False,
         raise HTTPException(404, "audit not found")
     if a["status"] not in ("ready",):
         raise HTTPException(409, f"audit is {a['status']}, not ready")
-    findings, scores, cat = (db.get_findings(audit_id), db.get_scores(audit_id),
-                             db.catalog())
-    meta = _report_meta(a)
-    summary = build_summary(findings, scores, cat, meta)
-    if polish:
-        summary = polish_with_llm(summary, meta)
-    pdf = build_pdf(meta, scores, findings, cat, summary,
-                    logo_path=os.getenv("REPORT_LOGO_PATH") or None)
+    pdf = _pdf_bytes(a, "pdf", polish)
     # "The Ooten Law Firm_Website Audit_08232026.pdf" — the client's real name,
     # spaces intact, and the date it was produced. The old slug
     # ("the-ooten-law-firm-seo-geo-audit.pdf") looked like a URL in a folder of
@@ -974,6 +1001,8 @@ def consent_page(audit_id: str, x_api_key: str | None = Header(None)):
             detail = None
     from .ui_consent import consent_html
     from .ui import client_tabs as _ctabs
+    if a.get("status") == "ready" and not _consent_only(a):
+        _warm_pdfs(a)
     return consent_html(a, detail,
                         tabs=_ctabs(a, active="consent", has_consent=True,
                                     siblings=_siblings(a, p), consent_only=_consent_only(a)))
@@ -995,7 +1024,7 @@ def _siblings(a: dict, p) -> list:
     """Other runs of the same URL, newest first — the client's other reports."""
     url = (a.get("target_url") or "").rstrip("/").lower()
     try:
-        rows = db.list_audits(p.scope)
+        rows = db.list_audits(p.scope, url=url)
     except Exception:  # noqa: BLE001
         return []
     return [r for r in rows
@@ -1067,6 +1096,8 @@ def audit_page(audit_id: str, view: str = "",
             meta["prev_score"] = {"score": _o.get("overall_score"), "when": _fw(_o.get("created_at"))}
     except Exception:  # noqa: BLE001
         pass
+    if a.get("status") == "ready":
+        _warm_pdfs(a)
     html = render_html(meta, scores, findings, cat,
                        summary=build_summary(findings, scores, cat, meta))
     # ONE PAGE, ONE FRAME. The report renders INSIDE the app shell.

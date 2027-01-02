@@ -43,22 +43,22 @@ _FACES = [
 
 # ---- Vici brand typography -------------------------------------------------
 #
-# Agdasima for headlines, GT Walsheim Pro for body copy — the brand book's own
+# Jost for headlines, GT Walsheim Pro for body copy — the brand book's own
 # pairing. Neither ships with Debian, so both are DROP-IN: put the files in
 # `static/fonts/` in the repo and they are picked up on the next deploy.
 #
-#   static/fonts/Agdasima-Regular.ttf        headings
-#   static/fonts/Agdasima-Bold.ttf
+#   static/fonts/Jost-Regular.ttf            headings
+#   static/fonts/Jost-SemiBold.ttf
 #   static/fonts/GTWalsheimPro-Regular.ttf   body
 #   static/fonts/GTWalsheimPro-Bold.ttf
 #   static/fonts/GTWalsheimPro-Italic.ttf        (optional)
 #   static/fonts/GTWalsheimPro-BoldItalic.ttf    (optional)
 #
-# Agdasima is on Google Fonts and free. GT Walsheim Pro is licensed from
+# Jost is on Google Fonts and free. GT Walsheim Pro is licensed from
 # Grilli Type — it cannot be downloaded here and must come from whoever holds
 # the license.
 #
-# EACH FAMILY REGISTERS INDEPENDENTLY. Headlines in Agdasima with body copy
+# EACH FAMILY REGISTERS INDEPENDENTLY. Headlines in Jost with body copy
 # still in Roboto is a perfectly good document; refusing to use either until
 # both are present would mean one missing file loses the whole brand.
 _BODY_FACES = [
@@ -73,9 +73,10 @@ _BODY_ITALIC = [
     ("GTWalsheim-Italic", "GTWalsheimPro-Italic.ttf", 0, 1),
     ("GTWalsheim-BoldItalic", "GTWalsheimPro-BoldItalic.ttf", 1, 1),
 ]
+# kiri 1/2: Jost for every header, same as the scanner pages (Google Fonts, OFL).
 _HEAD_FACES = [
-    ("Agdasima", "Agdasima-Regular.ttf", 0, 0),
-    ("Agdasima-Bold", "Agdasima-Bold.ttf", 1, 0),
+    ("Jost", "Jost-Regular.ttf", 0, 0),
+    ("Jost-Bold", "Jost-SemiBold.ttf", 1, 0),
 ]
 
 # Defaults, overwritten by register() on success.
@@ -203,16 +204,16 @@ def register() -> str:
         try:
             for name, _f, bold, italic in _HEAD_FACES:
                 pdfmetrics.registerFont(TTFont(name, hpaths[name]))
-                addMapping("Agdasima", bold, italic, name)
-            HEAD, HEAD_BOLD = "Agdasima", "Agdasima-Bold"
-            _HEAD_FAMILY = "Agdasima"
-            print("[fonts] Agdasima registered for headlines", flush=True)
+                addMapping("Jost", bold, italic, name)
+            HEAD, HEAD_BOLD = "Jost", "Jost-Bold"
+            _HEAD_FAMILY = "Jost"
+            print("[fonts] Jost registered for headlines", flush=True)
         except Exception as exc:  # noqa: BLE001
-            print(f"[fonts] Agdasima found but would not register ({exc})",
+            print(f"[fonts] Jost found but would not register ({exc})",
                   flush=True)
     elif any(hpaths.values()):
         hmiss = [f for n, f, _b, _i in _HEAD_FACES if not hpaths[n]]
-        print(f"[fonts] Agdasima is incomplete — missing {', '.join(hmiss)}. "
+        print(f"[fonts] Jost is incomplete — missing {', '.join(hmiss)}. "
               f"Headlines stay on the body face until then.", flush=True)
 
     if _FAMILY != "Helvetica":
