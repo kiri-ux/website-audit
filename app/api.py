@@ -948,7 +948,8 @@ def pdf_view(audit_id: str, kind: str, x_api_key: str | None = Header(None)):
     if not a or kind not in ("pdf", "snapshot"):
         raise HTTPException(404, "audit not found")
     from .ui import client_tabs as _ctabs, pdf_view_html
-    return pdf_view_html(a, kind, _ctabs(a, active=kind, has_consent=True, siblings=_siblings(a, p)))
+    return pdf_view_html(a, kind, _ctabs(a, active=kind, has_consent=True, siblings=_siblings(a, p),
+                                             consent_only=_consent_only(a)))
 
 
 @app.get("/audits/{audit_id}/consent", response_class=HTMLResponse)
@@ -975,7 +976,7 @@ def consent_page(audit_id: str, x_api_key: str | None = Header(None)):
     from .ui import client_tabs as _ctabs
     return consent_html(a, detail,
                         tabs=_ctabs(a, active="consent", has_consent=True,
-                                    siblings=_siblings(a, p)))
+                                    siblings=_siblings(a, p), consent_only=_consent_only(a)))
 
 
 @app.get("/api/audits/{audit_id}/consent")
@@ -1042,8 +1043,8 @@ def audit_page(audit_id: str, view: str = "",
     # pointed here, and here pointed straight back. The tab strip on both
     # pages asks for the report explicitly, so the shortcut stays and the
     # loop does not.
-    if (view != "report" and _consent_only(a)
-            and get_artifact(audit_id, "consent_scan.json")):
+    # kiri 1/2: a consent-only run has no full audit to show, so no tab and no way in.
+    if _consent_only(a) and get_artifact(audit_id, "consent_scan.json"):
         return RedirectResponse(f"/audits/{audit_id}/consent", status_code=303)
     findings = db.get_findings(audit_id)
     scores = db.get_scores(audit_id)

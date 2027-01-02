@@ -696,16 +696,24 @@ _PAGE_CSS = ("<style>"
              # header like the Categories title area
              # kiri 1/2: header like Pacing's Order Details: tab bar on top of one facts card
              ".ohd{margin:0 0 16px}.ohd .ctabs{border-radius:16px 16px 0 0;margin:0}"
-             ".ocard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 18px;background:#fff;"
-             "border-radius:0 0 16px 16px;box-shadow:var(--shadow);padding:16px 20px 18px}"
+             ".ocard{background:#fff;border-radius:0 0 16px 16px;box-shadow:var(--shadow);overflow:hidden}"
              ".ohd>.ocard:first-child{border-radius:16px}"
-             ".ocard small{display:block;color:var(--muted);font-size:13px;margin-bottom:2px}"
-             ".ocard b{display:block;font-size:16px;font-weight:600;color:var(--navy);overflow-wrap:anywhere}"
-             ".ocard b a{color:inherit}"
-             ".oic{width:15px;height:15px;margin:0 6px -2px 0;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}"
-             ".opill{display:inline-block!important;border-radius:999px;padding:3px 10px;font-size:13px!important;background:#EEF1F5;color:#5B6678!important}"
-             ".opill--ok{background:#DDF3E6;color:#1E6B3F!important}.opill--bad{background:#F9E7E5;color:#A6192E!important}"
-             "@media (max-width:820px){.ocard{grid-template-columns:repeat(2,minmax(0,1fr))}}"
+             ".otop .csibs{float:right;margin:2px 0 0 12px}"
+             ".otop{padding:18px 22px 16px;background:linear-gradient(180deg,#F5F8FC,#fff)}"
+             ".otop-n{font:400 26px/1.2 Jost,Poppins,sans-serif;color:var(--navy)}"
+             ".otop-m{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:13px;color:var(--muted)}"
+             ".otop-m a{color:var(--blue);font-weight:500}.otop-m i{width:4px;height:4px;border-radius:50%;background:#C4CCD6}"
+             ".ochk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line-2)}"
+             ".oc{display:flex;align-items:center;gap:12px;padding:14px 20px;border-left:1px solid var(--line-2);transition:background .15s}"
+             ".oc:first-child{border-left:0}.oc:hover{background:#F8FAFD}"
+             ".oc i{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#EEF1F5;color:#7B8696;transition:transform .2s}"
+             ".oc:hover i{transform:rotate(-10deg) scale(1.08)}"
+             ".oc i svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}"
+             ".oc small{display:block;font-size:12px;color:var(--muted)}"
+             ".oc b{display:block;font-size:17px;font-weight:600;color:var(--navy);line-height:1.25}"
+             ".oc--bad i{background:#FBE4E7;color:#C0392B}.oc--bad b{color:#A6192E}"
+             ".oc--ok i{background:#DDF3E6;color:#1E8A4C}.oc--ok b{color:#1E6B3F}"
+             "@media (max-width:900px){.ochk{grid-template-columns:repeat(2,minmax(0,1fr))}.oc:nth-child(3){border-left:0}}"
              ".si--ok{color:#1E7B46;background:#E7F4ED}.si--bad{color:#A6192E;background:#F9E7E5}"
              "</style>")
 
@@ -781,11 +789,6 @@ def _amap(public_id):
         return ""
 
 
-def _fact(label, value, tip=""):
-    """One label-over-value fact, like Pacing's Order Details card."""
-    return f"<div{tip}><small>{label}</small><b>{value}</b></div>"
-
-
 _CHECK_ICON = {
     "Banner tool": _FOLD_ICON["Cookie banner"][0],
     "Banner shows up": "M3 5h18v14H3zM3 15h18M7 17.5h4",
@@ -795,14 +798,14 @@ _CHECK_ICON = {
 
 
 def _tile(value, label, tip="", edge=None):
-    """A check on the facts card: the label, then its answer as a green, red or grey pill. Hover is the definition."""
+    """One of the four checks: a status-colored icon circle, the label, the answer. Hover is the definition."""
     kind = {"var(--good)": "ok", "var(--critical)": "bad"}.get(edge, "na")
     import re
     m = re.search(r'data-tip="([^"]*)"', tip or "")
-    ic = _CHECK_ICON.get(label)
-    icon = (f"<svg class='oic' viewBox='0 0 24 24'><path d='{ic}'/></svg>" if ic else "")
-    return _fact(icon + label, f"<span class='opill opill--{kind}'>{value}</span>",
-                 f" data-tip=\"{m.group(1)}\"" if m else "")
+    ic = _CHECK_ICON.get(label, "M12 12h.01")
+    return (f"<div class='oc oc--{kind}'" + (f" data-tip=\"{m.group(1)}\"" if m else "") + ">"
+            f"<i><svg viewBox='0 0 24 24'><path d='{ic}'/></svg></i>"
+            f"<div><small>{label}</small><b>{value}</b></div></div>")
 
 
 def _conv_urls(audit):
@@ -956,13 +959,15 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
             "Ran without a browser. Empty lists below mean untested, "
             "not clean.</div>")
     _npg = len(pages) or 1
-    facts = [
-        _fact("Client", e(client)),
-        _fact("Website", f"<a href='{e(url)}' target='_blank' rel='noopener'>{e(url.split('//')[-1].rstrip('/'))}</a>"),
-        _fact("Scanned", e(scanned) if scanned else _fmt_when(audit.get('completed_at'))),
-        _fact("Pages", f"{_npg}" + (" &middot; from your Chrome" if src == "extension"
-                                    else (" &middot; no browser" if basic else ""))),
-    ]
+    _meta = [f"<a href='{e(url)}' target='_blank' rel='noopener'>{e(url.split('//')[-1].rstrip('/'))}</a>",
+             f"Scanned {e(scanned) if scanned else _fmt_when(audit.get('completed_at'))}",
+             f"{_npg} page{'' if _npg == 1 else 's'}"]
+    if src == "extension":
+        _meta.append("from your Chrome")
+    elif basic:
+        _meta.append("no browser")
+    _top = (f"<div class='otop'><div class='otop-n'>{e(client)}</div>"
+            f"<div class='otop-m'>{' <i></i> '.join(_meta)}</div></div>")
 
     # ------------------------------------------------------- the four answers
     #
@@ -1003,7 +1008,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     def _untested():
         return "Not tested"
 
-    tiles = facts + [
+    tiles = [
         _tile(e(", ".join(c.get("name") or "?" for c in _cmps)[:34])
               if _cmps else "None",
               "Banner tool", _t("cmp"),
@@ -1029,9 +1034,11 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
               (_RED if _rej else _GREEN) if scan.get("reject_tested")
               else _GREY),
     ]
-    _bar, _sib = (tabs.split("<div class='csibs'>", 1) + [""])[:2]
-    parts = [_PAGE_CSS, f"<div class='ohd'>{_bar}<div class='ocard'>{''.join(tiles)}</div></div>"
-             + (f"<div class='csibs'>{_sib}" if _sib else ""), "".join(head)]
+    _bar, _sib = (tabs.split("<details class='csibs'>", 1) + [""])[:2]
+    if _sib:
+        _top = _top.replace("<div class='otop'>", "<div class='otop'><details class='csibs'>" + _sib, 1)
+    parts = [_PAGE_CSS, f"<div class='ohd'>{_bar}<div class='ocard'>{_top}<div class='ochk'>{''.join(tiles)}</div></div></div>"
+             , "".join(head)]
 
     # ONLY OFFER A RE-RUN THAT COULD CHANGE THE ANSWER.
     #
@@ -1725,22 +1732,20 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     # pass only if Reject was actually clicked; if there was no banner to
     # click, the same empty table means nothing was tested. Each of these
     # three sections says which of the two it is, always.
-    def fired(title, items, tested, note, untested, tip=None):
+    def fired(title, items, tested, note, untested, tip=None, idle="not tested"):
         body = _trackers(items, page_col=(bool(pages) and title.endswith(
             "before consent")))
         if not body:
             body = (f"<div class='card' style='border-left:3px solid "
                     f"var(--gold)'>{untested}</div>" if not tested
                     else "<div class='card' style='border-left:3px solid "
-                         "var(--good)'><b>Nothing fired.</b> The scan ran "
-                         "this step and watched nothing happen, which is the "
-                         "result being asked for.</div>")
+                         "var(--good)'><b>Nothing fired.</b></div>")
         # EVERY ONE OF THESE IS EVIDENCE, so it folds. The count on the
         # closed summary is what makes that safe: "Fired before consent (0)"
         # is an answer, and nobody has to open it to get one.
         return _sec(title, body, note, tip=tip, fold=True,
                     count=(f"{len(items)} tag{'s' if len(items) != 1 else ''}"
-                           if tested else "not tested"))
+                           if tested else idle))
 
     parts.append(fired(
         "Tracking before they say OK", pre, not basic,
@@ -1751,17 +1756,16 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
 
     reject_why = ("Not tested: this scan ran without a browser."
                   if basic else
-                  "Not tested: no Reject control was found to click — there "
-                  "is no consent banner on this site."
+                  "No banner on this site, so there's no Reject to test."
                   if not (scan.get("cmps") or []) else
                   "Not tested: a consent platform was found but the scan "
                   "could not locate a Reject control on its banner.")
     _rej_block = fired(
         "Tracking after they say no", scan.get("post_reject") or [],
         scan.get("reject_tested"),
-        "A reject button that changes nothing is worse than none — it "
-        "documents the intent to honor a choice that was not honored.",
-        reject_why, tip="reject")
+        "Tags that still fire after a visitor clicks Reject.",
+        reject_why, tip="reject",
+        idle="no banner" if not basic and not (scan.get("cmps") or []) else "not tested")
 
     gpc_states = _gpc_states(want.get("states") or scan.get("states") or [])
     gpc_why = ("Not tested: this scan ran without a browser." if basic else
@@ -1778,8 +1782,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     _gpc_block = fired(
         "Tracking that ignores their opt-out", scan.get("gpc_fires") or [],
         scan.get("gpc_tested"),
-        "Twelve states require GPC to be honored as an opt-out, and no "
-        "banner click is involved.", gpc_why, tip="gpc")
+        "Tags that fire for visitors whose browser sends an opt-out (GPC).", gpc_why, tip="gpc")
     parts.append(f"<div class='vgrid'><div>{_rej_block}</div>"
                  f"<div>{_gpc_block}</div></div>")
 
