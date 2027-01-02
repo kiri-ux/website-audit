@@ -708,11 +708,10 @@ def main():
               None))
 
     print("\nA CONSENT-ONLY RUN OPENS ON THE CONSENT PAGE")
-    check("a run with only consent ticked is recognized as such",
-          _api._consent_only({"options": _json.dumps({"run_consent": True})}))
-    check("but a run with another phase on is not",
-          not _api._consent_only({"options": _json.dumps(
-              {"run_consent": True, "run_aivis": True})}))
+    check("a consent-check-only run is recognized as such",
+          _api._consent_only({"options": _json.dumps({"run_consent": True, "quick": "consent"})}))
+    check("but a full audit with consent is not, even with other phases off",
+          not _api._consent_only({"options": _json.dumps({"run_consent": True})}))
     check("and neither is a run without consent",
           not _api._consent_only({"options": _json.dumps({"run_aivis": True})}))
 

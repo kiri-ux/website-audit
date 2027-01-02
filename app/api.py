@@ -1009,13 +1009,9 @@ def _consent_only(a: dict) -> bool:
         o = json.loads(a.get("options") or "{}") or {}
     except Exception:  # noqa: BLE001
         return False
-    if not o.get("run_consent"):
-        return False
-    # Every other optional phase off. `reuse_crawl` says the crawl was not
-    # re-done either, which is the shape of "I only wanted the consent scan".
-    return not any(o.get(k) for k in ("run_aivis", "run_collectors",
-                                      "run_screenshots", "run_reputation",
-                                      "run_judgment"))
+    # Only runs started as "consent check only" (quick=consent). A full audit
+    # with its extra phases unticked still crawled and still has a report.
+    return str(o.get("quick") or "") == "consent"
 
 
 @app.get("/audits/{audit_id}", response_class=HTMLResponse)
