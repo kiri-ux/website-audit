@@ -185,13 +185,20 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink2)}
 .ctab{flex:1 1 0;text-align:center;padding:11px 12px 9px;font-size:13px;font-weight:500;color:#fff;border-bottom:3px solid transparent}
 .ctab:hover{text-decoration:none;color:#fff;background:rgba(255,255,255,.14)}
 .ctab.on{border-bottom-color:#F1B434;font-weight:600}
-.csibs{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;
- font-size:12.5px;color:var(--muted);margin:8px 0 14px}
-.csibs > span{margin-right:2px}
-.csibs a{color:var(--ink2);border:1px solid var(--line);border-radius:14px;
- padding:2px 10px;background:var(--surface)}
-.csibs a:hover{text-decoration:none;border-color:var(--blue);color:var(--blue)}
-.csibs .k{color:var(--muted)}
+/* kiri 1/2: other runs fold into a dropdown */
+.csibs{position:relative;display:flex;justify-content:flex-end;margin:0 0 14px}
+.csibs summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;
+ color:var(--blue);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 10px;transition:border-color .15s,box-shadow .15s}
+.csibs summary::-webkit-details-marker{display:none}
+.csibs summary:hover,.csibs[open] summary{border-color:var(--blue);box-shadow:0 2px 8px rgba(28,76,126,.12)}
+.csibs summary svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.csibs summary b{display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E8EEF6;font-size:11.5px;font-weight:600}
+.csibs summary .cv{width:12px;height:12px;transition:transform .2s}.csibs[open] .cv{transform:rotate(180deg)}
+.csibs-m{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:240px;background:#fff;border:1px solid var(--line);
+ border-radius:12px;box-shadow:0 10px 30px rgba(16,24,40,.16);padding:6px}
+.csibs-m a{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:8px 10px;border-radius:8px;font-size:13.5px;color:var(--navy)}
+.csibs-m a:hover{text-decoration:none;background:#F3F6FA}
+.csibs .k{font-size:12px;color:#5B6678;background:#EEF1F5;border-radius:999px;padding:2px 9px}
 
 /* ---- audit form layout ---- */
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
@@ -705,7 +712,7 @@ def _tab(mode):
 def pdf_view_html(a, kind, tabs):
     """A PDF under the tab bar, in the same card the other tabs use, with Download."""
     src = f"/audits/{e(a['id'])}" + (".pdf" if kind == "pdf" else ".snapshot.pdf")
-    body = (f"<div class='ohd'>{tabs.split(chr(60) + 'div class=' + chr(39) + 'csibs', 1)[0]}"
+    body = (f"<div class='ohd'>{tabs.split(chr(60) + 'details class=' + chr(39) + 'csibs', 1)[0]}"
             f"<div class='pcard'><div class='pbar'>"
             f"<a class='btn' href='{src}?dl=1'>"
             f"<svg viewBox='0 0 24 24' width='15' height='15' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' "
@@ -723,7 +730,7 @@ def pdf_view_html(a, kind, tabs):
 
 
 def client_tabs(a: dict, active: str = "report", has_consent: bool = False,
-                siblings: list | None = None) -> str:
+                siblings: list | None = None, consent_only: bool = False) -> str:
     """
     Every report this run produced, and every other run for this client.
 
@@ -740,7 +747,7 @@ def client_tabs(a: dict, active: str = "report", has_consent: bool = False,
     different label.
     """
     aid = a.get("id") or ""
-    tabs = [("report", "Full audit", f"/audits/{aid}?view=report")]
+    tabs = [] if consent_only else [("report", "Full audit", f"/audits/{aid}?view=report")]
     if has_consent:
         tabs.append(("consent", "Consent scan", f"/audits/{aid}/consent"))
     tabs += [("pdf", "Client PDF", f"/audits/{aid}/view/pdf"),
@@ -755,7 +762,10 @@ def client_tabs(a: dict, active: str = "report", has_consent: bool = False,
     # from is only reachable through the list — or through this.
     sib = [r for r in (siblings or []) if r.get("id") != aid][:6]
     if sib:
-        out.append("<div class='csibs'><span>Other runs for this client</span>")
+        out.append("<details class='csibs'><summary><svg viewBox='0 0 24 24'><path d='M3 12a9 9 0 1 0 3-6.7L3 8'/>"
+                   "<path d='M3 3v5h5'/><path d='M12 7v5l3 2'/></svg>Other runs"
+                   f"<b>{len(sib)}</b><svg class='cv' viewBox='0 0 24 24'><path d='m6 9 6 6 6-6'/></svg></summary>"
+                   "<div class='csibs-m'>")
         for r in sib:
             _bits = []
             try:
@@ -768,7 +778,7 @@ def client_tabs(a: dict, active: str = "report", has_consent: bool = False,
             out.append(
                 f"<a href='/audits/{e(r['id'])}'>{_fmt_when(r.get('created_at'))}"
                 f" <span class='k'>{e(_kind)}</span></a>")
-        out.append("</div>")
+        out.append("</div></details>")
     return "".join(out)
 
 

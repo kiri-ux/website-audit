@@ -691,8 +691,11 @@ def main():
     _strip = _ct(_a, active="consent", has_consent=True, siblings=_sib)
     check("the consent page offers the full audit",
           "view=report" in _strip)
-    check("and the redirect lets that through",
-          'view != "report"' in _ins3.getsource(_api.audit_page))
+    check("a consent-only run has no full audit tab",
+          "view=report" not in _ct(_a, active="consent", has_consent=True,
+                                    siblings=_sib, consent_only=True))
+    check("and its report URL goes to the consent page",
+          'view != "report"' not in _ins3.getsource(_api.audit_page))
     check("the client's other runs are linked",
           "/audits/aud0" in _strip and "Other runs" in _strip)
     check("with what each one covered, not just a date",
@@ -847,7 +850,7 @@ def main():
                                  "scan": {"mode": "full", "pre_consent": []}}],
                       "requested": {}})
     import re as _re
-    _tilenum = _re.search(r"Tracking before OK</small><b><span class='opill[^']*'>(\d+)<", _two_pages)
+    _tilenum = _re.search(r"Tracking before OK</small><b>(\d+)<", _two_pages)
     _rowcount = _two_pages.count("facebook.com/tr")
     check("the headline count is the number of rows printed under it",
           _tilenum and int(_tilenum.group(1)) == 1,
@@ -1295,7 +1298,7 @@ def main():
     # only if Reject was clicked; with no banner to click, the identical empty
     # table means nothing was tested.
     check("an untested Reject says there was no banner to click",
-          "no Reject control was found to click" in _html)
+          "No banner on this site" in _html)
     check("and GPC says it does not apply in Tennessee rather than 'not run'",
           "Not applicable" in _html and "(TN)" in _html)
     _ca = _ch(_aud, {**_det, "requested": {"states": ["CA"]}})

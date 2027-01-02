@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2027.01.02-155"
-BUILD_NOTES = ("State law map refreshed 1/2/2027: OK and LA added, MD and MN dates settled, AL and VT coming.")
+BUILD = "2027.01.02-156"
+BUILD_NOTES = ("Consent header card redone, other runs in a dropdown.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where
