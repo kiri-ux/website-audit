@@ -494,6 +494,7 @@ _PAGE_CSS = ("<style>"
              "background:#E7F6EE;color:#166b45;font-weight:500}.gsay.bad{background:#FDECEC;color:#b42318}"
              ".vissues{margin-top:9px;background:#fff;border-radius:16px;"
              "box-shadow:var(--shadow);overflow:hidden;counter-reset:vi}"
+             ".vi{cursor:pointer}.vi-dd{cursor:auto}"
              ".vi{position:relative;padding:0 0 0 58px;border-top:1px solid var(--line-2);"
              "counter-increment:vi;--vc:var(--blue)}"
              ".vi:first-child{border-top:0}"
@@ -1182,8 +1183,11 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                f"moment a page loads, and there is no way for a visitor to "
                f"decline first. This is the pattern state regulators have "
                f"actually brought cases about.",
-               "Hold these tags behind the consent banner so they only fire "
-               "after someone accepts."
+               ("Block these tags when the visitor's browser opts out. They "
+                "keep firing for everyone else until a banner is added."
+                if _gfix else
+                "Hold these tags behind the consent banner so they only fire "
+                "after someone accepts.")
                + ("" if _ours else " Vici supplies the exact procedure; the "
                                    "client's team applies it in their "
                                    "container."),
@@ -1222,8 +1226,9 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                "run in a limited, cookieless way until someone chooses. It is "
                "not set here, so Google tags run at full capability from the "
                "first page load and the banner has nothing to flip.",
-               "Declare Consent Mode defaults as denied in the container, "
-               "then let the banner grant them.",
+               ("Add Consent Mode defaults to the container." if _no_cmp else
+                "Declare Consent Mode defaults as denied in the container, "
+                "then let the banner grant them."),
                _owner,
                "No <code>gtag('consent','default',...)</code> call was seen "
                "in the dataLayer before the first tag fired.", _fixbtn.pop() if _fixbtn else "")
@@ -1253,7 +1258,11 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     if _issues:
         parts.append(_sec(
             "What needs fixing",
-            f"<div class='vissues'>{''.join(_issues)}</div>"))
+            f"<div class='vissues'>{''.join(_issues)}</div>"
+            # kiri 1/2: anywhere on a row opens it, not just the arrow
+            "<script>document.querySelectorAll('.vi').forEach(function(r){r.onclick=function(ev){"
+            "if(ev.target.closest('button,a,summary,.vi-dd'))return;var d=r.querySelector('.vi-d');"
+            "if(d)d.open=!d.open;}})</script>"))
     else:
         parts.append(_sec(
             "What needs fixing",

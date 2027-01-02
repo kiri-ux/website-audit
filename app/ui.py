@@ -1063,7 +1063,7 @@ button:not(.alt):not(.del):not(.ghost):not(.tg):not([type=button]):hover,.btn:no
 .hero2{margin:0 0 16px}
 .hero2 .hsub{color:var(--muted);font-size:13px;margin:0 0 18px}
 .hero2 .tiers{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 16px}
-.hero2 .tier{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(16,24,40,.05);overflow:visible;color:var(--navy);font-weight:600;font-size:13px}
+.hero2 .tier{flex:1 1 200px;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(16,24,40,.05);overflow:visible;color:var(--navy);font-weight:600;font-size:13px}
 .hero2 .tier>svg{position:static;order:0;flex:none;width:32px;height:32px;padding:7px;box-sizing:border-box;border-radius:50%;background:color-mix(in srgb,var(--tc) 16%,#fff);stroke:color-mix(in srgb,var(--tc) 80%,var(--navy));stroke-width:1.7;opacity:1;transform:none;transition:.2s}
 .hero2 .tier b{order:1;display:inline;font:300 25px/1 Jost,Poppins,sans-serif;color:var(--navy)}
 .hero2 .tier span{order:2;white-space:nowrap}
@@ -3062,6 +3062,13 @@ def _conv_urls_for(a) -> list:
     return list((o or {}).get("conversion_urls") or []) if isinstance(o, dict) else []
 
 
+FUN_MSG = ["Shaking up your campaigns...", "Checking IDs at the door...", "Stirring, not shaking...",
+           "Polishing the glassware...", "Chilling the glasses...", "Measuring the pour...", "Adding a twist of lemon...",
+           "Counting the olives...", "Asking the bartender...", "Muddling the data...", "Straining out the pulp...",
+           "Garnishing your ads...", "Making it extra dry...", "Reading the tab...", "One adtini, coming right up...",
+           "Taste testing. For quality..."]
+
+
 def audit_html(a):
     """Live status page shown while an audit is still running."""
     import json as _json
@@ -3241,22 +3248,6 @@ def audit_html(a):
                 since = (f"<span class='sm' style='color:var(--warning)'>"
                          f"updated {_m} minute{'s' if _m != 1 else ''} ago"
                          f"</span>")
-            # WHAT THIS RUN IS DOING, NOT WHAT A RUN DOES.
-            #
-            # "A full crawl of 150 pages typically takes 2-5 minutes" was
-            # printed under every run including the consent-only ones, which
-            # load one page in a browser and take well under a minute. A
-            # normal is the whole value of this line: quoting the wrong one
-            # makes a finished-in-40-seconds job look stalled and a genuinely
-            # slow one look early. The options say which job this is, so it
-            # says which job this is.
-            try:
-                _o = _json.loads(a.get("options") or "{}")
-                _o = _o if isinstance(_o, dict) else {}
-            except Exception:  # noqa: BLE001
-                _o = {}
-            _conly = str(_o.get("quick") or "") == "consent"
-            _mp = int(_o.get("max_pages") or 150)
             # A SENTENCE NOBODY READS TWICE.
             #
             # "A consent check loads the site in a browser, clicks the banner
@@ -3268,18 +3259,22 @@ def audit_html(a):
             # Slow steps on their own: AI assistants, reputation, screenshots.
             # A consent check waits for each page to go quiet. The page
             # refreshes itself; the run is marked stopped after STALE_AFTER_S.
-            _eta = "Usually under a minute." if _conly else "Usually 2-5 minutes."
             _slow = ("<p class='sub'>Still going. Some steps take a few minutes.</p>"
                      if _age is not None and _age >= 120 else "")
             _prog = a.get("progress") or cur
             if _prog in ("queued", "waiting for a worker"):
                 _prog = "In line, starting soon"
+            # kiri 1/2: the launcher's loading lines (BAR_MSG in its index.html), a new one every 3 s
+            import time as _t
+            _fun = FUN_MSG[int(_t.time() / 3) % len(FUN_MSG)]
             inner = (rail + f"<div class='marks'>{marks}</div>"
                      f"<div class='card' style='margin-top:16px'>"
                      f"<span class='spin'></span> <b>{e(_prog)}</b>"
                      f"&nbsp; {since}"
-                     f"<p class='sub'>{_eta}</p>"
-                     f"{_slow}{act}</div>")
+                     f"<p class='sub' id='funmsg'>{e(_fun)}</p>"
+                     f"{_slow}{act}</div>"
+                     f"<script>(function(){{var M={_json.dumps(FUN_MSG)},n=document.getElementById('funmsg'),"
+                     f"i=M.indexOf(n.textContent);setInterval(function(){{i=(i+1)%M.length;n.textContent=M[i];}},3000);}})()</script>")
             # Six seconds, not four. Every refresh is a full page render and a
             # fresh database connection, and the phase this page is most often
             # watching is now the longest one in the run.
