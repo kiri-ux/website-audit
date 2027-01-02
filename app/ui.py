@@ -1054,6 +1054,15 @@ button:not(.alt):not(.del):not(.ghost):not(.tg):not([type=button]):hover,.btn:no
 .pkedit .ico{width:14px;height:14px}
 .pickbox .tgrow{display:none;margin-top:10px}
 .pickbox.open .tgrow{display:flex}
+
+/* 1/2: one type-ahead per Google property */
+.combo{position:relative}
+.combo .pfilter{display:block;margin:0;height:44px;padding:0 14px}
+.combo .pfilter:focus{outline:0}
+.combo .olist{top:48px}
+.combo .olist a.on{background:var(--soft)}
+.combo .olist a b{font-weight:500}
+#gscsel,#ga4sel,#gtmsel{display:none}
 """
 
 
@@ -1849,15 +1858,15 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
     <div id='pickers' style='display:none;margin-top:10px;
          grid-template-columns:repeat(3,minmax(0,1fr));gap:18px'>
       <div><label>Search Console property<i class='tip' tabindex='0' data-tip='Client adds digital@reporting.zone'>i</i><span id='gscmark'></span></label>
-        <input class='pfilter' id='gscq' placeholder='Filter…' autocomplete='off'>
+        <div class='combo'><input class='pfilter' id='gscq' placeholder='Search properties' autocomplete='off'><div class='olist' id='gsclist'></div></div>
         <select name='gsc_property' id='gscsel' form='auditform'></select>
         <div class='anote' id='gscnote'></div></div>
       <div><label>GA4 property<i class='tip' tabindex='0' data-tip='Client adds digital@reporting.zone'>i</i><span id='ga4mark'></span></label>
-        <input class='pfilter' id='ga4q' placeholder='Filter…' autocomplete='off'>
+        <div class='combo'><input class='pfilter' id='ga4q' placeholder='Search properties' autocomplete='off'><div class='olist' id='ga4list'></div></div>
         <select name='ga4_property_id' id='ga4sel' form='auditform'></select>
         <div class='anote' id='ga4note'></div></div>
       <div><label>Tag Manager container<i class='tip' tabindex='0' data-tip='Ours if it&#39;s on the Account Map. If not, client adds tagops1@reporting.zone'>i</i><span id='gtmmark'></span></label>
-        <input class='pfilter' id='gtmq' placeholder='Filter…' autocomplete='off'>
+        <div class='combo'><input class='pfilter' id='gtmq' placeholder='Search containers' autocomplete='off'><div class='olist' id='gtmlist'></div></div>
         <select name='gtm_container' id='gtmsel' form='auditform'></select>
         <div class='anote' id='gtmnote'></div></div>
       <!-- WHICH LOGIN, BY NAME.
@@ -2083,6 +2092,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
         sel._sel = x[1];
         paint(x[0]);
         sel.value = x[1];
+        comboShow(x[0]);
         hit.push(x[0].toUpperCase());
         var m = document.getElementById(x[0] + 'mark');
         if (m) {{ m.className = 'amark amark--ok';
@@ -2108,8 +2118,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
     // because a list that silently shrank is worse than a long one.
     function paint(which) {{
       var sel = document.getElementById(which + 'sel');
-      var q = (document.getElementById(which + 'q').value || '')
-                .trim().toLowerCase();
+      var q = '';  // the type-ahead above filters; the select holds the pick
       var rows = sel._rows || [];
       var keep = q ? rows.filter(function (r) {{
         return (r.t || '').toLowerCase().indexOf(q) >= 0;
@@ -2148,23 +2157,61 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
       var sel = document.getElementById(which + 'sel');
       sel._rows = rows;
       sel._sel = selected || '';
-      var q = document.getElementById(which + 'q');
-      q.style.display = rows.length > 8 ? 'block' : 'none';
-      if (!q._wired) {{
-        q._wired = true;
-        q.addEventListener('input', function () {{ paint(which); }});
-        // Escape clears rather than closing the form's focus trap.
-        q.addEventListener('keydown', function (ev) {{
-          if (ev.key === 'Escape') {{ q.value = ''; paint(which); }}
-        }});
-        // Picking collapses the expanded list back to one line.
-        document.getElementById(which + 'sel')
-          .addEventListener('change', function () {{ this.size = 0; }});
-      }}
+      comboWire(which);
       paint(which);
       // A matched property is preselected but NOT forced: leaving the blank
       // option is the same as before this existed, and the audit re-matches.
       if (selected) {{ sel.value = selected; }}
+      comboShow(which);
+    }}
+
+    // ONE BOX PER PROPERTY (kiri 1/2): type to search, pick from the list.
+    // The hidden select underneath is still the form field.
+    function comboLabel(which) {{
+      var sel = document.getElementById(which + 'sel');
+      var r = (sel._rows || []).filter(function (x) {{ return x.v === sel.value; }})[0];
+      return r ? r.t : '';
+    }}
+    function comboShow(which) {{
+      var q = document.getElementById(which + 'q');
+      if (document.activeElement !== q) q.value = comboLabel(which);
+    }}
+    function comboList(which) {{
+      var sel = document.getElementById(which + 'sel');
+      var q = document.getElementById(which + 'q');
+      var box = document.getElementById(which + 'list');
+      var t = q.value.trim().toLowerCase();
+      var rows = (sel._rows || []).filter(function (r) {{ return !t || (r.t || '').toLowerCase().indexOf(t) >= 0; }});
+      box.innerHTML = "<a href='#' data-v=''><span>Leave blank</span></a>" + rows.slice(0, 60).map(function (r) {{
+        return "<a href='#' data-v='" + oEsc(r.v) + "'" + (r.v === sel.value ? " class='on'" : "") + "><b>" + oEsc(r.t) + "</b></a>";
+      }}).join('') + (rows.length ? '' : "<div class='onone'>No match</div>");
+      box.classList.add('on');
+    }}
+    function comboWire(which) {{
+      var q = document.getElementById(which + 'q');
+      if (q._wired) return;
+      q._wired = true;
+      var box = document.getElementById(which + 'list');
+      var sel = document.getElementById(which + 'sel');
+      q.addEventListener('focus', function () {{ q.select(); comboList(which); }});
+      q.addEventListener('input', function () {{ comboList(which); }});
+      q.addEventListener('keydown', function (ev) {{
+        if (ev.key === 'Escape') {{ box.classList.remove('on'); q.blur(); }}
+        if (ev.key === 'Enter') {{
+          ev.preventDefault();
+          var a = box.querySelector('a[data-v]:not([data-v=""])');
+          if (a) a.dispatchEvent(new MouseEvent('mousedown', {{bubbles: true}}));
+        }}
+      }});
+      q.addEventListener('blur', function () {{ setTimeout(function () {{ box.classList.remove('on'); comboShow(which); }}, 120); }});
+      box.addEventListener('mousedown', function (ev) {{
+        var a = ev.target.closest('a[data-v]'); if (!a) return;
+        ev.preventDefault();
+        sel.value = a.dataset.v;
+        sel.dispatchEvent(new Event('change', {{bubbles: true}}));
+        box.classList.remove('on');
+        q.value = comboLabel(which); q.blur();
+      }});
     }}
 
     // Re-audit a client without retyping their intake. The button carries the
