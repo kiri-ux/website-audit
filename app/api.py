@@ -1055,6 +1055,18 @@ def audit_page(audit_id: str, view: str = "",
     # ticked.
     if (meta.get("extras") or {}).get("consent"):
         meta["consent_url"] = f"/audits/{audit_id}/consent"
+    # kiri 1/2: change since the client's last full run, next to the score.
+    try:
+        _older = [r for r in _siblings(a, p)
+                  if r.get("id") != audit_id and not _consent_only(r)
+                  and float(r.get("created_at") or 0) < float(a.get("created_at") or 0)
+                  and r.get("overall_score") is not None]
+        if _older:
+            _o = max(_older, key=lambda r: float(r.get("created_at") or 0))
+            from engine.report import _fmt_when as _fw
+            meta["prev_score"] = {"score": _o.get("overall_score"), "when": _fw(_o.get("created_at"))}
+    except Exception:  # noqa: BLE001
+        pass
     html = render_html(meta, scores, findings, cat,
                        summary=build_summary(findings, scores, cat, meta))
     # ONE PAGE, ONE FRAME. The report renders INSIDE the app shell.
