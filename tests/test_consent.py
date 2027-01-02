@@ -847,11 +847,7 @@ def main():
                                  "scan": {"mode": "full", "pre_consent": []}}],
                       "requested": {}})
     import re as _re
-    _tilenum = _re.search(r"<div class='n'>(\d+)</div>\s*<div class='k'>"
-                          r"Tracking before OK", _two_pages)
-    _tilenum = _tilenum or _re.search(
-        r"<div class='n'>(\d+)</div>(?:(?!</div>).)*?Tracking before OK",
-        _two_pages, _re.S)
+    _tilenum = _re.search(r"Tracking before OK</small><b><span class='opill[^']*'>(\d+)<", _two_pages)
     _rowcount = _two_pages.count("facebook.com/tr")
     check("the headline count is the number of rows printed under it",
           _tilenum and int(_tilenum.group(1)) == 1,

@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2027.01.02-153"
-BUILD_NOTES = ("Order-style tab bar, icon detail rows, Tag Manager checklist, state map, Live in GTM.")
+BUILD = "2027.01.02-154"
+BUILD_NOTES = ("Consent header like Order Details, PDFs open on the page with Download.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where

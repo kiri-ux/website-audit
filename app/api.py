@@ -867,7 +867,7 @@ def prune_client(client_key: str, x_api_key: str | None = Header(None)):
 # registered before /audits/{id}: FastAPI matches in declaration order, and
 # "{audit_id}.pdf" would happily swallow "abc123.snapshot.pdf".
 @app.get("/audits/{audit_id}.snapshot.pdf")
-def audit_snapshot(audit_id: str, x_api_key: str | None = Header(None)):
+def audit_snapshot(audit_id: str, dl: bool = False, x_api_key: str | None = Header(None)):
     """
     The short version - three pages, for the person who will not read the
     full audit.
@@ -898,12 +898,12 @@ def audit_snapshot(audit_id: str, x_api_key: str | None = Header(None)):
     fname = f"{safe}_Snapshot_{when}.pdf"
     return Response(pdf, media_type="application/pdf", headers={
         "Content-Disposition":
-            f'inline; filename="{fname}"; '
+            f'{"attachment" if dl else "inline"}; filename="{fname}"; '
             f"filename*=UTF-8''{_urlquote(fname)}"})
 
 
 @app.get("/audits/{audit_id}.pdf")
-def audit_pdf(audit_id: str, polish: bool = False,
+def audit_pdf(audit_id: str, polish: bool = False, dl: bool = False,
               x_api_key: str | None = Header(None)):
     """The client-facing deliverable."""
     p = principal(x_api_key)
@@ -936,8 +936,19 @@ def audit_pdf(audit_id: str, polish: bool = False,
         # anything else a client is called. The plain `filename=` stays as the
         # fallback for readers that ignore filename*.
         "Content-Disposition":
-            f'inline; filename="{fname}"; '
+            f'{"attachment" if dl else "inline"}; filename="{fname}"; '
             f"filename*=UTF-8''{_urlquote(fname)}"})
+
+
+@app.get("/audits/{audit_id}/view/{kind}", response_class=HTMLResponse)
+def pdf_view(audit_id: str, kind: str, x_api_key: str | None = Header(None)):
+    """kiri 1/2: the Client PDF and Snapshot open on the page, under the tab bar, with a Download button."""
+    p = principal(x_api_key)
+    a = db.get_audit(audit_id, p.scope)
+    if not a or kind not in ("pdf", "snapshot"):
+        raise HTTPException(404, "audit not found")
+    from .ui import client_tabs as _ctabs, pdf_view_html
+    return pdf_view_html(a, kind, _ctabs(a, active=kind, has_consent=True, siblings=_siblings(a, p)))
 
 
 @app.get("/audits/{audit_id}/consent", response_class=HTMLResponse)

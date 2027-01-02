@@ -185,10 +185,6 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink2)}
 .ctab{flex:1 1 0;text-align:center;padding:11px 12px 9px;font-size:13px;font-weight:500;color:#fff;border-bottom:3px solid transparent}
 .ctab:hover{text-decoration:none;color:#fff;background:rgba(255,255,255,.14)}
 .ctab.on{border-bottom-color:#F1B434;font-weight:600}
-.ctab--file{justify-content:center}
-.ctab--file{display:inline-flex;align-items:center;gap:6px}
-.ctab-dl{opacity:.5;flex:none}
-.ctab--file:hover .ctab-dl{opacity:1}
 .csibs{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;
  font-size:12.5px;color:var(--muted);margin:8px 0 14px}
 .csibs > span{margin-right:2px}
@@ -706,6 +702,26 @@ def _tab(mode):
     return _TAB_JS % _j.dumps(mode)
 
 
+def pdf_view_html(a, kind, tabs):
+    """A PDF under the tab bar, in the same card the other tabs use, with Download."""
+    src = f"/audits/{e(a['id'])}" + (".pdf" if kind == "pdf" else ".snapshot.pdf")
+    body = (f"<div class='ohd'>{tabs.split(chr(60) + 'div class=' + chr(39) + 'csibs', 1)[0]}"
+            f"<div class='pcard'><div class='pbar'>"
+            f"<a class='btn' href='{src}?dl=1'>"
+            f"<svg viewBox='0 0 24 24' width='15' height='15' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' "
+            f"stroke-linejoin='round' aria-hidden='true'><path d='M12 3v11'/><path d='m7.5 10.5 4.5 4 4.5-4'/><path d='M4 20h16'/></svg>"
+            f"Download</a></div><iframe src='{src}#view=FitH' title='PDF'></iframe></div></div>"
+            "<style>.ohd{margin:0 0 16px}.ohd .ctabs{border-radius:16px 16px 0 0;margin:0}"
+            ".pcard{background:#fff;border-radius:0 0 16px 16px;box-shadow:var(--shadow);padding:12px 16px 16px}"
+            ".pbar{display:flex;justify-content:flex-end;margin:0 0 12px}"
+            ".pbar .btn{display:inline-flex;align-items:center;gap:6px}"
+            ".pcard iframe{display:block;width:100%;height:calc(100vh - 230px);min-height:520px;border:0;border-radius:12px;background:#F1F2F4}</style>")
+    return _shell(f"{a['client_name']} - {'Client PDF' if kind == 'pdf' else 'Snapshot'}", body,
+                  heading=a["client_name"],
+                  crumbs=[("Site Scanner", "/"), (a["client_name"], f"/audits/{a['id']}"),
+                          ("Client PDF" if kind == "pdf" else "Snapshot", None)])
+
+
 def client_tabs(a: dict, active: str = "report", has_consent: bool = False,
                 siblings: list | None = None) -> str:
     """
@@ -727,29 +743,12 @@ def client_tabs(a: dict, active: str = "report", has_consent: bool = False,
     tabs = [("report", "Full audit", f"/audits/{aid}?view=report")]
     if has_consent:
         tabs.append(("consent", "Consent scan", f"/audits/{aid}/consent"))
-    tabs += [("pdf", "Client PDF", f"/audits/{aid}.pdf"),
-             ("snapshot", "Snapshot", f"/audits/{aid}.snapshot.pdf")]
-    # TWO OF THESE FOUR ARE NOT PAGES.
-    #
-    # "Full audit / Consent scan / Client PDF / Snapshot" read as four tabs of
-    # one document, so the last two looked like somewhere the tab strip would
-    # take you — and instead a PDF opened in a new tab, or downloaded, with no
-    # warning that clicking was going to leave. An arrow into a tray is the
-    # convention for that, and it costs twelve pixels.
-    _DL = ("<svg viewBox='0 0 24 24' width='12' height='12' fill='none' "
-           "stroke='currentColor' stroke-width='2.2' stroke-linecap='round' "
-           "stroke-linejoin='round' aria-hidden='true' class='ctab-dl'>"
-           "<path d='M12 3v11'/><path d='m7.5 10.5 4.5 4 4.5-4'/>"
-           "<path d='M4 20h16'/></svg>")
+    tabs += [("pdf", "Client PDF", f"/audits/{aid}/view/pdf"),
+             ("snapshot", "Snapshot", f"/audits/{aid}/view/snapshot")]
+    # kiri 1/2: all four are pages now. The PDFs open on a viewer page with a Download button.
     out = ["<div class='ctabs'>"]
     for key, label, href in tabs:
-        _file = key in ("pdf", "snapshot")
-        _ext = " target='_blank' rel='noopener'" if _file else ""
-        out.append(f"<a class='ctab{' on' if key == active else ''}"
-                   f"{' ctab--file' if _file else ''}' "
-                   f"href='{e(href)}'{_ext}"
-                   + (" title='Opens a PDF'" if _file else "")
-                   + f">{e(label)}{_DL if _file else ''}</a>")
+        out.append(f"<a class='ctab{' on' if key == active else ''}' href='{e(href)}'>{e(label)}</a>")
     out.append("</div>")
     # OTHER RUNS, because "the audit we did for them" is usually a different
     # row. A consent-only re-run is a new audit, so the full one it descends
@@ -1634,8 +1633,8 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
             f"<details class='dots'><summary class='icb' data-tip='More' aria-label='More'>{IC_DOTS}</summary>"
             f"<div class='dmenu'>"
             f"<button type='button' class='ghost' data-prefill=\"{prefill_attr}\" onclick='prefill(this)'>{IC_RUN}Run again</button>"
-            f"<a href='/audits/{a['id']}.pdf' target='_blank' rel='noopener'>{IC_PDF}Client PDF</a>"
-            f"<a href='/audits/{a['id']}.snapshot.pdf' target='_blank' rel='noopener'>{IC_SNAP}3-page snapshot</a>"
+            f"<a href='/audits/{a['id']}/view/pdf'>{IC_PDF}Client PDF</a>"
+            f"<a href='/audits/{a['id']}/view/snapshot'>{IC_SNAP}3-page snapshot</a>"
             f"<form method='post' action='/audits/{a['id']}/delete' onsubmit=\"return confirm('Delete the newest run for {e(g['client'].replace(chr(39), ''))}?')\">"
             f"<button type='submit' class='ghost dz'>{IC_DEL}Delete</button></form>"
             f"</div></details>"
