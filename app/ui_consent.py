@@ -353,6 +353,7 @@ def _tag(items, page):
 # rounded corner, which also clipped every definition bubble on a tile at the
 # tile's own edge — the hover worked and showed four words of it. Rounding the
 # bar directly means the clip is not needed here.
+from engine.report import HEAD_CSS  # noqa: E402  one header card for every page
 _PAGE_CSS = ("<style>"
              # ---- density -------------------------------------------------
              #
@@ -695,25 +696,7 @@ _PAGE_CSS = ("<style>"
              ".vi-dd .vi-s{margin:0 0 8px;color:var(--ink2)}"
              # header like the Categories title area
              # kiri 1/2: header like Pacing's Order Details: tab bar on top of one facts card
-             ".ohd{margin:0 0 16px}.ohd .ctabs{border-radius:16px 16px 0 0;margin:0}"
-             ".ocard{background:#fff;border-radius:0 0 16px 16px;box-shadow:var(--shadow);overflow:hidden}"
-             ".ohd>.ocard:first-child{border-radius:16px}"
-             ".otop .csibs{float:right;margin:2px 0 0 12px}"
-             ".otop{padding:18px 22px 16px;background:linear-gradient(180deg,#F5F8FC,#fff)}"
-             ".otop-n{font:400 26px/1.2 Jost,Poppins,sans-serif;color:var(--navy)}"
-             ".otop-m{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:13px;color:var(--muted)}"
-             ".otop-m a{color:var(--blue);font-weight:500}.otop-m i{width:4px;height:4px;border-radius:50%;background:#C4CCD6}"
-             ".ochk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line-2)}"
-             ".oc{display:flex;align-items:center;gap:12px;padding:14px 20px;border-left:1px solid var(--line-2);transition:background .15s}"
-             ".oc:first-child{border-left:0}.oc:hover{background:#F8FAFD}"
-             ".oc i{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#EEF1F5;color:#7B8696;transition:transform .2s}"
-             ".oc:hover i{transform:rotate(-10deg) scale(1.08)}"
-             ".oc i svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}"
-             ".oc small{display:block;font-size:12px;color:var(--muted)}"
-             ".oc b{display:block;font-size:17px;font-weight:600;color:var(--navy);line-height:1.25}"
-             ".oc--bad i{background:#FBE4E7;color:#C0392B}.oc--bad b{color:#A6192E}"
-             ".oc--ok i{background:#DDF3E6;color:#1E8A4C}.oc--ok b{color:#1E6B3F}"
-             "@media (max-width:900px){.ochk{grid-template-columns:repeat(2,minmax(0,1fr))}.oc:nth-child(3){border-left:0}}"
+             + HEAD_CSS +
              ".si--ok{color:#1E7B46;background:#E7F4ED}.si--bad{color:#A6192E;background:#F9E7E5}"
              "</style>")
 

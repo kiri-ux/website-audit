@@ -110,24 +110,102 @@ def render_console(meta, sc, findings, catalog):
     print("=" * 78)
 
 
+
+# kiri 1/2: one header card for every detail page (Pacing's Order Details):
+# tab bar on top, client name + one meta line, then four status cells.
+# The consent page imports this too.
+HEAD_CSS = (
+    ".ohd{margin:0 0 18px}.ohd .ctabs{border-radius:16px 16px 0 0;margin:0}"
+    ".ocard{background:#fff;border-radius:0 0 16px 16px;box-shadow:var(--shadow,0 1px 2px rgba(16,24,40,.05),0 8px 24px -8px rgba(16,24,40,.12));overflow:hidden}"
+    ".ohd>.ocard:first-child{border-radius:16px}"
+    ".otop .ract{float:right;margin:2px 0 0 12px}"
+    ".otop{padding:18px 22px 16px;background:linear-gradient(180deg,#F5F8FC,#fff)}"
+    ".otop-n{font:400 26px/1.2 Jost,Poppins,sans-serif;color:var(--navy,#0b2545)}"
+    ".otop-m{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:13px;color:var(--muted)}"
+    ".otop-m a{color:var(--blue,#1C4C7E);font-weight:500}.otop-m i{width:4px;height:4px;border-radius:50%;background:#C4CCD6}"
+    ".ochk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line-2,#EEF1F5)}"
+    ".oc{display:flex;align-items:center;gap:12px;padding:14px 20px;border-left:1px solid var(--line-2,#EEF1F5);transition:background .15s}"
+    ".oc:first-child{border-left:0}.oc:hover{background:#F8FAFD}"
+    ".oc>i{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#EEF1F5;color:#7B8696;transition:transform .2s}"
+    ".oc:hover>i{transform:rotate(-10deg) scale(1.08)}"
+    ".oc>i svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}"
+    ".oc small{display:block;font-size:12px;color:var(--muted)}"
+    ".oc b{display:block;font-size:17px;font-weight:600;color:var(--navy,#0b2545);line-height:1.25}"
+    ".oc--bad>i{background:#FBE4E7;color:#C0392B}.oc--bad b{color:#A6192E}"
+    ".oc--ok>i{background:#DDF3E6;color:#1E8A4C}.oc--ok b{color:#1E6B3F}"
+    ".oc--mid>i{background:#FDF3DC;color:#A16207}.oc--mid b{color:#8A5A00}"
+    ".oc--ring>i{background:none;width:44px;height:44px}.oc--ring>i svg{width:44px;height:44px;stroke:none;fill:none}"
+    "@media (max-width:900px){.ochk{grid-template-columns:repeat(2,minmax(0,1fr))}.oc:nth-child(3){border-left:0}}"
+)
+
 # ---------------------------------------------------------------- html
 CSS = """
-/* report hero + internal panel (kiri 12/31) */
-.rhero{display:flex;align-items:center;gap:26px;background:#fff;border-radius:18px;padding:24px 28px;margin:4px 0 18px;
+/* kiri 1/2: full audit redesign - cards, not a document */
+.rcard{background:#fff;border-radius:16px;padding:20px 22px;margin:0 0 18px;
   box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -8px rgba(16,24,40,.12)}
-.rhero{--rc:#98a2b3}.rhero[data-band=good]{--rc:#22c55e}.rhero[data-band=mid]{--rc:#f1b434}.rhero[data-band=bad]{--rc:#e5484d}
-.rring{flex:none}.rring text{font:700 30px Poppins,sans-serif;fill:#0b2545}
-.rmain{flex:1;min-width:0}
-.rkind{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#98a2b3}
-.rtitle{display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap}
-.rhero .rate{font-size:15px;font-weight:600;padding:4px 14px;border-radius:999px;background:#eef2f7;color:#475467}
-.rhero[data-band=good] .rate{background:#e7f8ee;color:#15803d}.rhero[data-band=mid] .rate{background:#fdf3dc;color:#a16207}
-.rhero[data-band=bad] .rate{background:#fde8e8;color:#c0262d}
-.rhost{font-size:15px;color:#475467;text-decoration:none}.rhost:hover{color:var(--seq)}
-.rmeta{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13.5px;color:#475467}
-.rmeta span{display:inline-flex;align-items:center;gap:6px}
-.rmeta svg{width:16px;height:16px;color:#98a2b3}
-.ract{flex:none;display:flex;gap:8px}
+.rcard>h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:16px;font-weight:600;color:#0b2545}
+.rcard>h3 .ic{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#E8EEF6;color:#1C4C7E}
+.rcard svg.s{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.rover{font-size:15px;line-height:1.6;color:#344054;margin:0 0 18px}
+.rcols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.rcol h4{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#98a2b3}
+.rlist{list-style:none;margin:0;padding:0}
+.rlist li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #F0F2F5;font-size:13.5px;color:#475467}
+.rlist li:first-child{border-top:0}
+.rlist li>i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;margin-top:1px}
+.rlist li>i svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.rlist .ok>i{background:#DDF3E6;color:#1E8A4C}.rlist .bad>i{background:#FBE4E7;color:#C0392B}
+.rlist b{display:block;color:#1d2939;font-weight:600}
+.sev{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:1px}
+.sev--Critical{background:#FBE4E7;color:#A6192E}.sev--High{background:#FDEBDD;color:#B4511E}
+.sev--Medium{background:#FDF3DC;color:#8A5A00}.sev--Low{background:#EEF1F5;color:#5B6678}
+.ropp{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:#FFF8E6;color:#5c4400;font-size:13.5px;line-height:1.55}
+.ropp>i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#F1B434;color:#fff}
+.ropp b{display:block;color:#3d2e00;font-size:14px;margin-bottom:2px}
+.rsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rstep{border:1px solid #EEF1F5;border-radius:14px;padding:14px 16px;background:linear-gradient(180deg,#FAFBFD,#fff)}
+.rstep-h{display:flex;align-items:center;gap:10px}
+.rstep-h>i{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;font:600 14px Poppins,sans-serif;font-style:normal;color:#fff;background:#1C4C7E}
+.rstep:nth-child(1) .rstep-h>i{background:#C0392B}.rstep:nth-child(2) .rstep-h>i{background:#E0A21B}
+.rstep-h b{font-size:15px;color:#0b2545}.rstep-h span{margin-left:auto;font-size:12px;color:#667084;background:#EEF1F5;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.rstep-w{font-size:12.5px;color:#98a2b3;margin:6px 0 8px}
+.rstep ul{list-style:none;margin:0;padding:0}
+.rstep li{position:relative;padding:5px 0 5px 20px;font-size:13.5px;color:#344054}
+.rstep li:before{content:"";position:absolute;left:2px;top:10px;width:10px;height:10px;border-radius:50%;border:2px solid #C4CCD6}
+.rstep details summary{list-style:none;cursor:pointer;font-size:13px;font-weight:500;color:#1C4C7E;padding:6px 0 0 20px}
+.rstep details summary::-webkit-details-marker{display:none}
+.rstep details[open] summary{display:none}
+.rsevbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#EEF1F5;margin:0 0 8px}
+.rsevbar>span{display:block;border-right:2px solid #fff}.rsevbar>span:last-child{border-right:0}
+.rlegend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:#667084;margin:0 0 16px}
+.rlegend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+.rareas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.rarea{border:1px solid #EEF1F5;border-radius:12px;padding:12px 14px}
+.rarea-t{display:flex;align-items:baseline;gap:8px;font-size:13.5px;font-weight:500;color:#1d2939}
+.rarea-t b{margin-left:auto;font-size:18px;font-weight:600;color:var(--ac,#0b2545)}
+.rarea-m{height:6px;border-radius:3px;background:#EEF1F5;margin:8px 0 6px;overflow:hidden}
+.rarea-m i{display:block;height:100%;border-radius:3px;background:var(--ac,#1C4C7E)}
+.rarea-s{font-size:12px;color:#98a2b3}
+.rarea--na{opacity:.55}.rarea--good{--ac:#1E8A4C}.rarea--mid{--ac:#C98A0B}.rarea--bad{--ac:#C0392B}
+.rwarn{display:flex;gap:12px;align-items:flex-start;background:#FDECEC;color:#7A1C1C;border-radius:14px;padding:14px 18px;margin:0 0 18px;font-size:13.5px}
+.rwarn b{display:block;color:#A6192E;font-size:14.5px}
+.rwarn--amber{background:#FFF6E0;color:#6B4E00}.rwarn--amber b{color:#8A5A00}
+.rfix{list-style:none;margin:0;padding:0}
+.rfix li{display:grid;grid-template-columns:78px 1fr auto;gap:12px;align-items:start;padding:11px 0;border-top:1px solid #F0F2F5}
+.rfix li:first-child{border-top:0}.rfix .sev{margin:2px 0 0;text-align:center}
+.rfix b{color:#1d2939;font-weight:600;font-size:14px}.rfix code{font-size:11px;color:#98a2b3}
+.rfix-do{margin-top:4px;font-size:13px;color:#1C4C7E}.rfix-do:before{content:"→ "}
+.rsec{border-top:1px solid #F0F2F5}.rsec:first-of-type{border-top:0}
+.rsec summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 4px;font-size:14px}
+.rsec summary::-webkit-details-marker{display:none}
+.rsec summary:hover{background:#F8FAFD}
+.rsec summary b{font-weight:600;color:#1d2939}
+.rsec-s{font-weight:600;color:var(--ac,#98a2b3)}.rsec-r{font-size:12.5px;color:#98a2b3}
+.rsec-n{margin-left:auto;font-size:12.5px;color:#98a2b3}
+.rsec summary:after{content:"";width:8px;height:8px;border-right:2px solid #98a2b3;border-bottom:2px solid #98a2b3;transform:rotate(-45deg);transition:transform .2s;margin:0 4px 0 6px}
+.rsec[open] summary:after{transform:rotate(45deg)}
+.rsec-b{padding:4px 0 14px}
+@media (max-width:980px){.rcols,.rsteps{grid-template-columns:1fr}}
 .todo{background:#fff;border-radius:18px;padding:18px 22px;margin:0 0 22px;
   box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -8px rgba(16,24,40,.12)}
 .todo-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -208,15 +286,6 @@ h1{font-size:25px;margin:0 0 6px;letter-spacing:-.02em}
 .sub{color:var(--ink2);font-size:14px}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);
  margin:40px 0 14px;font-weight:600}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
-.tile .v{font-size:30px;font-weight:640;letter-spacing:-.03em;line-height:1.1}
-.tile .l{font-size:12px;color:var(--ink2);margin-top:5px}
-.hero{background:var(--surface);border:1px solid var(--line);border-radius:12px;
- padding:26px 28px;display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
-.hero .n{font-size:60px;font-weight:680;letter-spacing:-.045em;line-height:1}
-.hero .d{color:var(--ink2);font-size:14px;max-width:520px}
-.rating{font-size:17px;font-weight:620}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;
  text-transform:uppercase;letter-spacing:.07em;padding:0 10px 9px;border-bottom:1px solid var(--line)}
@@ -1187,7 +1256,7 @@ def render_html(meta, sc, findings, catalog, summary=None):
     P = [f"<!doctype html><html><head><meta charset='utf-8'>",
          "<meta name='viewport' content='width=device-width,initial-scale=1'>",
          _brand_head(),
-         f"<title>SEO/GEO Audit — {e(meta['client'])}</title><style>{CSS}</style>",
+         f"<title>SEO/GEO Audit - {e(meta['client'])}</title><style>{CSS}{HEAD_CSS}</style>",
          "</head><body class='viz-root'><div class='wrap'>",
          # A way back. This page is a dead end otherwise — the only routes off
          # it are the browser's back button and editing the URL, and after a
@@ -1204,182 +1273,158 @@ def render_html(meta, sc, findings, catalog, summary=None):
          "Site Scanner</a></div>"]
 
 
-    # Only a shortfall in PAGES warrants a document-level banner. A link-sample
-    # that ran short is noted on the two rows it affects instead — see TECH-07.
-    if meta.get("truncated"):
-        P.append(f"<div class='note' style='border-left-color:var(--warning)'>"
-                 f"<b>Partial review.</b> {e(meta['truncated'])}. Sitewide counts "
-                 f"below describe the pages we reached, not the whole site.</div>")
+    _svg = lambda d, c="s": (f"<svg class='{c}' viewBox='0 0 24 24' aria-hidden='true'>{d}</svg>")
+    _I = {
+        "warn": "<path d='M12 3 2 21h20z'/><path d='M12 10v4M12 17.5h.01'/>",
+        "check": "<path d='M4 12.5l5 5L20 6.5'/>",
+        "x": "<path d='M6 6l12 12M18 6 6 18'/>",
+        "lock": "<rect x='4' y='10' width='16' height='11' rx='2'/><path d='M8 10V7a4 4 0 0 1 8 0v3'/>",
+        "bulb": "<path d='M9 18h6M10 21h4'/><path d='M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z'/>",
+        "doc": "<path d='M14 3H6v18h12V7z'/><path d='M14 3v4h4'/>",
+        "map": "<path d='M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z'/><path d='M9 4v14M15 6v14'/>",
+        "bars": "<path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/>",
+    }
 
+    # Only a shortfall in PAGES warrants a document-level banner.
+    if meta.get("truncated"):
+        P.append(f"<div class='rwarn rwarn--amber'>{_svg(_I['warn'])}<div><b>Partial review</b>"
+                 f"{e(meta['truncated'])}</div></div>")
     if meta.get("crawl_blocked"):
-        P.append(
-            "<div class='note' style='border-left-color:var(--critical);"
-            "margin:0 0 22px'><b style='color:var(--critical)'>"
-            "⚠ Crawl blocked — this report is not valid.</b><br>"
-            f"{e(meta.get('crawl_note') or '')}<br><br>"
-            "The crawler could not retrieve usable page content, so every "
-            "content-dependent checkpoint is reported as <code>Need Access</code> "
-            "rather than as a defect. <b>Do not send this to a client.</b> "
-            "Re-run with a browser user-agent, with JavaScript rendering enabled, "
-            "or from an allowlisted IP.</div>")
+        P.append(f"<div class='rwarn'>{_svg(_I['warn'])}<div><b>Crawl blocked. Don't send this to a client.</b>"
+                 f"{e(meta.get('crawl_note') or '')}</div></div>")
 
     from app import version as _ver
-    # `rpt-standalone` marks the chrome this document needs only when it is
-    # opened on its own — the build stamp and the way back to the dashboard.
-    # Inside the app shell both already exist in the frame, and printing them
-    # twice is how the page stopped looking like the rest of the tool.
-    P.append(f"<div class='bstamp rpt-standalone' "
-             f"title='Build that produced this report'>"
+    P.append(f"<div class='bstamp rpt-standalone' title='Build that produced this report'>"
              f"{e(_ver.label())}</div>")
-    # ONE HERO CARD: score, rating, site, the three numbers, and the files.
-    # (kiri 12/31: the old header + hero + button row read as three stacked
-    # technical blocks.) The score is the mean of the assessed sections;
-    # sections with nothing to assess are left out, not scored zero.
-    _blocked = bool(meta.get("crawl_blocked"))
+
+    # HEADER CARD (kiri 1/2): same pattern as every detail page. The app
+    # puts its tab bar and other-runs menu on it at the <!--OHD--> marks.
     _sc = o["score"]
-    # Same cut-offs as the rating words: Strong and up green, Critical red.
-    _band = ("none" if _sc is None else "good" if _sc >= 75
-             else "mid" if _sc >= 40 else "bad")
+    _band = ("na" if _sc is None else "ok" if _sc >= 75 else "mid" if _sc >= 40 else "bad")
+    _rc = {"ok": "#1E8A4C", "mid": "#E0A21B", "bad": "#C0392B", "na": "#98a2b3"}[_band]
     import math as _m
-    _r, _sw = 44, 9
-    _circ = 2 * _m.pi * _r
+    _circ = 2 * _m.pi * 18
     _off = _circ * (1 - max(0.0, min(1.0, (_sc or 0) / 100.0)))
-    _ring = (f"<svg viewBox='0 0 100 100' width='104' height='104' aria-label='score'>"
-             f"<circle cx='50' cy='50' r='{_r}' fill='none' stroke='#e9eef5' stroke-width='{_sw}'/>"
-             + (f"<circle cx='50' cy='50' r='{_r}' fill='none' stroke='var(--rc)' stroke-width='{_sw}' "
-                f"stroke-linecap='round' stroke-dasharray='{_circ:.1f}' stroke-dashoffset='{_off:.1f}' "
-                f"transform='rotate(-90 50 50)'/>" if _sc is not None else "")
-             + f"<text x='50' y='50' text-anchor='middle' dominant-baseline='central'>"
-               f"{_sc if _sc is not None else '-'}</text></svg>")
+    _ring = (f"<svg viewBox='0 0 44 44'><circle cx='22' cy='22' r='18' fill='none' stroke='#EEF1F5' stroke-width='5'/>"
+             + (f"<circle cx='22' cy='22' r='18' fill='none' stroke='{_rc}' stroke-width='5' stroke-linecap='round' "
+                f"stroke-dasharray='{_circ:.1f}' stroke-dashoffset='{_off:.1f}' transform='rotate(-90 22 22)'/>"
+                if _sc is not None else "")
+             + f"<text x='22' y='22' text-anchor='middle' dominant-baseline='central' "
+               f"style='font:600 13px Poppins,sans-serif;fill:#0b2545'>{_sc if _sc is not None else '-'}</text></svg>")
     _host = re.sub(r"^https?://(www\.)?", "", str(meta.get("url") or "")).rstrip("/")
-    _svg = lambda d: ("<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' "
-                      f"stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>{d}</svg>")
-    _chips = "".join(
-        f"<span data-tip='{t}'>{_svg(ic)}{e(v)}</span>" for ic, v, t in (
-            ("<path d='M14 3H6v18h12V7z'/><path d='M14 3v4h4'/>", f"{meta['pages_crawled']} pages", "Pages crawled"),
-            ("<path d='M4 12.5l5 5L20 6.5'/>", f"{meta['coverage']} checks", "Checks run"),
-            ("<rect x='3.5' y='5' width='17' height='15' rx='2.5'/><path d='M3.5 10h17M8 3v4M16 3v4'/>",
-             str(meta['generated'])[:10], "Generated " + str(meta['generated']))))
-    # Client PDF, Snapshot and Consent are already tabs right above this card,
-    # so only the AI-polished PDF lives here. It is not drawn when no model
-    # key is configured: the route would return the same file.
+    _meta = [f"<a href='{e(meta.get('url') or '')}' target='_blank' rel='noopener'>{e(_host)}</a>",
+             f"Scanned {e(str(meta['generated'])[:10])}",
+             f"{meta['pages_crawled']} page{'' if meta['pages_crawled'] == 1 else 's'}",
+             f"{e(meta['coverage'])} checks run"]
     _btns = ""
     if meta.get("pdf_url") and meta.get("can_polish"):
-        _btns = (f"<a class='btn ghost' href='{e(meta['pdf_url'])}?polish=1' target='_blank' "
-                 f"rel='noopener' data-tip='Same PDF, wording polished by AI'>\u2728 Polished PDF</a>")
-    P.append(
-        f"<header class='rhero' data-band='{_band}'>"
-        f"<div class='rring'>{_ring}</div>"
-        f"<div class='rmain'>"
-        f"<div class='rkind'>SEO &amp; AI search audit</div>"
-        f"<div class='rtitle'><span class='rate' data-tip='Average of the sections we could score'>"
-        f"{e('Not scored' if _sc is None else o['rating'])}</span>"
-        f"<a class='rhost' href='{e(meta.get('url') or '')}' target='_blank' rel='noopener'>{e(_host)}</a></div>"
-        f"<div class='rmeta'>{_chips}</div></div>"
-        + (f"<div class='ract'>{_btns}</div>" if _btns else "")
-        + "</header>")
+        _btns = (f"<span class='ract'><a class='btn ghost' href='{e(meta['pdf_url'])}?polish=1' target='_blank' "
+                 f"rel='noopener' data-tip='Same PDF, wording polished by AI'>\u2728 Polished PDF</a></span>")
+    _tofix = st["Fail"] + st["Not Implemented"]
 
-    # WHAT THIS RUN STILL OWES, at the top, before anything else.
-    #
-    # The client PDF says "88 checks are ours to finish". Nothing told US what
-    # those were. A promise printed in a deliverable with no worklist behind it
-    # is how a report ships with a section quietly empty for the third run in a
-    # row. This panel is the worklist, and it is internal-only — the client PDF
-    # never carries it.
+    def _cell(kind, icon, label, value, tip):
+        return (f"<div class='oc oc--{kind}' data-tip='{e(tip)}'><i>{icon}</i>"
+                f"<div><small>{label}</small><b>{value}</b></div></div>")
+    _cells = [
+        _cell(f"ring oc--{_band}", _ring, "Score", e("Not scored" if _sc is None else o["rating"]),
+              "Average of the sections we could score"),
+        _cell("ok" if st["Pass"] else "na", _svg(_I["check"], ""), "Passing", st["Pass"], "Checks this site passes"),
+        _cell("bad" if _tofix else "ok", _svg(_I["x"], ""), "To fix", _tofix, "Failing or missing"),
+        _cell("na", _svg(_I["lock"], ""), "Need access", st["Need Access"], "Needs Search Console or Analytics access"),
+    ]
+    P.append("<!--OHD--><div class='ohd'><div class='ocard'><div class='otop'>" + _btns
+             + f"<div class='otop-n'>{e(meta['client'])}</div>"
+             + f"<div class='otop-m'>{' <i></i> '.join(_meta)}</div></div>"
+             + f"<div class='ochk'>{''.join(_cells)}</div></div></div><!--/OHD-->")
+
+    # Internal worklist, right under the header. Never in the client PDF.
     P.extend(_todo_panel(findings, catalog, meta))
 
+    def _good(x):
+        m = re.match(r"^(.*?):\s*(.*)$", str(x), re.S)
+        t, d = (m.group(1), m.group(2)) if m else (x, "")
+        return f"<li class='ok'><i>{_svg(_I['check'], '')}</i><div><b>{e(t)}</b>{e(d)}</div></li>"
+
+    def _aslist(v):
+        return [v] if isinstance(v, str) else list(v or [])
+
     if summary:
-        P.append("<h2>Executive summary</h2>")
+        P.append(f"<section class='rcard'><h3><span class='ic'>{_svg(_I['doc'])}</span>Summary</h3>")
         if summary.get("overview"):
-            P.append(f"<div class='note'>{e(summary['overview'])}</div>")
-        for key, title in (("working", "What's working"),
-                           ("issues", "Priority issues"),
-                           ("opportunity", "Biggest opportunity")):
-            v = summary.get(key)
-            if not v:
-                continue
-            P.append(f"<h2 style='margin-top:22px'>{title}</h2>")
-            if isinstance(v, str):
-                P.append(f"<div class='ev'>{e(v)}</div>")
-            else:
-                P.append("<ul style='margin:6px 0 0 18px;padding:0'>"
-                         + "".join(f"<li class='ev' style='margin-bottom:5px'>{e(x)}</li>"
-                                   for x in v) + "</ul>")
+            P.append(f"<p class='rover'>{e(summary['overview'])}</p>")
+        # Problems live in Top fixes below, once, with the fix next to each.
+        _w, _op = _aslist(summary.get("working")), summary.get("opportunity")
+        if _w or _op:
+            P.append("<div class='rcols'>")
+            if _w:
+                P.append("<div class='rcol'><h4>What's working</h4><ul class='rlist'>"
+                         + "".join(_good(x) for x in _w) + "</ul></div>")
+            if _op:
+                _op = " ".join(_aslist(_op))
+                _first, _, _rest = _op.partition(". ")
+                P.append(f"<div class='rcol'><h4>Biggest opportunity</h4><div class='ropp'><i>{_svg(_I['bulb'])}</i>"
+                         f"<div><b>{e(_first)}.</b>{e(_rest)}</div></div></div>")
+            P.append("</div>")
+        P.append("</section>")
+
         if summary.get("roadmap"):
-            P.append("<h2>Prioritized next steps</h2>")
-            for ph in summary["roadmap"]:
-                P.append(f"<div style='margin-bottom:14px'><b>{e(ph.get('phase'))}</b>"
-                         f"<div class='rec' style='font-style:normal;margin:2px 0 5px'>"
-                         f"{e(ph.get('rationale'))}</div><ul style='margin:0 0 0 18px'>"
-                         + "".join(f"<li class='ev' style='margin-bottom:4px'>{e(x)}</li>"
-                                   for x in ph.get("actions", [])) + "</ul></div>")
+            P.append(f"<section class='rcard'><h3><span class='ic'>{_svg(_I['map'])}</span>Next steps</h3><div class='rsteps'>")
+            for n, ph in enumerate(summary["roadmap"], 1):
+                m = re.match(r"^Phase\s*\d+\s*[-\u2013\u2014]\s*(.*?)\s*\((.*)\)\s*$", str(ph.get("phase") or ""))
+                name, when = (m.group(1), m.group(2)) if m else (ph.get("phase") or "", "")
+                acts = list(ph.get("actions") or [])
+                li = lambda xs: "".join(f"<li>{e(x)}</li>" for x in xs)
+                P.append(f"<div class='rstep'><div class='rstep-h'><i>{n}</i><b>{e(name)}</b>"
+                         + (f"<span>{e(when)}</span>" if when else "") + "</div>"
+                         + (f"<div class='rstep-w'>{e(ph.get('rationale'))}</div>" if ph.get("rationale") else "")
+                         + f"<ul>{li(acts[:6])}</ul>"
+                         + (f"<details><summary>+{len(acts) - 6} more</summary><ul>{li(acts[6:])}</ul></details>"
+                            if len(acts) > 6 else "")
+                         + "</div>")
+            P.append("</div></section>")
 
-    P.append("<h2>At a glance</h2><div class='kpis'>")
-    for v, l in ((st["Pass"], "Passing"),
-                 (st["Fail"], "Failing"),
-                 (st["Not Implemented"], "Not implemented"),
-                 (st["Need Access"], "Need access"),
-                 (meta["pages_crawled"], "Pages reviewed")):
-        P.append(f"<div class='tile'><div class='v'>{v}</div><div class='l'>{l}</div></div>")
-    P.append("</div>")
-
-    # SEVERITY — ordinal scale → single-hue ordinal ramp (validated light+dark)
-    P.append("<h2>Issue severity distribution</h2><div class='sevbar'>")
-    for s in SEV_ORDER:
-        if sev.get(s):
-            pct = 100 * sev[s] / total_sev
-            P.append(f"<span style='width:{pct:.2f}%;background:{SEV_RAMP[s]}' "
-                     f"title='{s}: {sev[s]}'></span>")
-    P.append("</div><div class='legend'>")
-    for s in SEV_ORDER:
-        if sev.get(s):
-            P.append(f"<span><i style='background:{SEV_RAMP[s]}'></i>{s} — "
-                     f"<b>{sev[s]}</b></span>")
-    P.append("</div>")
-
-    # SECTION SCORES — magnitude across named categories → horizontal bars, one hue
-    P.append("<h2>Audit area snapshot</h2><table><tr><th>Section</th>"
-             "<th style='width:190px'>Score</th><th>Rating</th>"
-             "<th class='num'>Reviewed</th><th class='num'>Issues</th></tr>")
+    # SCORES BY AREA: severity mix on top, one tile per section.
+    P.append(f"<section class='rcard'><h3><span class='ic'>{_svg(_I['bars'])}</span>Scores by area</h3>")
+    P.append("<div class='rsevbar'>")
+    for s_ in SEV_ORDER:
+        if sev.get(s_):
+            P.append(f"<span style='width:{100 * sev[s_] / total_sev:.2f}%;background:{SEV_RAMP[s_]}' "
+                     f"title='{s_}: {sev[s_]}'></span>")
+    P.append("</div><div class='rlegend'>")
+    for s_ in SEV_ORDER:
+        if sev.get(s_):
+            P.append(f"<span><i style='background:{SEV_RAMP[s_]}'></i>{s_} <b>{sev[s_]}</b></span>")
+    P.append("</div><div class='rareas'>")
     for k in ORDER:
         v = sc["sections"].get(k)
         if not v:
             continue
-        s = v["score"]
-        bar = (f"<div class='meter'><i style='width:{s}%'></i></div>"
-               if s is not None else "<span class='ev'>not assessed</span>")
-        P.append(f"<tr><td>{SECTION_NAMES[k]}</td><td>{bar}</td>"
-                 f"<td class='num' style='text-align:left'>"
-                 f"<b>{s if s is not None else '—'}</b> · {e(v['rating'])}</td>"
-                 f"<td class='num'>{v.get('reviewed', v['checked'])}/"
-                 f"{v.get('applies', v['total'])}</td>"
-                 f"<td class='num'>{v['failing']}</td></tr>")
-    P.append("</table>")
+        s_ = v["score"]
+        cls = "na" if s_ is None else "good" if s_ >= 75 else "mid" if s_ >= 40 else "bad"
+        P.append(f"<div class='rarea rarea--{cls}'><div class='rarea-t'>{e(SECTION_NAMES[k])}"
+                 f"<b>{s_ if s_ is not None else '-'}</b></div>"
+                 f"<div class='rarea-m'><i style='width:{s_ or 0}%'></i></div>"
+                 f"<div class='rarea-s'>{e(v['rating'])} · {v.get('reviewed', v['checked'])}/"
+                 f"{v.get('applies', v['total'])} checked"
+                 + (f" · {v['failing']} to fix" if v['failing'] else "") + "</div></div>")
+    P.append("</div></section>")
 
     # PRIORITY ISSUES
     # One definition per term, at first use, document-wide.
     defined = set()
     from .scoring import top_issues
     _top = top_issues(findings, catalog, 12)
-    P.append("<h2>Top findings</h2>")
-    for b in _bubbles(" ".join(
-            (catalog.get(cid, {}) or {}).get("checkpoint", "") + " " +
-            (f.get("evidence") or "") for cid, f in _top[:5]), defined, limit=3):
-        P.append(b)
-    P.append("<table><tr><th>ID</th><th>Checkpoint</th>"
-             "<th>Severity</th><th>Finding</th></tr>")
-    for cid, f in _top:
-        m = catalog[cid]
-        P.append(f"<tr><td><code>{cid}</code></td>"
-                 f"<td>{e(m['checkpoint'])}{_lamp(cid, f['status'])}</td>"
-                 f"<td><span class='chip'><b style='background:"
-                 f"{SEV_RAMP.get(f['severity'], 'var(--muted)')}'></b>"
-                 f"{e(f['severity'])}</span></td>"
-                 f"<td><div class='ev'>{e(f['evidence'])}</div>"
-                 + _value_block(f.get("value"))
-                 + (f"<div class='rec'>→ {e(f['recommendation'])}</div>"
-                    if f['recommendation'] else "") + "</td></tr>")
-    P.append("</table>")
+    if _top:
+        P.append(f"<section class='rcard'><h3><span class='ic'>{_svg(_I['warn'])}</span>Top fixes</h3><ul class='rfix'>")
+        for cid, f in _top:
+            m = catalog[cid]
+            P.append(f"<li><span class='sev sev--{e(f['severity'])}'>{e(f['severity'])}</span>"
+                     f"<div><b>{e(m['checkpoint'])}{_lamp(cid, f['status'])}</b>"
+                     f"<div class='ev'>{e(f['evidence'])}</div>"
+                     + _value_block(f.get("value"))
+                     + (f"<div class='rfix-do'>{e(f['recommendation'])}</div>" if f['recommendation'] else "")
+                     + f"</div><code>{cid}</code></li>")
+        P.append("</ul></section>")
 
     # KEYWORD RANKINGS
     rk = ((meta.get("extras") or {}).get("rankings") or {})
@@ -1411,11 +1456,8 @@ def render_html(meta, sc, findings, catalog, summary=None):
                  f"<div class='note'>Not collected — {e(rk.get('reason'))}. "
                  f"This section is omitted rather than estimated.</div>")
 
-    # FULL FINDINGS
-    P.append("<h2>Detailed findings</h2>")
-    P.append("<div class='note'>Every row carries its source and a raw value, so a "
-             "disputed finding can be traced back to the collector that produced it. "
-             "<code>Need Access</code> means the check could not run, not that it failed.</div>")
+    # FULL FINDINGS: every check, one folded row per area (kiri 1/2).
+    P.append(f"<section class='rcard'><h3><span class='ic'>{_svg(_I['check'])}</span>All checks</h3>")
     for k in ORDER:
         rows = [(cid, f) for cid, f in findings.items()
                 if catalog.get(cid, {}).get("prefix") == k]
@@ -1424,9 +1466,14 @@ def render_html(meta, sc, findings, catalog, summary=None):
         rows.sort(key=lambda r: (STATUS_ORDER.index(r[1]["status"])
                                  if r[1]["status"] in STATUS_ORDER else 9, r[0]))
         v = sc["sections"].get(k, {})
-        P.append(f"<h2 style='margin-top:34px'>{SECTION_NAMES[k]} "
-                 f"<span style='color:var(--ink2);text-transform:none;letter-spacing:0'>"
-                 f"— {v.get('score','—')}/100 · {e(v.get('rating',''))}</span></h2>")
+        _s = v.get("score")
+        _cls = "na" if _s is None else "good" if _s >= 75 else "mid" if _s >= 40 else "bad"
+        _nf = sum(1 for _c, f in rows if f["status"] in ("Fail", "Not Implemented"))
+        P.append(f"<details class='rsec rarea--{_cls}'><summary><b>{SECTION_NAMES[k]}</b>"
+                 f"<span class='rsec-s'>{_s if _s is not None else '-'}</span>"
+                 f"<span class='rsec-r'>{e(v.get('rating', ''))}</span>"
+                 + (f"<span class='sev sev--Critical'>{_nf} to fix</span>" if _nf else "")
+                 + f"<span class='rsec-n'>{len(rows)} checks</span></summary><div class='rsec-b'>")
         for b in _bubbles(SECTION_NAMES[k] + " " + " ".join(
                 catalog.get(cid, {}).get("checkpoint", "") for cid, _f in rows[:12]),
                 defined, limit=1):
@@ -1444,19 +1491,14 @@ def render_html(meta, sc, findings, catalog, summary=None):
                      + _value_block(f.get("value"))
                      + (f"<div class='rec'>→ {e(f['recommendation'])}</div>"
                         if f['recommendation'] else "") + "</td></tr>")
-        P.append("</table>")
+        P.append("</table></div></details>")
+    P.append("</section>")
 
     # The legend for the lightbulb, placed after the full record rather than in
     # the header — it only means anything once the reader has seen one.
     if any(is_judged(cid) and f.get("status") not in ("Need Access", "N/A")
            for cid, f in findings.items()):
-        P.append(f"<div class='note' style='margin-top:22px'>{LAMP} "
-                 f"<b>{JUDGED_NOTE}</b> These checkpoints are qualitative — "
-                 f"things like whether a page answers the question it ranks for, "
-                 f"or whether its call to action is clear. They are assessed "
-                 f"against the page rather than counted, so they carry a "
-                 f"judgment where the rest of the report carries a "
-                 f"measurement.</div>")
+        P.append(f"<div class='rlegend'>{LAMP} {JUDGED_NOTE}</div>")
 
     if meta.get("build"):
         P.append(f"<div style='margin-top:40px;padding-top:18px;"

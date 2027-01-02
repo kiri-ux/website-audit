@@ -1099,10 +1099,17 @@ def audit_page(audit_id: str, view: str = "",
     _body = re.sub(r"<div class='[^']*\brpt-standalone\b[^']*'[^>]*>.*?</div>"
                    r"\s*", "", _body, flags=re.S)
     if _strip:
-        _body = _strip + _body
-    html = _sh(f"{a['client_name']} — audit", _body,
-               heading=a["client_name"],
-               crumbs=[("Audits", "/"), (a["client_name"], None)],
+        # kiri 1/2: tab bar sits on the header card, other runs go in its top row.
+        _bar, _, _sib = _strip.partition("<details class='csibs'>")
+        if "<!--OHD--><div class='ohd'>" in _body:
+            _body = _body.replace("<!--OHD--><div class='ohd'>", "<div class='ohd'>" + _bar, 1)
+            if _sib:
+                _body = _body.replace("<div class='otop'>", "<div class='otop'><details class='csibs'>" + _sib, 1)
+        else:
+            _body = _strip + _body
+    html = _sh(f"{a['client_name']} - Full audit", _body,
+               heading="Full audit",
+               crumbs=[("Audits", "/"), (a["client_name"], f"/audits/{a['id']}"), ("Full audit", None)],
                extra_css=_css)
     done_at = a.get("completed_at") or 0
     if done_at and time.time() - float(done_at) < 600:

@@ -186,6 +186,7 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink2)}
 .ctab:hover{text-decoration:none;color:#fff;background:rgba(255,255,255,.14)}
 .ctab.on{border-bottom-color:#F1B434;font-weight:600}
 /* kiri 1/2: other runs fold into a dropdown */
+.otop .csibs{float:right;margin:2px 0 0 12px}
 .csibs{position:relative;display:flex;justify-content:flex-end;margin:0 0 14px}
 .csibs summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;
  color:var(--blue);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 10px;transition:border-color .15s,box-shadow .15s}
