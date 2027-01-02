@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2027.01.01-138"
-BUILD_NOTES = ("Cleaner main page, new colors.")
+BUILD = "2027.01.02-139"
+BUILD_NOTES = ("Form fills from the order, products and states as chips.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where

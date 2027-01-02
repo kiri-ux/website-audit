@@ -1041,6 +1041,19 @@ button:not(.alt):not(.del):not(.ghost):not(.tg):not([type=button]):hover,.btn:no
 .clist .cfoot{grid-column:2/-1;display:none;margin:0}
 .clist .crow.open .cfoot{display:flex}
 .clist .empty{box-shadow:none;border-radius:0;margin:0}
+
+/* 1/2: no panel behind the consent settings; products and states as chips */
+.more .joblet{background:none;border:0;padding:0;border-radius:0}
+.pickbox{margin-top:6px}
+.pksum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:36px}
+.pkchips{display:flex;flex-wrap:wrap;gap:6px}
+.pkc{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:var(--soft);color:var(--navy);font-size:12.5px;font-weight:600}
+.pknone{font-size:13px;color:var(--muted)}
+.pkedit{width:30px;height:30px;min-height:0;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:50%!important;background:#fff!important;border:1px solid var(--line)!important;color:var(--muted)!important;box-shadow:none!important}
+.pkedit:hover,.pickbox.open .pkedit{background:var(--soft)!important;color:var(--blue)!important;border-color:#C8D8F2!important}
+.pkedit .ico{width:14px;height:14px}
+.pickbox .tgrow{display:none;margin-top:10px}
+.pickbox.open .tgrow{display:flex}
 """
 
 
@@ -1325,7 +1338,7 @@ def settings_of(a):
     }
 
 
-_DASH_JS = "\nvar LF = 'all';\nfunction lApply() {\n  var q = (document.getElementById('lq').value || '').trim().toLowerCase(), n = 0;\n  document.querySelectorAll('#crows .crow').forEach(function (r) {\n    var ok = (LF === 'all' || r.dataset.k === LF) && (!q || r.dataset.q.indexOf(q) >= 0);\n    r.hidden = !ok; if (ok) n++;\n  });\n  document.getElementById('lnone').hidden = n > 0 || !document.querySelector('#crows .crow');\n}\nfunction lFilter() { lApply(); }\ndocument.addEventListener('click', function (ev) {\n  document.querySelectorAll('details.dots[open]').forEach(function (d) { if (!d.contains(ev.target)) d.open = false; });\n});\nfunction tFilter(el) {\n  LF = el.classList.contains('on') && el.dataset.f !== 'all' ? 'all' : el.dataset.f;\n  document.querySelectorAll('.tier.tf').forEach(function (t) {\n    var on = t.dataset.f === LF; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on);\n  });\n  lApply();\n}\ndocument.querySelectorAll('.tier.tf').forEach(function (t) {\n  t.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tFilter(t); } });\n});\nfunction scanOpen(toggle) {\n  var c = document.getElementById('scanform');\n  if (toggle && c.classList.contains('open')) { c.classList.remove('open'); return; }\n  c.classList.add('open');\n  var cn = document.getElementById('cname');\n  if (cn && !cn.value) cn.focus();\n}\n(function () {\n  var oq = document.getElementById('oq');\n  if (!oq) return;\n  oq.addEventListener('keydown', function (ev) {\n    if (ev.key !== 'Enter') return;\n    ev.preventDefault();\n    var first = document.querySelector('#olist a[data-i]');\n    if (first && typeof ORDERS !== 'undefined' && ORDERS.length) { oPick(ORDERS[+first.dataset.i]); return; }\n    var v = oq.value.trim();\n    if (/\\./.test(v) && !/\\s/.test(v)) {\n      var u = /^https?:\\/\\//i.test(v) ? v : 'https://' + v;\n      document.getElementById('turl').value = u;\n      var cn = document.getElementById('cname');\n      if (cn && !cn.value) {\n        try { cn.value = new URL(u).hostname.replace(/^www\\./, ''); } catch (e) {}\n      }\n      oq.value = '';\n      document.getElementById('olist').classList.remove('on');\n      if (typeof accessAuto === 'function') accessAuto();\n    } else if (v) {\n      document.getElementById('cname').value = v; oq.value = '';\n      document.getElementById('olist').classList.remove('on');\n    }\n    scanOpen();\n  });\n})();\n"
+_DASH_JS = "\nvar LF = 'all';\nfunction lApply() {\n  var q = (document.getElementById('lq').value || '').trim().toLowerCase(), n = 0;\n  document.querySelectorAll('#crows .crow').forEach(function (r) {\n    var ok = (LF === 'all' || r.dataset.k === LF) && (!q || r.dataset.q.indexOf(q) >= 0);\n    r.hidden = !ok; if (ok) n++;\n  });\n  document.getElementById('lnone').hidden = n > 0 || !document.querySelector('#crows .crow');\n}\nfunction lFilter() { lApply(); }\ndocument.addEventListener('click', function (ev) {\n  document.querySelectorAll('details.dots[open]').forEach(function (d) { if (!d.contains(ev.target)) d.open = false; });\n});\nfunction tFilter(el) {\n  LF = el.classList.contains('on') && el.dataset.f !== 'all' ? 'all' : el.dataset.f;\n  document.querySelectorAll('.tier.tf').forEach(function (t) {\n    var on = t.dataset.f === LF; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on);\n  });\n  lApply();\n}\ndocument.querySelectorAll('.tier.tf').forEach(function (t) {\n  t.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tFilter(t); } });\n});\nfunction scanOpen(toggle) {\n  var c = document.getElementById('scanform');\n  if (toggle && c.classList.contains('open')) { c.classList.remove('open'); return; }\n  c.classList.add('open');\n  var cn = document.getElementById('cname');\n  if (cn && !cn.value) cn.focus();\n}\n(function () {\n  var oq = document.getElementById('oq');\n  if (!oq) return;\n  oq.addEventListener('keydown', function (ev) {\n    if (ev.key !== 'Enter') return;\n    ev.preventDefault();\n    var first = document.querySelector('#olist a[data-i]');\n    if (first && typeof ORDERS !== 'undefined' && ORDERS.length) { oPick(ORDERS[+first.dataset.i]); return; }\n    var v = oq.value.trim();\n    if (/\\./.test(v) && !/\\s/.test(v)) {\n      var u = /^https?:\\/\\//i.test(v) ? v : 'https://' + v;\n      document.getElementById('turl').value = u;\n      var cn = document.getElementById('cname');\n      if (cn && !cn.value) {\n        try { cn.value = new URL(u).hostname.replace(/^www\\./, ''); } catch (e) {}\n      }\n      oq.value = '';\n      document.getElementById('olist').classList.remove('on');\n      if (typeof accessAuto === 'function') accessAuto();\n    } else if (v) {\n      document.getElementById('cname').value = v; oq.value = '';\n      document.getElementById('olist').classList.remove('on');\n    }\n    scanOpen();\n  });\n})();\n" + '\nfunction pkRender(box) {\n  var on = [];\n  box.querySelectorAll(\'.tg\').forEach(function (b) {\n    if (b.classList.contains(\'on\') || b.classList.contains(\'auto\')) on.push(b.textContent.trim());\n  });\n  box.querySelector(\'.pkchips\').innerHTML = on.length\n    ? on.map(function (t) { return "<span class=\'pkc\'>" + t.replace(/[&<>]/g, \'\') + "</span>"; }).join(\'\')\n    : "<span class=\'pknone\'>None</span>";\n}\ndocument.querySelectorAll(\'.pickbox\').forEach(function (box) {\n  pkRender(box);\n  new MutationObserver(function () { pkRender(box); })\n    .observe(box.querySelector(\'.tgrow\'), {subtree: true, attributes: true, attributeFilter: [\'class\']});\n});\nfunction cleanClient(c) { return String(c || \'\').replace(/^\\s*\\d+\\s*-\\s*/, \'\').trim(); }\nwindow.addEventListener(\'message\', function (ev) {\n  if (ev.source !== window.parent || !ev.data || ev.data.type !== \'scanner:detail\') return;\n  var d = ev.data.detail || {};\n  var tu = document.getElementById(\'turl\');\n  if (d.url && tu && !tu.value) { var u = d.url; if (!/^https?:\\/\\//i.test(u)) u = \'https://\' + u; tu.value = u; }\n  if (d.industry && typeof indAdd === \'function\' && !INDS.length) indAdd(d.industry);\n  if (d.geo && typeof geoAdd === \'function\' && !MARKETS.length) geoAdd(d.geo);\n  if (d.conversions && d.conversions.length && typeof cvAdd === \'function\' && !CONVS.length) cvAdd(d.conversions.join(\'\\n\'));\n  if (typeof moreSum === \'function\') moreSum();\n  if (typeof accessAuto === \'function\') accessAuto();\n  var f = document.getElementById(\'ofill\'); if (f) f.textContent = \'Filled from the order\';\n});\n'
 
 
 def dashboard_html(audits, principal, queue_depth, caps=None):
@@ -1805,7 +1818,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
 
       <div style='margin-top:14px'>
         <label>Products they bought<i class='tip' tabindex='0' data-tip="Which pixels we expect to find. Without this the scan reports what IS firing; with it, it can report a product they pay for whose pixel never fires.">i</i></label>
-        <div class='tgrow' id='prrow'>{PRODUCT_TOGGLES}</div>
+        <div class='pickbox' id='prpick'><div class='pksum'><span class='pkchips'></span><button type='button' class='pkedit' onclick="this.closest('.pickbox').classList.toggle('open')" data-tip='Change' aria-label='Change'><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 20h4L19 9l-4-4L4 16z'/><path d='M13.5 6.5l4 4'/></svg></button></div><div class='tgrow' id='prrow'>{PRODUCT_TOGGLES}</div></div>
         <input type='hidden' name='consent_products' id='consent_products'
                form='auditform'>
       </div>
@@ -1896,12 +1909,10 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
           <div>
             <label>States to check
               <span class='note' id='cstatesrc'></span></label>
-            <div class='tgrow' id='strow'>{STATE_TOGGLES}</div>
+            <div class='pickbox' id='stpick'><div class='pksum'><span class='pkchips'></span><button type='button' class='pkedit' onclick="this.closest('.pickbox').classList.toggle('open')" data-tip='Change' aria-label='Change'><svg class='ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 20h4L19 9l-4-4L4 16z'/><path d='M13.5 6.5l4 4'/></svg></button></div><div class='tgrow' id='strow'>{STATE_TOGGLES}</div></div>
             <input type='hidden' name='consent_states' id='cstates'
                    form='auditform'>
-            <div class='sm hint' id='cstatenote'>All {NSTATES} states with a
-              law we check. Filled means chosen; outlined means your markets
-              imply it.</div>
+            <div class='sm hint' id='cstatenote'></div>
           </div>
           <div>
             <label>Implementation<i class='tip' tabindex='0' data-tip="Who owns the tags. A pixel firing pre-consent in a container we own is our work queue; the same pixel in the client&#39;s container is a conversation.">i</i></label>
@@ -2608,7 +2619,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
         var bits = [(o.orders || []).slice(0, 3).join(', '),
                     (o.products || []).slice(0, 4).join(', '), o.geo || '']
                    .filter(Boolean).join(' · ');
-        return "<a href='#' data-i='" + ORDERS.indexOf(o) + "'><b>" + oEsc(o.client)
+        return "<a href='#' data-i='" + ORDERS.indexOf(o) + "'><b>" + oEsc(cleanClient(o.client))
           + "</b><span>" + oEsc(bits) + "</span></a>";
       }}).join('');
       if (!html) {{
@@ -2620,7 +2631,8 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
     }}
     function oPick(o) {{
       var set = function (sel, v) {{ var el = document.querySelector(sel); if (el && v) el.value = v; }};
-      set('#cname', o.client);
+      set('#cname', cleanClient(o.client));
+      if (window.parent !== window && o.line) window.parent.postMessage({{ type: 'scanner:detail', line: o.line, order: (o.orders || [])[0] || '' }}, '*');
       var u = o.url || '';
       if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
       set('#turl', u);
@@ -2636,7 +2648,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
       var ph = document.getElementById('consent_products'); if (ph) ph.value = on.join(',');
       document.getElementById('oq').value = '';
       document.getElementById('olist').classList.remove('on');
-      document.getElementById('ofill').textContent = 'Filled from ' + o.client;
+      document.getElementById('ofill').textContent = 'Filled from ' + cleanClient(o.client);
       moreSum(); accessAuto(); scanOpen();
     }}
     function moreSum() {{
