@@ -159,82 +159,78 @@ HEAD_CSS = (
 
 # ---------------------------------------------------------------- html
 CSS = """
-/* kiri 1/2: full audit redesign - cards, not a document */
-.rcard{background:#fff;border-radius:16px;padding:20px 22px;margin:0 0 18px;
+/* kiri 1/2: full audit, "mad men elegant" - navy, gold, plum, quiet gradients */
+.rcard{background:linear-gradient(180deg,#fff 70%,#FCFBF8);border-radius:16px;padding:22px 26px;margin:0 0 18px;
   box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -8px rgba(16,24,40,.12)}
-.rcard>h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:16px;font-weight:600;color:#0b2545}
-.rcard>h3 .ic{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#E8EEF6;color:#1C4C7E}
-.rcard svg.s{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.rover{font-size:15px;line-height:1.6;color:#344054;margin:0 0 18px}
-.rcols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.rcol h4{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#98a2b3}
-.rlist{list-style:none;margin:0;padding:0}
-.rlist li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #F0F2F5;font-size:13.5px;color:#475467}
-.rlist li:first-child{border-top:0}
-.rlist li>i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;margin-top:1px}
-.rlist li>i svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.rlist .ok>i{background:#DDF3E6;color:#1E8A4C}.rlist .bad>i{background:#FBE4E7;color:#C0392B}
-.rlist b{display:block;color:#1d2939;font-weight:600}
-.sev{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:1px}
-.sev--Critical{background:#FBE4E7;color:#A6192E}.sev--High{background:#FDEBDD;color:#B4511E}
-.sev--Medium{background:#FDF3DC;color:#8A5A00}.sev--Low{background:#EEF1F5;color:#5B6678}
-.ropp{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:#FFF8E6;color:#5c4400;font-size:13.5px;line-height:1.55}
-.ropp>i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#F1B434;color:#fff}
-.ropp b{display:block;color:#3d2e00;font-size:14px;margin-bottom:2px}
-.rsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.rstep{border:1px solid #EEF1F5;border-radius:14px;padding:14px 16px;background:linear-gradient(180deg,#FAFBFD,#fff)}
-.rstep-h{display:flex;align-items:center;gap:10px}
-.rstep-h>i{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;font:600 14px Poppins,sans-serif;font-style:normal;color:#fff;background:#1C4C7E}
-.rstep:nth-child(1) .rstep-h>i{background:#C0392B}.rstep:nth-child(2) .rstep-h>i{background:#E0A21B}
-.rstep-h b{font-size:15px;color:#0b2545}.rstep-h span{margin-left:auto;font-size:12px;color:#667084;background:#EEF1F5;border-radius:999px;padding:2px 9px;white-space:nowrap}
-.rstep-w{font-size:12.5px;color:#98a2b3;margin:6px 0 8px}
-.rstep ul{list-style:none;margin:0;padding:0}
-.rstep li{position:relative;padding:5px 0 5px 20px;font-size:13.5px;color:#344054}
-.rstep li:before{content:"";position:absolute;left:2px;top:10px;width:10px;height:10px;border-radius:50%;border:2px solid #C4CCD6}
-.rstep details summary{list-style:none;cursor:pointer;font-size:13px;font-weight:500;color:#1C4C7E;padding:6px 0 0 20px}
-.rstep details summary::-webkit-details-marker{display:none}
-.rstep details[open] summary{display:none}
-.rsevbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#EEF1F5;margin:0 0 8px}
-.rsevbar>span{display:block;border-right:2px solid #fff}.rsevbar>span:last-child{border-right:0}
+.hlbl{font:500 11px Poppins,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#8A94A6}
+.ohero{background:radial-gradient(520px 300px at 92% -10%,rgba(241,180,52,.26),transparent 70%),radial-gradient(640px 360px at 100% 125%,rgba(120,40,110,.7),transparent 70%),linear-gradient(135deg,#002D58 0%,#003C74 60%,#0066B3 130%)!important;color:#fff}
+.ohero .otop{background:none;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:center;padding:30px 36px}
+.ohero{position:relative}.ohero .otop>details,.ohero .otop>.ract{position:absolute;top:14px;right:16px;margin:0;float:none;z-index:3}
+.ohero .hey{font:500 11px Jost,Poppins,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#F1B434}
+.ohero .otop-n{font:300 40px/1.1 Jost,Poppins,sans-serif;color:#fff;margin-top:6px}
+.ohero .otop-m{color:#A9BAD0;margin:8px 0 24px;gap:6px}.ohero .otop-m a{color:#DCE9FA}
+.hnums{display:flex;flex-wrap:wrap;row-gap:12px}.hnums>div{padding:0 26px;border-left:1px solid rgba(241,180,52,.35)}
+.hnums>div:first-child{padding-left:0;border:0}.hnums b{display:block;font:300 34px/1 Jost,Poppins,sans-serif}
+.hnums span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#A9BAD0}
+.hero-l{grid-column:1}.hero-r{grid-column:2;text-align:center;padding-top:40px}.hring{width:170px;height:170px}.hring .onum{font:300 54px Jost,Poppins,sans-serif;fill:#fff}
+.hrate{font:400 12px Jost,Poppins,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#F1B434;margin-top:6px}
+.hdelta{font-size:12px;color:#A9BAD0;margin-top:2px}
+.hcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:0 0 18px}
+.hc{background:linear-gradient(180deg,#fff 60%,#FBF9F4);border-radius:16px;padding:20px 24px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -8px rgba(16,24,40,.12)}
+.hc-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+svg.hi{width:20px;height:20px;fill:none;stroke:#F1B434;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hc b{display:block;font:400 24px/1.2 Jost,Poppins,sans-serif;color:#002D58}.hc p{margin:6px 0 0;color:#667084;font-size:13px}
+.spark{display:flex;align-items:flex-end;gap:6px;height:42px;margin-top:10px}
+.spark i{flex:1;background:linear-gradient(180deg,#E6EBF2,#D5DDE8)}.spark i.on{background:linear-gradient(180deg,#F8D27A,#E0A21B)}
+.hplan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
+.hst{padding:0 24px;border-left:1px solid #EAE6DC}.hst:first-child{padding-left:0;border:0}
+.hst-n{font:300 32px/1 Jost,Poppins,sans-serif;color:#F1B434}.hst:first-child .hst-n{color:#8A2E7E}
+.hst h4{font:500 17px Jost,Poppins,sans-serif;color:#002D58;margin:6px 0 0}.hst small{color:#8A94A6;font-size:12px}
+.hst ul{list-style:none;padding:0;margin:10px 0 0;font-size:13px;color:#344054}.hst li{padding:6px 0;border-top:1px solid #F0EDE6}
+.hst details summary{list-style:none;cursor:pointer;font-size:12.5px;color:#0066B3;padding:6px 0 0}
+.hst details summary::-webkit-details-marker{display:none}.hst details[open] summary{display:none}
+.ax{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0fr);align-items:start;column-gap:0;
+  transition:grid-template-columns .5s cubic-bezier(.2,.7,.2,1),column-gap .5s cubic-bezier(.2,.7,.2,1)}
+.ax.open{grid-template-columns:minmax(0,270px) minmax(0,1fr);column-gap:32px}
+.ax-top{grid-column:1/-1;display:flex;align-items:center;margin-bottom:6px}
+.ax-x{margin-left:auto;border:0;background:none;color:#8A94A6;font:500 12px Poppins,sans-serif;cursor:pointer;padding:6px 8px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .3s}
+.ax-x:before{content:"✕  "}.ax-x:hover{background:#F6F4EE;color:#002D58}
+.ax.open .ax-x{opacity:1;pointer-events:auto}
+.rd{display:block;width:100%;max-width:600px;margin:0 auto;overflow:visible;transition:max-width .5s cubic-bezier(.2,.7,.2,1)}
+.ax.open .rd{max-width:210px}
+.rd-g{fill:none;stroke:#E6E9EF}.rd-s{stroke:#EEF1F5}.rd-p{fill:url(#rdg);stroke:#002D58;stroke-width:1.3}
+.rl{cursor:pointer;outline:none}.rl circle{stroke:#fff;stroke-width:2;transition:r .3s}
+.rl text{font:11px Poppins,sans-serif;fill:#475467;transition:opacity .3s}.rl tspan{font-weight:600}
+.rl:hover text,.rl:focus text{fill:#002D58;font-weight:600}.rl:hover circle,.rl.hv circle{r:8}
+.ax.open .rl text{opacity:0}.ax.open .rl circle{r:7}.ax.open .rl.on circle{r:12}.ax.open .rl.hv circle{r:10}
+.rls{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .5s cubic-bezier(.2,.7,.2,1),opacity .4s .1s}
+.rls>div{overflow:hidden;min-height:0}.ax.open .rls{grid-template-rows:1fr;opacity:1;margin-top:8px}
+.ax .rli,.ax .ax-x{border:0!important;box-shadow:none!important;min-height:0;text-transform:none;letter-spacing:0}.rli{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px;border-radius:10px;font-size:13px;color:#344054;transition:background .25s}
+.ax .rli{background:transparent!important}.ax .rli:hover,.ax .rli:focus-visible{background:#F6F4EE!important}.rli i{width:8px;height:8px;border-radius:50%;flex:none}
+.rli b{margin-left:auto;font:500 14px Jost,Poppins,sans-serif;color:#002D58}
+.ax .rli.on{background:linear-gradient(90deg,rgba(241,180,52,.22),rgba(241,180,52,.04))!important}.rli.on span{font-weight:600;color:#002D58}
+.ax-p{min-width:0;max-height:720px;overflow:auto;opacity:0;transform:translateX(24px);transition:opacity .4s .12s,transform .5s cubic-bezier(.2,.7,.2,1),height .35s cubic-bezier(.2,.7,.2,1)}
+.ax.open .ax-p{opacity:1;transform:none}
+.ax-pi{transition:opacity .18s,transform .18s}.ax-pi.fade{opacity:0;transform:translateY(6px)}
+.apn{display:none}.apn.on{display:block}
+.apn-h{font:300 28px/1.15 Jost,Poppins,sans-serif;color:#002D58;margin:0}.apn-h b{font-weight:300}
+.apn-m{display:flex;gap:20px;margin:8px 0 14px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8A94A6}
+.apn-m b{font:500 14px Jost,Poppins,sans-serif;letter-spacing:0;color:#002D58;margin-right:5px}
+.ax .apn h4{text-transform:uppercase;font:500 11px Poppins,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#8A94A6;margin:18px 0 4px}
+.fx{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;border-top:1px solid #F0EDE6}
+.fx>i{width:8px;height:8px;border-radius:50%;margin-top:7px}.fx b{font-weight:500;font-size:13.5px;color:#1d2939}
+.fx p{margin:2px 0 0;font-size:12.5px;color:#667084}.fx-do{margin-top:4px;font-size:12.5px;color:#0066B3}.fx-do:before{content:"→ "}
+.fx em{font-style:normal;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8A94A6;padding-top:3px}
+.oks{display:flex;flex-wrap:wrap;gap:6px}.oks span{font-size:12px;color:#475467;background:#F4F6FA;border-radius:999px;padding:4px 10px}
+.qwin{display:inline-block;margin-left:8px;font-size:10.5px;font-weight:500;padding:1px 8px;border-radius:999px;background:#FFF4D6;color:#7A5200;vertical-align:1px}
 .rlegend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:#667084;margin:0 0 16px}
-.rlegend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
-.rareas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.rarea{display:block;border:1px solid #EEF1F5;border-top:3px solid var(--ac,#C4CCD6);border-radius:12px;padding:12px 14px;
-  color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
-a.rarea:hover{transform:translateY(-2px);box-shadow:0 8px 20px -8px rgba(16,24,40,.2);text-decoration:none}
-.rarea-t i,.rsec-i{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;
-  background:color-mix(in srgb,var(--ac,#98a2b3) 14%,#fff);color:var(--ac,#98a2b3)}
-.rarea-t i svg,.rsec-i svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.rarea-t{align-items:center!important}
-.rsec.flash summary{background:#FFF6E0}
-.qwin{display:inline-block;margin-left:8px;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:#FFF1C9;color:#7A5200;vertical-align:1px}
-.odelta{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;vertical-align:2px}
-.odelta--up{background:#DDF3E6;color:#1E6B3F}.odelta--down{background:#FBE4E7;color:#A6192E}.odelta--same{background:#EEF1F5;color:#5B6678}
-.rarea-t{display:flex;align-items:baseline;gap:8px;font-size:13.5px;font-weight:500;color:#1d2939}
-.rarea-t b{margin-left:auto;font-size:18px;font-weight:600;color:var(--ac,#0b2545)}
-.rarea-m{height:6px;border-radius:3px;background:#EEF1F5;margin:8px 0 6px;overflow:hidden}
-.rarea-m i{display:block;height:100%;border-radius:3px;background:var(--ac,#1C4C7E)}
-.rarea-s{font-size:12px;color:#98a2b3}
-.rarea--na{opacity:.55}.rarea--good{--ac:#1E8A4C}.rarea--mid{--ac:#C98A0B}.rarea--bad{--ac:#C0392B}
-.rwarn{display:flex;gap:12px;align-items:flex-start;background:#FDECEC;color:#7A1C1C;border-radius:14px;padding:14px 18px;margin:0 0 18px;font-size:13.5px}
-.rwarn b{display:block;color:#A6192E;font-size:14.5px}
+.rwarn{display:flex;gap:12px;align-items:flex-start;background:#F6ECF4;color:#5E1F56;border-radius:14px;padding:14px 18px;margin:0 0 18px;font-size:13.5px}
+.rwarn b{display:block;color:#8A2E7E;font-size:14.5px}
 .rwarn--amber{background:#FFF6E0;color:#6B4E00}.rwarn--amber b{color:#8A5A00}
-.rfix{list-style:none;margin:0;padding:0}
-.rfix li{display:grid;grid-template-columns:78px 1fr auto;gap:12px;align-items:start;padding:11px 0;border-top:1px solid #F0F2F5}
-.rfix li:first-child{border-top:0}.rfix .sev{margin:2px 0 0;text-align:center}
-.rfix b{color:#1d2939;font-weight:600;font-size:14px}.rfix code{font-size:11px;color:#98a2b3}
-.rfix-do{margin-top:4px;font-size:13px;color:#1C4C7E}.rfix-do:before{content:"→ "}
-.rsec{border-top:1px solid #F0F2F5}.rsec:first-of-type{border-top:0}
-.rsec summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 4px;font-size:14px}
-.rsec summary::-webkit-details-marker{display:none}
-.rsec summary:hover{background:#F8FAFD}
-.rsec summary b{font-weight:600;color:#1d2939}
-.rsec-s{font-weight:600;color:var(--ac,#98a2b3)}.rsec-r{font-size:12.5px;color:#98a2b3}
-.rsec-n{margin-left:auto;font-size:12.5px;color:#98a2b3}
-.rsec summary:after{content:"";width:8px;height:8px;border-right:2px solid #98a2b3;border-bottom:2px solid #98a2b3;transform:rotate(-45deg);transition:transform .2s;margin:0 4px 0 6px}
-.rsec[open] summary:after{transform:rotate(45deg)}
-.rsec-b{padding:4px 0 14px}
-@media (max-width:980px){.rcols,.rsteps{grid-template-columns:1fr}}
+@media (max-width:900px){.ohero .otop{grid-template-columns:1fr}.hplan{grid-template-columns:1fr}.hst{padding:12px 0;border:0}
+  .ax.open{grid-template-columns:minmax(0,1fr)}.ax.open .ax-l{display:none}}
+@media (prefers-reduced-motion:reduce){.ax,.ax *{transition:none!important}}
+@media print{.apn{display:block!important;margin-bottom:18px}.ax-l,.ax-x{display:none}.ax-p{opacity:1;transform:none;max-height:none}}
 .todo{background:#fff;border-radius:18px;padding:18px 22px;margin:0 0 22px;
   box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -8px rgba(16,24,40,.12)}
 .todo-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -1304,16 +1300,7 @@ def render_html(meta, sc, findings, catalog, summary=None):
 
 
     _svg = lambda d, c="s": (f"<svg class='{c}' viewBox='0 0 24 24' aria-hidden='true'>{d}</svg>")
-    _I = {
-        "warn": "<path d='M12 3 2 21h20z'/><path d='M12 10v4M12 17.5h.01'/>",
-        "check": "<path d='M4 12.5l5 5L20 6.5'/>",
-        "x": "<path d='M6 6l12 12M18 6 6 18'/>",
-        "lock": "<rect x='4' y='10' width='16' height='11' rx='2'/><path d='M8 10V7a4 4 0 0 1 8 0v3'/>",
-        "bulb": "<path d='M9 18h6M10 21h4'/><path d='M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z'/>",
-        "doc": "<path d='M14 3H6v18h12V7z'/><path d='M14 3v4h4'/>",
-        "map": "<path d='M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z'/><path d='M9 4v14M15 6v14'/>",
-        "bars": "<path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/>",
-    }
+    _I = {"warn": "<path d='M12 3 2 21h20z'/><path d='M12 10v4M12 17.5h.01'/>"}
 
     # Only a shortfall in PAGES warrants a document-level banner.
     if meta.get("truncated"):
@@ -1327,147 +1314,171 @@ def render_html(meta, sc, findings, catalog, summary=None):
     P.append(f"<div class='bstamp rpt-standalone' title='Build that produced this report'>"
              f"{e(_ver.label())}</div>")
 
-    # HEADER CARD (kiri 1/2): same pattern as every detail page. The app
-    # puts its tab bar and other-runs menu on it at the <!--OHD--> marks.
+    # HEADER (kiri 1/2 "mad men elegant"): navy hero with the score ring. The
+    # app puts its tab bar and other-runs menu on it at the <!--OHD--> marks.
     _sc = o["score"]
-    _band = ("na" if _sc is None else "ok" if _sc >= 75 else "mid" if _sc >= 40 else "bad")
-    _rc = {"ok": "#1E8A4C", "mid": "#E0A21B", "bad": "#C0392B", "na": "#98a2b3"}[_band]
+    _tofix = st["Fail"] + st["Not Implemented"]
     import math as _m
-    _circ = 2 * _m.pi * 18
+    _circ = 2 * _m.pi * 80
     _off = _circ * (1 - max(0.0, min(1.0, (_sc or 0) / 100.0)))
-    _ring = (f"<svg viewBox='0 0 44 44'><circle cx='22' cy='22' r='18' fill='none' stroke='#EEF1F5' stroke-width='5'/>"
-             + (f"<circle class='oring' cx='22' cy='22' r='18' fill='none' stroke='{_rc}' stroke-width='5' stroke-linecap='round' "
-                f"stroke-dasharray='{_circ:.1f}' stroke-dashoffset='{_off:.1f}' data-c='{_circ:.1f}' transform='rotate(-90 22 22)'/>"
+    _ring = ("<svg class='hring' viewBox='0 0 180 180' aria-hidden='true'><defs><linearGradient id='hgold' x1='0' y1='0' x2='1' y2='1'>"
+             "<stop offset='0' stop-color='#F8D27A'/><stop offset='1' stop-color='#D99A1E'/></linearGradient></defs>"
+             "<circle cx='90' cy='90' r='80' fill='none' stroke='rgba(255,255,255,.12)' stroke-width='6'/>"
+             + (f"<circle class='oring' cx='90' cy='90' r='80' fill='none' stroke='url(#hgold)' stroke-width='6' "
+                f"stroke-dasharray='{_circ:.1f}' stroke-dashoffset='{_off:.1f}' data-c='{_circ:.1f}' transform='rotate(-90 90 90)'/>"
                 if _sc is not None else "")
-             + f"<text x='22' y='22' text-anchor='middle' dominant-baseline='central' "
-               f"class='onum' data-n='{_sc if _sc is not None else ''}' "
-               f"style='font:600 13px Poppins,sans-serif;fill:#0b2545'>{_sc if _sc is not None else '-'}</text></svg>")
+             + f"<text x='90' y='90' text-anchor='middle' dominant-baseline='central' class='onum' "
+               f"data-n='{_sc if _sc is not None else ''}'>{_sc if _sc is not None else '-'}</text></svg>")
     _host = re.sub(r"^https?://(www\.)?", "", str(meta.get("url") or "")).rstrip("/")
+    _pc = meta["pages_crawled"]
+    _md = lambda v: (lambda m_: f"{int(m_.group(2))}/{int(m_.group(3))}" if m_ else str(v or ""))(
+        re.match(r"^(\d{4})-(\d{2})-(\d{2})", str(v or "")))
     _meta = [f"<a href='{e(meta.get('url') or '')}' target='_blank' rel='noopener'>{e(_host)}</a>",
-             f"Scanned {e(str(meta['generated'])[:10])}",
-             f"{meta['pages_crawled']} page{'' if meta['pages_crawled'] == 1 else 's'}",
-             f"{e(meta['coverage'])} checks run"]
+             e(_md(meta["generated"])), f"{_pc} page{'' if _pc == 1 else 's'}",
+             f"{e(meta['coverage'])} checks"]
     _btns = ""
     if meta.get("pdf_url") and meta.get("can_polish"):
         _btns = (f"<span class='ract'><a class='btn ghost' href='{e(meta['pdf_url'])}?polish=1' target='_blank' "
                  f"rel='noopener' data-tip='Same PDF, wording polished by AI'>\u2728 Polished PDF</a></span>")
-    _tofix = st["Fail"] + st["Not Implemented"]
-
-    def _cell(kind, icon, label, value, tip):
-        return (f"<div class='oc oc--{kind}' data-tip='{e(tip)}'><i>{icon}</i>"
-                f"<div><small>{label}</small><b>{value}</b></div></div>")
     _prev = meta.get("prev_score") or {}
-    _delta = ""
-    if _sc is not None and _prev.get("score") is not None:
-        _d = int(_sc) - int(_prev["score"])
-        _delta = (f"<span class='odelta odelta--{'up' if _d > 0 else 'down' if _d < 0 else 'same'}' "
-                  f"data-tip='Last run {e(_prev.get('when') or '')}: {_prev['score']}'>"
-                  + (f"{'+' if _d > 0 else ''}{_d}" if _d else "same") + "</span>")
-    _cells = [
-        _cell(f"ring oc--{_band}", _ring, "Score",
-              e("Not scored" if _sc is None else o["rating"]) + _delta,
-              "Average of the sections we could score"),
-        _cell("ok" if st["Pass"] else "na", _svg(_I["check"], ""), "Passing", st["Pass"], "Checks this site passes"),
-        _cell("bad" if _tofix else "ok", _svg(_I["x"], ""), "To fix", _tofix, "Failing or missing"),
-        _cell("na", _svg(_I["lock"], ""), "Need access", st["Need Access"], "Needs Search Console or Analytics access"),
-    ]
-    P.append("<!--OHD--><div class='ohd'><div class='ocard'><div class='otop'>" + _btns
+    _d = (int(_sc) - int(_prev["score"])) if (_sc is not None and _prev.get("score") is not None) else None
+    _delta = ("" if _d is None else
+              f"<div class='hdelta'>{'▲ ' if _d > 0 else '▼ ' if _d < 0 else ''}"
+              f"{abs(_d) if _d else 'Same'} since {e(_md(_prev.get('when')) or 'last run')}</div>")
+    _nums = [(st["Pass"], "Passing"), (_tofix, "To fix"), (sev.get("Critical", 0), "Critical"),
+             (st["Need Access"], "Need access")]
+    P.append("<!--OHD--><div class='ohd'><div class='ocard ohero'><div class='otop'>" + _btns
+             + "<div class='hero-l'><div class='hey'>SEO &amp; AI search audit</div>"
              + f"<div class='otop-n'>{e(meta['client'])}</div>"
-             + f"<div class='otop-m'>{' <i></i> '.join(_meta)}</div></div>"
-             + f"<div class='ochk'>{''.join(_cells)}</div></div></div><!--/OHD-->")
+             + f"<div class='otop-m'>{' · '.join(_meta)}</div>"
+             + "<div class='hnums'>" + "".join(f"<div><b>{v}</b><span>{l}</span></div>" for v, l in _nums) + "</div></div>"
+             + f"<div class='hero-r'>{_ring}<div class='hrate'>{e('Not scored' if _sc is None else o['rating'])}</div>{_delta}</div>"
+             + "</div></div></div><!--/OHD-->")
 
     # Internal worklist, right under the header. Never in the client PDF.
     P.extend(_todo_panel(findings, catalog, meta))
 
-    def _good(x):
-        m = re.match(r"^(.*?):\s*(.*)$", str(x), re.S)
-        t, d = (m.group(1), m.group(2)) if m else (x, "")
-        return f"<li class='ok'><i>{_svg(_I['check'], '')}</i><div><b>{e(t)}</b>{e(d)}</div></li>"
-
     def _aslist(v):
         return [v] if isinstance(v, str) else list(v or [])
 
-    if summary:
-        P.append(f"<section class='rcard'><h3><span class='ic'>{_svg(_I['doc'])}</span>Summary</h3>")
-        if summary.get("overview"):
-            P.append(f"<p class='rover'>{e(summary['overview'])}</p>")
-        # Problems live in Top fixes below, once, with the fix next to each.
-        _w, _op = _aslist(summary.get("working")), summary.get("opportunity")
-        if _w or _op:
-            P.append("<div class='rcols'>")
-            if _w:
-                P.append("<div class='rcol'><h4>What's working</h4><ul class='rlist'>"
-                         + "".join(_good(x) for x in _w) + "</ul></div>")
-            if _op:
-                _op = " ".join(_aslist(_op))
-                _first, _, _rest = _op.partition(". ")
-                P.append(f"<div class='rcol'><h4>Biggest opportunity</h4><div class='ropp'><i>{_svg(_I['bulb'])}</i>"
-                         f"<div><b>{e(_first)}.</b>{e(_rest)}</div></div></div>")
-            P.append("</div>")
-        P.append("</section>")
+    _IC = {"risk": "<rect x='5' y='11' width='14' height='10' rx='1.5'/><path d='M8 11V7a4 4 0 0 1 7.5-2'/>",
+           "opp": "<path d='M3 17l6-6 4 4 8-8'/><path d='M15 7h6v6'/>",
+           "trend": "<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>",
+           "key": "<circle cx='8' cy='15' r='4'/><path d='M11 12l9-9M17 6l3 3'/>"}
+    _mk = lambda s: "#98a2b3" if s is None else "#8A2E7E" if s < 40 else "#F1B434" if s < 75 else "#0066B3"
+    _scored = [(k, sc["sections"][k]) for k in ORDER
+               if (sc["sections"].get(k) or {}).get("score") is not None]
 
-        if summary.get("roadmap"):
-            P.append(f"<section class='rcard'><h3><span class='ic'>{_svg(_I['map'])}</span>Next steps</h3><div class='rsteps'>")
-            for n, ph in enumerate(summary["roadmap"], 1):
-                m = re.match(r"^Phase\s*\d+\s*[-\u2013\u2014]\s*(.*?)\s*\((.*)\)\s*$", str(ph.get("phase") or ""))
-                name, when = (m.group(1), m.group(2)) if m else (ph.get("phase") or "", "")
-                acts = list(ph.get("actions") or [])
-                li = lambda xs: "".join(f"<li>{e(x)}</li>" for x in xs)
-                P.append(f"<div class='rstep'><div class='rstep-h'><i>{n}</i><b>{e(name)}</b>"
-                         + (f"<span>{e(when)}</span>" if when else "") + "</div>"
-                         + (f"<div class='rstep-w'>{e(ph.get('rationale'))}</div>" if ph.get("rationale") else "")
-                         + f"<ul>{li(acts[:6])}</ul>"
-                         + (f"<details><summary>+{len(acts) - 6} more</summary><ul>{li(acts[6:])}</ul></details>"
-                            if len(acts) > 6 else "")
-                         + "</div>")
-            P.append("</div></section>")
-
-    # SCORES BY AREA: severity mix on top, one tile per section.
-    P.append(f"<section class='rcard'><h3><span class='ic'>{_svg(_I['bars'])}</span>Scores by area</h3>")
-    _HUE = {"Critical": "#C0392B", "High": "#E0772B", "Medium": "#E0A21B", "Low": "#A7B1BF"}
-    P.append("<div class='rsevbar'>")
-    for s_ in SEV_ORDER:
-        if sev.get(s_):
-            P.append(f"<span style='width:{100 * sev[s_] / total_sev:.2f}%;background:{_HUE.get(s_, '#A7B1BF')}' "
-                     f"title='{s_}: {sev[s_]}'></span>")
-    P.append("</div><div class='rlegend'>")
-    for s_ in SEV_ORDER:
-        if sev.get(s_):
-            P.append(f"<span><i style='background:{_HUE.get(s_, '#A7B1BF')}'></i>{s_} <b>{sev[s_]}</b></span>")
-    P.append("</div><div class='rareas'>")
-    for k in ORDER:
-        v = sc["sections"].get(k)
-        if not v:
-            continue
-        s_ = v["score"]
-        cls = "na" if s_ is None else "good" if s_ >= 75 else "mid" if s_ >= 40 else "bad"
-        P.append(f"<a class='rarea rarea--{cls}' href='#a-{k}' data-a='{k}'><div class='rarea-t'>"
-                 f"<i><svg viewBox='0 0 24 24'><path d='{AREA_ICON.get(k, 'M12 12h.01')}'/></svg></i>{e(SECTION_NAMES[k])}"
-                 f"<b>{s_ if s_ is not None else '-'}</b></div>"
-                 f"<div class='rarea-m'><i style='width:{s_ or 0}%'></i></div>"
-                 f"<div class='rarea-s'>{e(v['rating'])} · {v.get('reviewed', v['checked'])}/"
-                 f"{v.get('applies', v['total'])} checked"
-                 + (f" · {v['failing']} to fix" if v['failing'] else "") + "</div></a>")
-    P.append("</div></section>")
-
-    # PRIORITY ISSUES
-    # One definition per term, at first use, document-wide.
-    defined = set()
+    # THREE HEADLINES: biggest risk, biggest opportunity, trend.
     from .scoring import top_issues
-    _top = top_issues(findings, catalog, 12)
+    _top = top_issues(findings, catalog, 1)
+    _cards = []
     if _top:
-        P.append(f"<section class='rcard'><h3><span class='ic'>{_svg(_I['warn'])}</span>Top fixes</h3><ul class='rfix'>")
-        for cid, f in _top:
-            m = catalog[cid]
-            _qw = ("<span class='qwin' data-tip='Quick win: a server or code change, hours not weeks'>"
-                   "⚡ Quick win</span>" if cid.split("-")[0] in QUICK else "")
-            P.append(f"<li><span class='sev sev--{e(f['severity'])}'>{e(f['severity'])}</span>"
-                     f"<div><b>{e(m['checkpoint'])}{_lamp(cid, f['status'])}{_qw}</b>"
-                     f"<div class='ev'>{e(f['evidence'])}</div>"
-                     + _value_block(f.get("value"))
-                     + (f"<div class='rfix-do'>{e(f['recommendation'])}</div>" if f['recommendation'] else "")
-                     + f"</div><code>{cid}</code></li>")
-        P.append("</ul></section>")
+        _cid, _f = _top[0]
+        _cards.append(("risk", "Biggest risk", e(catalog[_cid]["checkpoint"]), e(_f.get("evidence") or "")))
+    if _scored:
+        _lk, _lv = min(_scored, key=lambda kv: kv[1]["score"])
+        _cards.append(("opp", "Biggest opportunity", f"{e(SECTION_NAMES[_lk])} · {_lv['score']}",
+                       f"{_lv['failing']} of {_lv.get('applies', _lv['total'])} checks to fix."
+                       if _lv.get("failing") else e(_lv.get("rating") or "")))
+    if _d is not None:
+        _hi = max(int(_prev["score"]), int(_sc), 1)
+        _bars = "".join(f"<i style='height:{max(8, 100 * v / _hi):.0f}%'{' class=on' if j else ''}></i>"
+                        for j, v in enumerate((int(_prev["score"]), int(_sc))))
+        _cards.append(("trend", "Score trend", f"{_prev['score']} → {_sc}", f"<div class='spark'>{_bars}</div>"))
+    elif st["Need Access"]:
+        _cards.append(("key", "Needs access", f"{st['Need Access']} checks",
+                       "Search Console and Analytics access unlock these."))
+    if _cards:
+        P.append("<div class='hcards'>" + "".join(
+            f"<div class='hc'><div class='hc-h'>{_svg(_IC[k], 'hi')}<span class='hlbl'>{t}</span></div>"
+            f"<b>{v}</b>" + (d if d.startswith("<div") else f"<p>{d}</p>") + "</div>"
+            for k, t, v, d in _cards) + "</div>")
+
+    # THE PLAN: the roadmap's phases, 01 / 02 / 03.
+    if summary and summary.get("roadmap"):
+        P.append("<section class='rcard'><div class='hlbl'>The plan</div><div class='hplan'>")
+        for n, ph in enumerate(summary["roadmap"], 1):
+            m = re.match(r"^Phase\s*\d+\s*[-\u2013\u2014]\s*(.*?)\s*\((.*)\)\s*$", str(ph.get("phase") or ""))
+            name, when = (m.group(1), m.group(2)) if m else (ph.get("phase") or "", "")
+            acts = list(ph.get("actions") or [])
+            li = lambda xs: "".join(f"<li>{e(x)}</li>" for x in xs)
+            P.append(f"<div class='hst'><div class='hst-n'>{n:02d}</div><h4>{e(name)}</h4>"
+                     f"<small>{e(when)}{' · ' if when else ''}{len(acts)} item{'' if len(acts) == 1 else 's'}</small>"
+                     f"<ul>{li(acts[:3])}</ul>"
+                     + (f"<details><summary>+{len(acts) - 3} more</summary><ul>{li(acts[3:])}</ul></details>"
+                        if len(acts) > 3 else "") + "</div>")
+        P.append("</div></section>")
+
+    # EVERY AREA (kiri 1/2): radar of the scored areas. A click moves the radar
+    # aside, a list of areas under it, and that area's checks in a panel.
+    _SEVD = {"Critical": "#8A2E7E", "High": "#B0567F", "Medium": "#F1B434"}
+    _rad = sorted(_scored, key=lambda kv: kv[1]["score"])
+    _all = _rad + [(k, v) for k, v in ((k, sc["sections"].get(k)) for k in ORDER)
+                   if v and v.get("score") is None and any(
+                       catalog.get(c, {}).get("prefix") == k for c in findings)]
+    _N = len(_rad)
+
+    def _pt(i, v):
+        a = -_m.pi / 2 + 2 * _m.pi * i / max(_N, 1)
+        return 200 + 130 * v / 100 * _m.cos(a), 200 + 130 * v / 100 * _m.sin(a)
+    if _all:
+        _svgr = ""
+        if _N >= 3:
+            _poly = lambda vals: " ".join("%.1f,%.1f" % _pt(i, v) for i, v in enumerate(vals))
+            _svgr = ("<svg class='rd' viewBox='0 0 400 400'><defs><linearGradient id='rdg' x1='0' y1='0' x2='1' y2='1'>"
+                     "<stop offset='0' stop-color='#0066B3' stop-opacity='.22'/><stop offset='1' stop-color='#8A2E7E' stop-opacity='.18'/>"
+                     "</linearGradient></defs>"
+                     + "".join(f"<polygon points='{_poly([g] * _N)}' class='rd-g'/>" for g in (25, 50, 75, 100))
+                     + "".join(f"<line x1='200' y1='200' x2='{_pt(i, 100)[0]:.1f}' y2='{_pt(i, 100)[1]:.1f}' class='rd-s'/>"
+                               for i in range(_N))
+                     + f"<polygon points='{_poly([v['score'] for _k, v in _rad])}' class='rd-p'/>")
+            for i, (k, v) in enumerate(_rad):
+                x, y = _pt(i, v["score"])
+                lx, ly = _pt(i, 118)
+                anc = "middle" if abs(lx - 200) < 20 else ("start" if lx > 200 else "end")
+                _svgr += (f"<g class='rl' data-a='{k}' tabindex='0'><title>{e(SECTION_NAMES[k])} {v['score']}</title>"
+                          f"<circle cx='{x:.1f}' cy='{y:.1f}' r='5' fill='{_mk(v['score'])}'/>"
+                          f"<text x='{lx:.0f}' y='{ly:.0f}' text-anchor='{anc}' dominant-baseline='middle'>"
+                          f"{e(SECTION_NAMES[k])} <tspan style='fill:{_mk(v['score'])}'>{v['score']}</tspan></text></g>")
+            _svgr += "</svg>"
+        _rows = "".join(
+            f"<button type='button' class='rli' data-a='{k}'><i style='background:{_mk(v['score'])}'></i>"
+            f"<span>{e(SECTION_NAMES[k])}</span><b>{v['score'] if v['score'] is not None else '-'}</b></button>"
+            for k, v in _all)
+        P.append("<section class='rcard ax" + ("" if _svgr else " open") + "'><div class='ax-top'><span class='hlbl'>Every area</span>"
+                 "<button type='button' class='ax-x'>Close</button></div>"
+                 f"<div class='ax-l'>{_svgr}<div class='rls'><div>{_rows}</div></div></div><div class='ax-p'><div class='ax-pi'>")
+        _SO = {s_: i for i, s_ in enumerate(SEV_ORDER)}
+        for k, v in _all:
+            rows = [(cid, f) for cid, f in findings.items() if catalog.get(cid, {}).get("prefix") == k]
+            fix = sorted([r for r in rows if r[1]["status"] in ("Fail", "Not Implemented")],
+                         key=lambda r: (_SO.get(r[1]["severity"], 9), r[0]))
+            warn = [r for r in rows if r[1]["status"] == "Warning"]
+            ok = [r for r in rows if r[1]["status"] in ("Pass", "Info")]
+            na = [r for r in rows if r[1]["status"] == "Need Access"]
+            s_ = v["score"]
+
+            def _item(cid, f):
+                _qw = "<span class='qwin'>⚡ Quick win</span>" if k in QUICK else ""
+                return (f"<div class='fx'><i style='background:{_SEVD.get(f['severity'], '#A9B6C8')}'></i><div>"
+                        f"<b>{e(catalog[cid]['checkpoint'])}{_lamp(cid, f['status'])}{_qw}</b>"
+                        + (f"<p>{e(f['evidence'])}</p>" if f.get("evidence") else "")
+                        + _value_block(f.get("value"))
+                        + (f"<div class='fx-do'>{e(f['recommendation'])}</div>" if f.get("recommendation") else "")
+                        + f"</div><em>{e(f['severity'])}</em></div>")
+            _pill = lambda rs: "<div class='oks'>" + "".join(
+                f"<span>{e(catalog[c]['checkpoint'])}</span>" for c, _f in rs) + "</div>"
+            P.append(f"<div class='apn' id='a-{k}' data-a='{k}'><div class='apn-h'>{e(SECTION_NAMES[k])} "
+                     f"<b style='color:{'#8A2E7E' if s_ is not None and s_ < 40 else 'inherit'}'>{s_ if s_ is not None else ''}</b></div>"
+                     f"<div class='apn-m'><span><b>{len(fix)}</b>to fix</span><span><b>{len(ok)}</b>passing</span>"
+                     f"<span><b>{len(na)}</b>need access</span></div>"
+                     + (f"<h4>To fix</h4>{''.join(_item(c, f) for c, f in fix)}" if fix else "")
+                     + (f"<h4>Worth a look</h4>{''.join(_item(c, f) for c, f in warn)}" if warn else "")
+                     + (f"<h4>Passing</h4>{_pill(ok)}" if ok else "")
+                     + (f"<h4>Need access</h4>{_pill(na)}" if na else "")
+                     + "</div>")
+        P.append("</div></div></section>")
 
     # KEYWORD RANKINGS
     rk = ((meta.get("extras") or {}).get("rankings") or {})
@@ -1499,46 +1510,6 @@ def render_html(meta, sc, findings, catalog, summary=None):
                  f"<div class='note'>Not collected — {e(rk.get('reason'))}. "
                  f"This section is omitted rather than estimated.</div>")
 
-    # FULL FINDINGS: every check, one folded row per area (kiri 1/2).
-    P.append(f"<section class='rcard'><h3><span class='ic'>{_svg(_I['check'])}</span>All checks</h3>")
-    for k in ORDER:
-        rows = [(cid, f) for cid, f in findings.items()
-                if catalog.get(cid, {}).get("prefix") == k]
-        if not rows:
-            continue
-        rows.sort(key=lambda r: (STATUS_ORDER.index(r[1]["status"])
-                                 if r[1]["status"] in STATUS_ORDER else 9, r[0]))
-        v = sc["sections"].get(k, {})
-        _s = v.get("score")
-        _cls = "na" if _s is None else "good" if _s >= 75 else "mid" if _s >= 40 else "bad"
-        _nf = sum(1 for _c, f in rows if f["status"] in ("Fail", "Not Implemented"))
-        P.append(f"<details class='rsec rarea--{_cls}' id='a-{k}'><summary>"
-                 f"<i class='rsec-i'><svg viewBox='0 0 24 24'><path d='{AREA_ICON.get(k, 'M12 12h.01')}'/></svg></i>"
-                 f"<b>{SECTION_NAMES[k]}</b>"
-                 f"<span class='rsec-s'>{_s if _s is not None else '-'}</span>"
-                 f"<span class='rsec-r'>{e(v.get('rating', ''))}</span>"
-                 + (f"<span class='sev sev--Critical'>{_nf} to fix</span>" if _nf else "")
-                 + f"<span class='rsec-n'>{len(rows)} checks</span></summary><div class='rsec-b'>")
-        for b in _bubbles(SECTION_NAMES[k] + " " + " ".join(
-                catalog.get(cid, {}).get("checkpoint", "") for cid, _f in rows[:12]),
-                defined, limit=1):
-            P.append(b)
-        P.append("<table><tr><th style='width:78px'>ID</th><th>Checkpoint</th>"
-                 "<th style='width:135px'>Status</th><th>Evidence</th></tr>")
-        for cid, f in rows:
-            m = catalog[cid]
-            col = STATUS_COLOR.get(f["status"], "var(--muted)")
-            P.append(f"<tr><td><code>{cid}</code></td>"
-                     f"<td>{e(m['checkpoint'])}{_lamp(cid, f['status'])}</td>"
-                     f"<td><span class='chip'><b style='background:{col}'></b>"
-                     f"{e(status_word(f['status']))}</span></td>"
-                     f"<td><div class='ev'>{e(f['evidence'])}</div>"
-                     + _value_block(f.get("value"))
-                     + (f"<div class='rec'>→ {e(f['recommendation'])}</div>"
-                        if f['recommendation'] else "") + "</td></tr>")
-        P.append("</table></div></details>")
-    P.append("</section>")
-
     # The legend for the lightbulb, placed after the full record rather than in
     # the header — it only means anything once the reader has seen one.
     if any(is_judged(cid) and f.get("status") not in ("Need Access", "N/A")
@@ -1549,18 +1520,34 @@ def render_html(meta, sc, findings, catalog, summary=None):
         P.append(f"<div style='margin-top:40px;padding-top:18px;"
                  f"border-top:1px solid var(--line);color:var(--muted);font-size:12px'>"
                  f"Generated by Vici Audit Engine · {e(meta['build'])}</div>")
-    # kiri 1/2 "make it pop": ring fills and the score counts up; an area tile
-    # opens its checks and scrolls to them.
+    # kiri 1/2: the score counts up; the area radar opens a panel. Every change
+    # is a transition, never a jump: panel content cross-fades, its height eases.
     P.append("""<script>(function(){
 var r=document.querySelector('.oring'),n=document.querySelector('.onum');
 if(r&&n&&n.dataset.n){var c=+r.dataset.c,to=+r.getAttribute('stroke-dashoffset'),t=+n.dataset.n,s=null;
 r.setAttribute('stroke-dashoffset',c);n.textContent='0';
-function f(ts){if(!s)s=ts;var p=Math.min(1,(ts-s)/1100),k=1-Math.pow(1-p,3);
+function f(ts){if(!s)s=ts;var p=Math.min(1,(ts-s)/1200),k=1-Math.pow(1-p,3);
 r.setAttribute('stroke-dashoffset',c+(to-c)*k);n.textContent=Math.round(t*k);if(p<1)requestAnimationFrame(f);}
 requestAnimationFrame(f);}
-document.querySelectorAll('a.rarea').forEach(function(a){a.onclick=function(ev){var d=document.getElementById('a-'+a.dataset.a);
-if(!d)return;ev.preventDefault();d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});
-d.classList.add('flash');setTimeout(function(){d.classList.remove('flash')},1200);}});
+var ax=document.querySelector('.ax');if(!ax)return;
+var pp=ax.querySelector('.ax-p'),pi=ax.querySelector('.ax-pi'),cur=null,busy=0;
+function mark(k){ax.querySelectorAll('.rl,.rli,.apn').forEach(function(el){el.classList.toggle('on',el.dataset.a===k)})}
+function show(k){if(k===cur&&ax.classList.contains('open'))return;
+if(!ax.classList.contains('open')||!cur){cur=k;mark(k);pp.scrollTop=0;ax.classList.add('open');
+var b=ax.getBoundingClientRect();if(b.top<0||b.top>innerHeight*.5)ax.scrollIntoView({behavior:'smooth',block:'start'});return;}
+cur=k;var id=++busy;ax.querySelectorAll('.rl,.rli').forEach(function(el){el.classList.toggle('on',el.dataset.a===k)});
+pp.style.height=pp.offsetHeight+'px';pi.classList.add('fade');
+setTimeout(function(){if(id!==busy)return;ax.querySelectorAll('.apn').forEach(function(el){el.classList.toggle('on',el.dataset.a===k)});
+pp.scrollTop=0;pp.style.height=Math.min(pi.scrollHeight,parseFloat(getComputedStyle(pp).maxHeight)||1e4)+'px';pi.classList.remove('fade');
+setTimeout(function(){if(id===busy)pp.style.height=''},380);},180);}
+ax.querySelectorAll('.rl,.rli').forEach(function(el){el.addEventListener('click',function(){show(el.dataset.a)});
+el.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();show(el.dataset.a)}});});
+ax.querySelectorAll('.rli').forEach(function(b){var d=ax.querySelector('.rl[data-a="'+b.dataset.a+'"]');
+b.addEventListener('mouseenter',function(){d&&d.classList.add('hv')});b.addEventListener('mouseleave',function(){d&&d.classList.remove('hv')});});
+ax.querySelector('.ax-x').addEventListener('click',function(){ax.classList.remove('open');cur=null;
+setTimeout(function(){if(!cur)mark(null)},450)});
+var h=location.hash.match(/^#a-([A-Z0-9]+)$/);if(h&&ax.querySelector('.apn[data-a="'+h[1]+'"]'))show(h[1]);
+else if(!ax.querySelector('.rd')){var f0=ax.querySelector('.rli');f0&&show(f0.dataset.a);}
 })();</script>""")
     P.append("</div></body></html>")
     return "\n".join(P)

@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 
 # ---- bump this on every deploy you need to confirm -------------------------
-BUILD = "2027.01.02-163"
-BUILD_NOTES = ("Faster: lists skip the big extras column, PDFs cached and built in the background. Jost on all headers.")
+BUILD = "2027.01.02-164"
+BUILD_NOTES = ("Full audit restyled: navy hero, three headline cards, the plan, and a clickable area radar.")
 
 # Not printed on the dashboard any more — it was three lines of chrome above
 # the first number anyone came to read. It stays here, and in /healthz, where
