@@ -12,6 +12,7 @@ one place to change the artwork in the normal case.
 """
 from __future__ import annotations
 import base64
+import re
 import os
 
 STATIC_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -64,7 +65,9 @@ def _wellformed(blob: bytes | None) -> bytes | None:
 FAVICON_SVG: bytes = _wellformed(_read("favicon.svg")) or _FALLBACK_SVG.encode()
 APPLE_ICON: bytes | None = _read("apple-touch-icon.png")
 
-_DATA_URI = "data:image/svg+xml;base64," + base64.b64encode(FAVICON_SVG).decode()
+# Comments and spacing stripped: this rides on every page.
+_SLIM = re.sub(rb">\s+<", b"><", re.sub(rb"<!--.*?-->", b"", FAVICON_SVG, flags=re.S)).strip()
+_DATA_URI = "data:image/svg+xml;base64," + base64.b64encode(_SLIM).decode()
 
 # Inline data URI first, file second. A browser uses the first icon it can
 # load, so this renders even when the static route is unreachable.

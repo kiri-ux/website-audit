@@ -1385,7 +1385,30 @@ def settings_of(a):
     }
 
 
-_DASH_JS = "\nvar LF = 'all';\nfunction lApply() {\n  var q = (document.getElementById('lq').value || '').trim().toLowerCase(), n = 0;\n  document.querySelectorAll('#crows .crow').forEach(function (r) {\n    var ok = (LF === 'all' || r.dataset.k === LF) && (!q || r.dataset.q.indexOf(q) >= 0);\n    r.hidden = !ok; if (ok) n++;\n  });\n  document.getElementById('lnone').hidden = n > 0 || !document.querySelector('#crows .crow');\n}\nfunction lFilter() { lApply(); }\ndocument.addEventListener('click', function (ev) {\n  document.querySelectorAll('details.dots[open]').forEach(function (d) { if (!d.contains(ev.target)) d.open = false; });\n});\nfunction tFilter(el) {\n  LF = el.classList.contains('on') && el.dataset.f !== 'all' ? 'all' : el.dataset.f;\n  document.querySelectorAll('.tier.tf').forEach(function (t) {\n    var on = t.dataset.f === LF; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on);\n  });\n  lApply();\n}\ndocument.querySelectorAll('.tier.tf').forEach(function (t) {\n  t.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tFilter(t); } });\n});\nfunction scanOpen(toggle) {\n  var c = document.getElementById('scanform');\n  if (toggle && c.classList.contains('open')) { c.classList.remove('open'); return; }\n  c.classList.add('open');\n  var cn = document.getElementById('cname');\n  if (cn && !cn.value) cn.focus();\n}\n(function () {\n  var oq = document.getElementById('oq');\n  if (!oq) return;\n  oq.addEventListener('keydown', function (ev) {\n    if (ev.key !== 'Enter') return;\n    ev.preventDefault();\n    var first = document.querySelector('#olist a[data-i]');\n    if (first && typeof ORDERS !== 'undefined' && ORDERS.length) { oPick(ORDERS[+first.dataset.i]); return; }\n    var v = oq.value.trim();\n    if (/\\./.test(v) && !/\\s/.test(v)) {\n      var u = /^https?:\\/\\//i.test(v) ? v : 'https://' + v;\n      document.getElementById('turl').value = u;\n      var cn = document.getElementById('cname');\n      if (cn && !cn.value) {\n        try { cn.value = new URL(u).hostname.replace(/^www\\./, ''); } catch (e) {}\n      }\n      oq.value = '';\n      document.getElementById('olist').classList.remove('on');\n      if (typeof accessAuto === 'function') accessAuto();\n    } else if (v) {\n      document.getElementById('cname').value = v; oq.value = '';\n      document.getElementById('olist').classList.remove('on');\n    }\n    scanOpen();\n  });\n})();\n" + '\nfunction pkRender(box) {\n  var on = [];\n  box.querySelectorAll(\'.tg\').forEach(function (b) {\n    if (b.classList.contains(\'on\') || b.classList.contains(\'auto\')) on.push(b.textContent.trim());\n  });\n  box.querySelector(\'.pkchips\').innerHTML = on.length\n    ? on.map(function (t) { return "<span class=\'pkc\'>" + t.replace(/[&<>]/g, \'\') + "</span>"; }).join(\'\')\n    : "<span class=\'pknone\'>None</span>";\n}\ndocument.querySelectorAll(\'.pickbox\').forEach(function (box) {\n  pkRender(box);\n  new MutationObserver(function () { pkRender(box); })\n    .observe(box.querySelector(\'.tgrow\'), {subtree: true, attributes: true, attributeFilter: [\'class\']});\n});\nfunction cleanClient(c) { return String(c || \'\').replace(/^\\s*\\d+\\s*-\\s*/, \'\').trim(); }\nwindow.addEventListener(\'message\', function (ev) {\n  if (ev.source !== window.parent || !ev.data || ev.data.type !== \'scanner:detail\') return;\n  var d = ev.data.detail || {};\n  var tu = document.getElementById(\'turl\');\n  if (d.url && tu && !tu.value) { var u = d.url; if (!/^https?:\\/\\//i.test(u)) u = \'https://\' + u; tu.value = u; }\n  if (d.industry && typeof indAdd === \'function\' && !INDS.length) indAdd(d.industry);\n  if (d.geo && typeof geoAdd === \'function\' && !MARKETS.length) geoAdd(d.geo);\n  if (d.conversions && d.conversions.length && typeof cvAdd === \'function\' && !CONVS.length) cvAdd(d.conversions.join(\'\\n\'));\n  if (typeof moreSum === \'function\') moreSum();\n  if (typeof accessAuto === \'function\') accessAuto();\n  var f = document.getElementById(\'ofill\'); if (f) f.textContent = \'Filled from the order\';\n});\n'
+_DASH_JS = "\nvar LF = 'all';\nfunction lApply() {\n  var q = (document.getElementById('lq').value || '').trim().toLowerCase(), n = 0;\n  document.querySelectorAll('#crows .crow').forEach(function (r) {\n    var ok = (LF === 'all' || r.dataset.k === LF) && (!q || r.dataset.q.indexOf(q) >= 0);\n    r.hidden = !ok; if (ok) n++;\n  });\n  document.getElementById('lnone').hidden = n > 0 || !document.querySelector('#crows .crow');\n}\nfunction lFilter() { lApply(); }\nfunction histLoad(d) {\n  if (!d.open || d.dataset.done) return;\n  d.dataset.done = 1;\n  fetch('/clients/' + encodeURIComponent(d.dataset.key) + '/history', {credentials: 'same-origin'})\n    .then(function (r) { return r.ok ? r.text() : Promise.reject(); })\n    .then(function (t) { d.querySelector('.hload').outerHTML = t; })\n    .catch(function () { d.dataset.done = ''; d.querySelector('.hload').textContent = \"Couldn't load. Close and open to retry.\"; });\n}\ndocument.addEventListener('click', function (ev) {\n  document.querySelectorAll('details.dots[open]').forEach(function (d) { if (!d.contains(ev.target)) d.open = false; });\n});\nfunction tFilter(el) {\n  LF = el.classList.contains('on') && el.dataset.f !== 'all' ? 'all' : el.dataset.f;\n  document.querySelectorAll('.tier.tf').forEach(function (t) {\n    var on = t.dataset.f === LF; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on);\n  });\n  lApply();\n}\ndocument.querySelectorAll('.tier.tf').forEach(function (t) {\n  t.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tFilter(t); } });\n});\nfunction scanOpen(toggle) {\n  var c = document.getElementById('scanform');\n  if (toggle && c.classList.contains('open')) { c.classList.remove('open'); return; }\n  c.classList.add('open');\n  var cn = document.getElementById('cname');\n  if (cn && !cn.value) cn.focus();\n}\n(function () {\n  var oq = document.getElementById('oq');\n  if (!oq) return;\n  oq.addEventListener('keydown', function (ev) {\n    if (ev.key !== 'Enter') return;\n    ev.preventDefault();\n    var first = document.querySelector('#olist a[data-i]');\n    if (first && typeof ORDERS !== 'undefined' && ORDERS.length) { oPick(ORDERS[+first.dataset.i]); return; }\n    var v = oq.value.trim();\n    if (/\\./.test(v) && !/\\s/.test(v)) {\n      var u = /^https?:\\/\\//i.test(v) ? v : 'https://' + v;\n      document.getElementById('turl').value = u;\n      var cn = document.getElementById('cname');\n      if (cn && !cn.value) {\n        try { cn.value = new URL(u).hostname.replace(/^www\\./, ''); } catch (e) {}\n      }\n      oq.value = '';\n      document.getElementById('olist').classList.remove('on');\n      if (typeof accessAuto === 'function') accessAuto();\n    } else if (v) {\n      document.getElementById('cname').value = v; oq.value = '';\n      document.getElementById('olist').classList.remove('on');\n    }\n    scanOpen();\n  });\n})();\n" + '\nfunction pkRender(box) {\n  var on = [];\n  box.querySelectorAll(\'.tg\').forEach(function (b) {\n    if (b.classList.contains(\'on\') || b.classList.contains(\'auto\')) on.push(b.textContent.trim());\n  });\n  box.querySelector(\'.pkchips\').innerHTML = on.length\n    ? on.map(function (t) { return "<span class=\'pkc\'>" + t.replace(/[&<>]/g, \'\') + "</span>"; }).join(\'\')\n    : "<span class=\'pknone\'>None</span>";\n}\ndocument.querySelectorAll(\'.pickbox\').forEach(function (box) {\n  pkRender(box);\n  new MutationObserver(function () { pkRender(box); })\n    .observe(box.querySelector(\'.tgrow\'), {subtree: true, attributes: true, attributeFilter: [\'class\']});\n});\nfunction cleanClient(c) { return String(c || \'\').replace(/^\\s*\\d+\\s*-\\s*/, \'\').trim(); }\nwindow.addEventListener(\'message\', function (ev) {\n  if (ev.source !== window.parent || !ev.data || ev.data.type !== \'scanner:detail\') return;\n  var d = ev.data.detail || {};\n  var tu = document.getElementById(\'turl\');\n  if (d.url && tu && !tu.value) { var u = d.url; if (!/^https?:\\/\\//i.test(u)) u = \'https://\' + u; tu.value = u; }\n  if (d.industry && typeof indAdd === \'function\' && !INDS.length) indAdd(d.industry);\n  if (d.geo && typeof geoAdd === \'function\' && !MARKETS.length) geoAdd(d.geo);\n  if (d.conversions && d.conversions.length && typeof cvAdd === \'function\' && !CONVS.length) cvAdd(d.conversions.join(\'\\n\'));\n  if (typeof moreSum === \'function\') moreSum();\n  if (typeof accessAuto === \'function\') accessAuto();\n  var f = document.getElementById(\'ofill\'); if (f) f.textContent = \'Filled from the order\';\n});\n'
+
+
+def history_html(g):
+    """A client's earlier runs, fetched when its row's history is opened."""
+    rows = "".join(
+        f"<tr><td class='hw'>{_fmt_when(h.get('created_at'))}</td>"
+        f"<td><a href='/audits/{h['id']}'>{e(h['status'])}</a></td>"
+        f"<td class='num'>{h['overall_score'] if h['overall_score'] is not None else '—'}</td>"
+        f"<td class='num'>{e(h.get('coverage') or '—')}</td>"
+        f"<td class='num'>{h.get('pages_crawled') or '—'}</td>"
+        f"<td style='text-align:right'>"
+        f"<button class='del' type='button' style='margin-right:6px' "
+        f"data-prefill=\"{_h.escape(_json.dumps(settings_of(h)), quote=True)}\" "
+        f"onclick='prefill(this)'>Run again</button>"
+        f"{_del_form(h['id'], 'Delete')}</td></tr>"
+        for h in g["history"])
+    n = len(g["history"])
+    return (f"<table class='sub'>{rows}</table>"
+            f"<form method='post' action='/clients/{e(g['key'])}/prune' "
+            f"onsubmit=\"return confirm('Delete {n} older "
+            f"run(s) for {e(g['client'])}? The newest is kept.')\">"
+            f"<button class='del wide' type='submit'>Keep newest, delete "
+            f"the other {n}</button></form>")
 
 
 def dashboard_html(audits, principal, queue_depth, caps=None):
@@ -1549,29 +1572,14 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
             delta = (f"<span class='delta {'up' if d > 0 else 'dn'}' "
                      f"data-tip='Was {prev}'>{'+' if d > 0 else ''}{d}</span>")
 
+        # Earlier runs load when opened: they were most of the page's bytes.
         hist = ""
         if g["history"]:
-            rows = "".join(
-                f"<tr><td class='hw'>{_fmt_when(h.get('created_at'))}</td>"
-                f"<td><a href='/audits/{h['id']}'>{e(h['status'])}</a></td>"
-                f"<td class='num'>{h['overall_score'] if h['overall_score'] is not None else '—'}</td>"
-                f"<td class='num'>{e(h.get('coverage') or '—')}</td>"
-                f"<td class='num'>{h.get('pages_crawled') or '—'}</td>"
-                f"<td style='text-align:right'>"
-                f"<button class='del' type='button' style='margin-right:6px' "
-                f"data-prefill=\"{_h.escape(_json.dumps(_settings(h)), quote=True)}\" "
-                f"onclick='prefill(this)'>Run again</button>"
-                f"{_del_form(h['id'], 'Delete')}</td></tr>"
-                for h in g["history"])
+            n = len(g["history"])
             hist = (
-                f"<details class='hist'><summary>{_MI['hist']}{len(g['history'])} earlier "
-                f"run{'s' if len(g['history']) != 1 else ''}</summary>"
-                f"<table class='sub'>{rows}</table>"
-                f"<form method='post' action='/clients/{e(g['key'])}/prune' "
-                f"onsubmit=\"return confirm('Delete {len(g['history'])} older "
-                f"run(s) for {e(g['client'])}? The newest is kept.')\">"
-                f"<button class='del wide' type='submit'>Keep newest, delete "
-                f"the other {len(g['history'])}</button></form></details>")
+                f"<details class='hist' data-key='{e(g['key'])}' ontoggle='histLoad(this)'>"
+                f"<summary>{_MI['hist']}{n} earlier run{'s' if n != 1 else ''}</summary>"
+                f"<div class='hload'>Loading…</div></details>")
 
         # The middle column: whatever most needs saying about this client.
         if a["status"] == "needs_capture":

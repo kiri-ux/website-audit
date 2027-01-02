@@ -33,6 +33,9 @@ from engine.pdf_report import build_pdf, build_snapshot
 from engine.summarise import build_summary, polish_with_llm, can_polish
 
 app = FastAPI(title="Vici SEO/GEO Audit", version="1.0")
+# Pages are large inline HTML; gzip cuts them by about 85%.
+from fastapi.middleware.gzip import GZipMiddleware  # noqa: E402
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 Q = get_queue()
 
 
@@ -437,6 +440,17 @@ def oauth_callback(request: Request, code: str = "", state: str = "",
 # ------------------------------------------------------------------ UI
 from .ui import dashboard_html, audit_html  # noqa: E402
 from .ui_aivis import visibility_html, visibility_index_html  # noqa: E402
+
+
+@app.get("/clients/{client_key}/history", response_class=HTMLResponse)
+def client_history(client_key: str, x_api_key: str | None = Header(None)):
+    from .ui import history_html
+    p = principal(x_api_key)
+    g = next((g for g in db.group_by_client(db.list_audits(p.scope))
+              if g["key"] == client_key), None)
+    if not g:
+        raise HTTPException(404, "No such client")
+    return history_html(g)
 
 
 @app.get("/", response_class=HTMLResponse)
