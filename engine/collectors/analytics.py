@@ -1133,6 +1133,23 @@ def gtm_ids_on_page(site_url: str, timeout: int = 12) -> list:
     return ids
 
 
+_AMAP = None
+
+
+def account_map(public_id: str) -> str:
+    """The GTM account holding this container on the Account Map, or ''.
+    engine/gtm_containers.json is the launcher's copy: [public id, [domains], account]."""
+    global _AMAP
+    if _AMAP is None:
+        try:
+            with open(os.path.join(os.path.dirname(os.path.dirname(__file__)),
+                                   "gtm_containers.json")) as f:
+                _AMAP = {r[0]: r[2] for r in json.load(f)}
+        except Exception:  # noqa: BLE001
+            _AMAP = {}
+    return _AMAP.get(str(public_id or "").upper(), "")
+
+
 def _gtm_probe(site_url: str, idx: dict, client_name: str = "") -> dict:
     """
     Do we administer the container this site is actually running?
@@ -1197,9 +1214,17 @@ def _gtm_probe(site_url: str, idx: dict, client_name: str = "") -> dict:
                         "name": f"{r['account']} \u00b7 {r['container']}",
                         "login": r["login"], "installed": installed}
 
-    note = (" The list of containers we can see was capped at "
-            f"{GTM_ACCOUNT_CAP} accounts per login, so this could be a miss "
-            "rather than a no." if truncated else "")
+    # kiri 1/2: the Account Map (15Ta6xSD..., Containers tab) lists every
+    # container under our 4 shared GTM logins, which NOX and the launcher hold.
+    # A container on it is ours even when this service's logins can't see it.
+    for cid in installed:
+        hit = account_map(cid)
+        if hit:
+            return {"ok": True, "property": cid, "name": f"{hit} \u00b7 Account Map",
+                    "login": "Account Map", "installed": installed, "map": True}
+
+    note = (f" Capped at {GTM_ACCOUNT_CAP} accounts per login, so this "
+            "could be a miss." if truncated else "")
 
     # A NEAR MISS IS WORTH MORE THAN A NO.
     #
@@ -1222,13 +1247,8 @@ def _gtm_probe(site_url: str, idx: dict, client_name: str = "") -> dict:
                           for r in near[:4])
         return {"ok": False, "partial": True, "installed": installed,
                 "near": [r["public_id"] for r in near[:4]],
-                "detail": (f"The page runs {', '.join(installed[:3])}, which is "
-                           f"not a container we hold — but we DO hold "
-                           f"{'containers' if len(near) != 1 else 'a container'} "
-                           f"under this client's name: {named}. Either the page "
-                           f"is running a second container, or the one we "
-                           f"administer is not the one installed. Pick below if "
-                           f"one of those is right." + note)}
+                "detail": (f"Site runs {', '.join(installed[:3])}. We hold "
+                           f"{named}. Pick one below if it's right." + note)}
 
     # AN ACCOUNT WE COULD NOT READ IS NOT A NO, AND MUST NOT PRINT AS ONE.
     #
@@ -1240,20 +1260,13 @@ def _gtm_probe(site_url: str, idx: dict, client_name: str = "") -> dict:
     if unread:
         return {"ok": False, "ours": True, "installed": installed,
                 "unread": unread,
-                "detail": (f"The page runs {', '.join(installed[:3])}. We could "
-                           f"not read {len(unread)} Tag Manager "
-                           f"account{'s' if len(unread) != 1 else ''} on this "
-                           f"check ({', '.join(unread[:3])}), so this is not yet "
-                           f"a no — the Tag Manager API is rate-limited and "
-                           f"shared. Run the check again, or pick the container "
-                           f"below." + note)}
+                "detail": (f"Site runs {', '.join(installed[:3])}. "
+                           f"{len(unread)} account{'s' if len(unread) != 1 else ''} "
+                           f"didn't load. Check again." + note)}
 
     return {"ok": False, "installed": installed,
-            "detail": (f"The site runs {', '.join(installed[:3])}, and no Vici "
-                       f"login can see that container. To make it visible, the "
-                       f"client adds {VICI_GTM_LOGIN} to the GTM "
-                       f"container; publishing a tag change needs that."
-                       + note)}
+            "detail": (f"Site runs {', '.join(installed[:3])}. Not on the "
+                       f"Account Map. Client adds {VICI_GTM_LOGIN}." + note)}
 
 
 _LIST_CACHE: dict = {"at": 0.0, "data": None}
@@ -1449,14 +1462,10 @@ def probe(site_url: str, name_scan: int = 8, client_name: str = "") -> dict:
             out["gsc"] = {
                 "ok": False,
                 "partial": bool(_near),
-                "detail": (f"Not an exact match, but these cover "
-                           f"{_bare}: {', '.join(_near[:4])}. Pick one below."
+                "detail": (f"Close: {', '.join(_near[:4])}. Pick one below."
                            if _near else
-                           f"No property matching this site in {len(idx)} "
-                           f"login(s): {', '.join(idx)}. Filter the list "
-                           f"below to check under another name — and if it is "
-                           f"genuinely not there, the client adds "
-                           f"{VICI_GSC_LOGIN} to Search Console.")}
+                           f"Not in our {len(idx)} logins. Client adds "
+                           f"{VICI_GSC_LOGIN}.")}
     except Exception as exc:  # noqa: BLE001
         out["gsc"] = {"ok": False, "detail": f"{type(exc).__name__}: {exc}"}
 
@@ -1486,17 +1495,11 @@ def probe(site_url: str, name_scan: int = 8, client_name: str = "") -> dict:
             near += [f"{nm} ({lbl})" for _pid, nm in named]
         out["ga4"] = found or {
             "ok": False, "partial": True,
-            "detail": (("Named like this client but not reporting "
-                        + _host(site_url) + ": " + ", ".join(near[:4])
-                        + ". Pick one below if it is right, or leave blank.")
+            "detail": (("Close: " + ", ".join(near[:4]) + ". Pick one below.")
                        if near else
-                       ("No property named after this client or domain. The "
-                        "audit still scans by data stream, which is slower "
-                        "and looks wider — this quick check can miss a "
-                        "property named unlike its site. Filter the list "
-                        "below to look; if it is genuinely not there, the "
-                        "client adds " + VICI_GA4_LOGIN + " to the GA4 "
-                        "property."))}
+                       ("None named after this client. The audit still "
+                        "searches by site. Client adds " + VICI_GA4_LOGIN
+                        + " if it's missing."))}
     except Exception as exc:  # noqa: BLE001
         out["ga4"] = {"ok": False, "detail": f"{type(exc).__name__}: {exc}"}
 

@@ -1848,15 +1848,15 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
          them short. -->
     <div id='pickers' style='display:none;margin-top:10px;
          grid-template-columns:repeat(3,minmax(0,1fr));gap:18px'>
-      <div><label>Search Console property<span id='gscmark'></span></label>
+      <div><label>Search Console property<i class='tip' tabindex='0' data-tip='Client adds digital@reporting.zone'>i</i><span id='gscmark'></span></label>
         <input class='pfilter' id='gscq' placeholder='Filter…' autocomplete='off'>
         <select name='gsc_property' id='gscsel' form='auditform'></select>
         <div class='anote' id='gscnote'></div></div>
-      <div><label>GA4 property<span id='ga4mark'></span></label>
+      <div><label>GA4 property<i class='tip' tabindex='0' data-tip='Client adds digital@reporting.zone'>i</i><span id='ga4mark'></span></label>
         <input class='pfilter' id='ga4q' placeholder='Filter…' autocomplete='off'>
         <select name='ga4_property_id' id='ga4sel' form='auditform'></select>
         <div class='anote' id='ga4note'></div></div>
-      <div><label>Tag Manager container<span id='gtmmark'></span></label>
+      <div><label>Tag Manager container<i class='tip' tabindex='0' data-tip='Ours if it&#39;s on the Account Map. If not, client adds tagops1@reporting.zone'>i</i><span id='gtmmark'></span></label>
         <input class='pfilter' id='gtmq' placeholder='Filter…' autocomplete='off'>
         <select name='gtm_container' id='gtmsel' form='auditform'></select>
         <div class='anote' id='gtmnote'></div></div>
@@ -1866,14 +1866,6 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
            nobody should be recalling them from memory at the moment they are
            writing the email. Stated once, under the three fields it applies
            to, so it is on screen before the check has even been run. -->
-      <div class='sm' style='grid-column:1/-1;color:var(--muted);
-           line-height:1.6;margin-top:2px'>
-        A property only appears here once a Vici login has been granted access
-        to it. For <b>Search Console</b> and <b>GA4</b> the client adds
-        <b>digital@reporting.zone</b>; for <b>Tag Manager</b> it is
-        <b>tagops1@reporting.zone</b>. Read-only is enough for the audit —
-        publishing a tag change needs Publish on the container.
-      </div>
     </div>
 
         <!-- CRAWL SETTINGS ARE NOT PHASES.
@@ -2003,7 +1995,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
                    : (st.ours || st.partial) ? 'amark--hold' : 'amark--no';
           var sym  = st.ok ? '\u2713'
                    : (st.ours || st.partial) ? '!' : '\u2717';
-          var word = st.ok ? 'found'
+          var word = st.map ? 'ours' : st.ok ? 'found'
                    : st.ours ? 'ours to fix'
                    : st.partial ? 'no quick match' : 'not found';
           var m = document.getElementById(which + 'mark');
@@ -2054,10 +2046,14 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
       // The container the PAGE loads is preselected when we hold it, because
       // that is the only container that can be the right answer — an operator
       // picking by name from an agency's several hundred is picking blind.
-      fill('gtm', (ALL.gtm || []).map(function (r) {{
+      var gtmRows = (ALL.gtm || []).map(function (r) {{
         return {{v: r.public_id,
                 t: r.account + '  ·  ' + r.container + '  ·  ' + r.public_id}};
-      }}), (probe.gtm && probe.gtm.ok) ? probe.gtm.property : null);
+      }});
+      // On the Account Map but not in this service's logins: still pickable.
+      if (probe.gtm && probe.gtm.map && !gtmRows.some(function (r) {{ return r.v === probe.gtm.property; }}))
+        gtmRows.unshift({{v: probe.gtm.property, t: probe.gtm.property + '  ·  ' + probe.gtm.name}});
+      fill('gtm', gtmRows, (probe.gtm && probe.gtm.ok) ? probe.gtm.property : null);
       applyPending();
     }}
 
