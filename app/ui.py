@@ -1061,21 +1061,24 @@ button:not(.alt):not(.del):not(.ghost):not(.tg):not([type=button]):hover,.btn:no
 
 /* 1/2: tiles match the Categories page: white pill, tinted icon circle, light number */
 .hero2{margin:0 0 16px}
-.hero2 .tiers{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 14px}
-.hero2 .tier{flex:1 1 200px;display:flex;align-items:center;gap:12px;padding:10px 18px 10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:none;overflow:visible;color:var(--navy);font-weight:600;font-size:13px}
-.hero2 .tier>svg{position:static;order:0;flex:none;width:36px;height:36px;padding:8px;box-sizing:border-box;border-radius:50%;background:color-mix(in srgb,var(--tc) 13%,#fff);stroke:var(--tc);stroke-width:1.8;opacity:1;transform:none}
-.hero2 .tier b{order:1;display:inline;font:300 28px/1 Jost,Poppins,sans-serif;color:var(--navy)}
-.hero2 .tier span{order:2}
-.hero2 .tier:hover{border-color:#C9D3DF;box-shadow:none}
-.hero2 .tier:hover>svg{opacity:1;transform:none;stroke:var(--tc)}
-.hero2 .tier.on{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
-.hero2 .tier.on>svg{background:var(--navy);stroke:#fff}
-.hero2 .scanform{background:transparent;box-shadow:none;padding:0;margin:0}
-.hero2 .scanform:hover{box-shadow:none}
-.hero2 .opick{height:48px;background:#fff;color:var(--blue);border:1px solid var(--line);box-shadow:none}
+.hero2 .hsub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.hero2 .tiers{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 16px}
+.hero2 .tier{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(16,24,40,.05);overflow:visible;color:var(--navy);font-weight:600;font-size:13px}
+.hero2 .tier>svg{position:static;order:0;flex:none;width:32px;height:32px;padding:7px;box-sizing:border-box;border-radius:50%;background:color-mix(in srgb,var(--tc) 16%,#fff);stroke:color-mix(in srgb,var(--tc) 80%,var(--navy));stroke-width:1.7;opacity:1;transform:none;transition:.2s}
+.hero2 .tier b{order:1;display:inline;font:300 25px/1 Jost,Poppins,sans-serif;color:var(--navy)}
+.hero2 .tier span{order:2;white-space:nowrap}
+.hero2 .tier:hover{border-color:var(--line);box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.hero2 .tier:hover>svg{opacity:1;transform:rotate(-10deg) scale(1.1)}
+.hero2 .tier.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 8%,#fff);box-shadow:none}
+.hero2 .tier.on>svg{background:var(--tc);stroke:#fff}
+.hero2 .scanform{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:12px 18px;margin:0}
+.hero2 .scanform:hover{box-shadow:var(--shadow)}
+.hero2 .opick{height:38px;background:#F1F2F4;color:var(--muted);border:0;box-shadow:none;padding:0 6px 0 14px}
+.hero2 .opick input{height:36px}
+.hero2 .opick:focus-within{box-shadow:0 0 0 2px var(--blue)}
 .hero2 .scanform.open .opick{margin-bottom:12px}
-.hero2 .scanrest{background:#fff;border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
-.hero2 .olist{top:54px}
+.hero2 .scanrest{background:transparent;border-radius:0;padding:6px 0 4px;box-shadow:none}
+.hero2 .olist{top:44px}
 .minis{display:flex;gap:12px;align-items:center}
 .mini{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);cursor:default}
 .mini i{font-style:normal}
@@ -1806,6 +1809,7 @@ def dashboard_html(audits, principal, queue_depth, caps=None):
     # first number anyone came to read.
     body = f"""
     <div class='hero2'>
+    <div class='hsub'>SEO, AI search and consent checks</div>
     {stats}
 
     <div class='card scanform' id='scanform'>
