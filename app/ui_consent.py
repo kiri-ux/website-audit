@@ -516,12 +516,13 @@ _PAGE_CSS = ("<style>"
              ".vi-w b{font-weight:700}"
              ".vi-d{margin:0 18px 0 0;font-size:12.5px}"
              ".vi-d[open]{padding-bottom:12px}"
-             ".vi .vi-d > summary{position:absolute;right:18px;top:13px;width:28px;height:28px;"
+             ".vi .vi-d > summary{position:absolute;right:18px;top:11px;width:34px;height:34px;"
              "border-radius:50%;display:flex;align-items:center;justify-content:center;"
-             "padding:0;color:var(--blue);background:var(--soft);transition:transform .2s}"
+             "padding:0;color:var(--muted);background:var(--surface);border:1px solid var(--line)}"
+             ".vi .vi-d > summary:hover{color:var(--blue)}"
              ".vi .vi-d > summary::before,.vi .vi-d[open] > summary::before{content:none}"
-             ".vi .vi-d > summary svg{width:15px;height:15px}"
-             ".vi .vi-d[open] > summary{transform:rotate(90deg)}"
+             ".vi .vi-d > summary svg{width:17px;height:17px;transition:transform .2s var(--ease)}"
+             ".vi .vi-d[open] > summary svg{transform:rotate(180deg)}"
              ".vi-d > summary{cursor:pointer;color:var(--blue);"
              "font-weight:600;list-style:none;padding:2px 0}"
              ".vi-d > summary::-webkit-details-marker{display:none}"
@@ -593,8 +594,6 @@ _PAGE_CSS = ("<style>"
              ".chd-t{font:400 28px/1.2 Jost,Poppins,sans-serif;color:var(--navy)}"
              ".chd-s{font-size:13px;color:var(--muted);margin-top:2px}"
              ".chd-s a{color:var(--muted)}"
-             ".chd-v{font-weight:600;font-size:13px;padding:6px 14px;border-radius:999px;background:var(--soft);color:var(--blue)}"
-             ".chd-v--bad{background:#F9E7E5;color:#A6192E}.chd-v--ok{background:#E7F4ED;color:#1E7B46}.chd-v--hold{background:#FBF1D9;color:#8A5D05}"
              # check pills like the Categories tiles
              ".stats{display:flex;flex-wrap:wrap;gap:12px;background:none;box-shadow:none;padding:0;border-radius:0;overflow:visible;margin:0 0 6px}"
              ".stat{flex:1 1 200px;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line)!important;border-radius:14px;padding:10px 16px}"
@@ -642,9 +641,13 @@ def _tile(value, label, tip="", edge=None):
     style = f" style='--edge:{edge}'" if edge else ""
     mark, kind = {"var(--good)": ("&#10003;", "ok"),
                   "var(--critical)": ("&#10005;", "bad")}.get(edge, ("&ndash;", "na"))
-    return (f"<div class='stat'{style}><i class='si si--{kind}'>{mark}</i><div>"
+    # The definition is the hover on the whole tile, no `i`.
+    import re
+    m = re.search(r'data-tip="([^"]*)"', tip or "")
+    hover = f" data-tip=\"{m.group(1)}\"" if m else ""
+    return (f"<div class='stat'{style}{hover}><i class='si si--{kind}'>{mark}</i><div>"
             f"<div class='n'>{value}</div>"
-            f"<div class='k'>{label}{tip}</div></div></div>")
+            f"<div class='k'>{label}</div></div></div>")
 
 
 def _conv_urls(audit):
@@ -785,14 +788,8 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
     basic = mode != "full"
 
     # ---------------------------------------------------------------- header
-    verdict = str(scan.get("verdict") or "").replace("_", " ") or "not recorded"
-    vkind = "bad" if scan.get("verdict") in ("no_cmp", "bad") else "hold"
-    if scan.get("verdict") == "ok":
-        vkind = "ok"
     src = scan.get("source") or ""
     scanned = scan.get("scanned_at")
-    verdict = {"no_cmp": "No cookie banner", "bad": "Needs work",
-               "ok": "Looks good"}.get(scan.get("verdict"), verdict.capitalize())
     head = [
         f"<div class='chd'><div class='chd-l'>"
         f"<div class='chd-t'>{e(client)}</div>"
@@ -813,8 +810,7 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
                 f"{'page' if (len(pages) or 1) == 1 else 'pages'}"
                 + (" &middot; from your Chrome" if src == "extension"
                    else (" &middot; no browser" if basic else ""))
-                + f"</div></div><span class='chd-v chd-v--{vkind}'>{e(verdict)}</span>"
-                f"{_t('verdict')}</div>")
+                + "</div></div></div>")
 
     # ------------------------------------------------------- the four answers
     #
@@ -962,9 +958,9 @@ def consent_html(audit: dict, detail: dict | None, tabs: str = "") -> str:
             f"<div class='vi-t'>{title}</div>"
             f"<div class='vi-w'>{fix}</div></div></div>"
             f"<details class='vi-d'><summary data-tip='More' aria-label='More'>"
-            f"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
+            f"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' "
             f"stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"
-            f"<path d='M9 6l6 6-6 6'/></svg></summary>"
+            f"<path d='M6 9l6 6 6-6'/></svg></summary>"
             f"<div class='vi-dd'><div class='vi-s'>{plain}</div>"
             + (f"<div class='vi-ev'>{detail}</div>" if detail else "")
             + "</div></details></div>")
